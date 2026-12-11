@@ -22,8 +22,11 @@ def img():
     return rng.integers(0, 255, (360, 480, 3), dtype=np.uint8)
 
 
+OPTIONAL = {"saliency"}   # UNISAL ships only when exported (models/README.md)
+
+
 def test_all_models_load(models):
-    assert all(models.status.values()), models.status
+    assert all(v for k, v in models.status.items() if k not in OPTIONAL), models.status
 
 
 def test_outputs_are_normalised(models, img):
