@@ -26,13 +26,14 @@ Decisioni utente (2026-12-11): 1) core C++ eliminato ✔ 2) solo desktop (niente
 
 ## Fasi
 
-### F0 — Messa in sicurezza e bug bloccanti
-- [ ] Bind `127.0.0.1`, CORS limitato all'origin Tauri/dev, token per-sessione tra Tauri e backend
-- [ ] Validare `image_id` (UUID regex), MIME reale da magic bytes, 4xx invece di 500 su input invalidi (`grid_size`, `coding_orientation`, formati report)
-- [ ] Autoescape Jinja, escape testo in reportlab
-- [ ] Pulizia upload/report temporanei; non esporre `file_path`
-- [ ] Analisi bloccate (503 "models loading") finché i modelli non sono pronti, invece di risultati vuoti
-- [ ] Lavoro CPU-bound fuori dall'event loop (`run_in_executor`)
+### F0 — Messa in sicurezza e bug bloccanti ✅ (commit 69ef8d1, branch v2)
+Nota: il token va ancora generato dal lato Rust e inviato dal frontend (F2).
+- [x] Bind `127.0.0.1`, CORS limitato all'origin Tauri/dev, token per-sessione tra Tauri e backend
+- [x] Validare `image_id` (UUID regex), MIME reale da magic bytes, 4xx invece di 500 su input invalidi (`grid_size`, `coding_orientation`, formati report)
+- [x] Autoescape Jinja, escape testo in reportlab
+- [x] Pulizia upload/report temporanei; non esporre `file_path`
+- [x] Analisi bloccate (503 "models loading") finché i modelli non sono pronti, invece di risultati vuoti
+- [ ] Lavoro CPU-bound fuori dall'event loop → spostato in F1 (refactor delle route)
 
 ### F1 — Backend snello
 - [ ] Rimuovere `backend/cpp`, pybind11, CMake; portare in Python le parti migliori del C++ (downsampling, soglia Hough scalata, MiDaS reale)
@@ -102,9 +103,31 @@ Decisioni utente (2026-12-11): 1) core C++ eliminato ✔ 2) solo desktop (niente
 - Prestazioni attese: M1/M2 ~10–15 s per interpretazione; laptop Windows solo CPU 30–90 s (2B ~metà) → generazione in streaming nella UI
 - Da verificare con spike prima di adottarlo: json_schema + immagine nella stessa richiesta, versione minima macOS dei binari, tempi reali (llama-bench)
 
+## Approcci successivi al libro (ricerca 2026-12-11) — decisioni
+| # | Approccio | Fonte | Decisione |
+|---|---|---|---|
+| 1 | Modulo di affidabilità: doppia codifica di un campione, κ di Cohen / α di Krippendorff (app↔umano, umano↔umano), stabilità del VLM su più esecuzioni | Tseng, Fielder & Wenk 2026 (Visual Communication); nessuna stima di affidabilità K&vL pubblicata | **IMPLEMENTARE** (con l'editor di correzione) |
+| 2 | Cautela epistemica: percorso di lettura = predizione di salienza; Given/New e Ideal/Real = convenzioni "contestate"; campo contesto (genere, medium, testata) | Holsanova, Rahm & Holmqvist 2006; Damaskinidis et al. 2018; Ledin & Machin 2019; Bateman 2008 | **IMPLEMENTARE** (testi UI/report + campo contesto) |
+| 3 | Salienza appresa (UMSI per grafica/pubblicità, SUM per immagini naturali) via ONNX, accanto a spectral/Itti | Fosco et al. 2020; Hosseini et al. WACV 2025 | **IMPLEMENTARE** in F3 (esportazione ONNX da verificare) |
+| 4 | Profilo colore di van Leeuwen (value, saturation, purity, modulation, differentiation, hue) + "ambience" di Painter, Martin & Unsworth (vibrancy, warmth, familiarity) | van Leeuwen 2011; Kress & van Leeuwen 2002; PMU 2013 | **IMPLEMENTARE** (scheda Colour) |
+| 5 | Relazioni immagine–testo (status; elaborazione/estensione/potenziamento) con OCR + classificazione VLM a insieme chiuso | Martinec & Salway 2005; Unsworth | **IMPLEMENTARE** (dopo corpus) |
+| 6 | Embedding immagine (SigLIP/CLIP ONNX) nell'export per clustering — "distant viewing" | Arnold & Tilton 2019/2023 | **IMPLEMENTARE** (export corpus) |
+| 7 | Modalità e diagrammi secondo la 3ª ed. (2021) | Kress & van Leeuwen 2021 | **IN ATTESA**: serve il testo della 3ª edizione |
+| 8 | Metafora pittorica (Forceville), stance valutativa (Economou), pathos/stile di disegno (PMU) | Forceville 1996/2009; Economou 2009 | OPZIONALE, campi VLM sperimentali |
+| – | Modello GeM/RST completo, software O'Halloran | Bateman 2008; O'Halloran | NO (sforzo sproporzionato) |
+
+Le citazioni marcate come non verificate dalla ricerca vanno controllate prima di finire nei testi dell'app.
+
+## Ordine di priorità delle nuove funzionalità (scelto)
+1. Editor di correzione (human-in-the-loop) + modulo di affidabilità (κ/α)
+2. Corpus/batch + export CSV/Excel (con etichette confermate vs automatiche, embedding)
+3. Cautela epistemica + campo contesto (trasversale, a basso costo)
+4. Scheda Colore (van Leeuwen + ambience)
+5. Relazioni immagine–testo (OCR + VLM)
+6. Materialità (Cap. 7)
+
 ## Domande aperte
-1. Priorità tra le nuove funzionalità (correzione manuale, corpus/batch, colore, materialità)?
-2. Feedback sul mockup dell'interfaccia
+1. Hai accesso alla 3ª edizione (2021) di Reading Images? Serve per aggiornare la modalità.
 
 ## Review
 _(da compilare a fine lavori)_
