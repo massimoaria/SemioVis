@@ -1,8 +1,9 @@
-import { BookOpen, Cpu, FileText, ScanSearch, Settings } from 'lucide-react'
+import { BookOpen, Cpu, FileText, LayoutGrid, ScanSearch, Settings } from 'lucide-react'
 import { useStore, type View } from '../../store/analysisStore'
 
 const ITEMS: { view: View; label: string; Icon: typeof ScanSearch }[] = [
   { view: 'analyse', label: 'Analyse', Icon: ScanSearch },
+  { view: 'corpus', label: 'Corpus', Icon: LayoutGrid },
   { view: 'report', label: 'Report', Icon: FileText },
   { view: 'models', label: 'Models', Icon: Cpu },
   { view: 'guide', label: 'Guide', Icon: BookOpen },

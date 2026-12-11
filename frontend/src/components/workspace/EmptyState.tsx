@@ -4,7 +4,7 @@ import { useUpload } from './useUpload'
 
 const METAS = [
   { tone: 'text-rep', name: 'Representational', what: 'Who and what is shown, and what they do: participants, vectors, processes.' },
-  { tone: 'text-int', name: 'Interactive', what: 'How the image addresses you: gaze, distance, angle, modality.' },
+  { tone: 'text-int', name: 'Interactive', what: 'How the image addresses you: gaze, distance, angle, and how real it claims to be.' },
   { tone: 'text-comp', name: 'Compositional', what: 'How it is arranged: information value, salience, framing, reading path.' },
 ]
 

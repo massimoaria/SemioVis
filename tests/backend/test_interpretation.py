@@ -5,7 +5,34 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "backend"))
 
+import pytest
+
+from config import settings
+from core.edition import localise
 from core.local_interpretation import generate_local_interpretation
+
+
+@pytest.fixture(autouse=True)
+def second_edition(monkeypatch):
+    """The templates below are checked in 2nd-edition terms."""
+    monkeypatch.setattr(settings, "edition", "2nd")
+
+
+def test_third_edition_renames_terms_and_citation(monkeypatch):
+    monkeypatch.setattr(settings, "edition", "3rd")
+    text = generate_local_interpretation("compositional", {
+        "composition_type": "polarized", "polarization_axes": ["given_new"]})
+    assert "oppositional" in text and "polarized" not in text
+    assert "2006" not in text
+    assert localise("The modality score (Kress & van Leeuwen, 2006)", "3rd") == \
+        "The validity score (Kress & van Leeuwen, 2021)"
+    assert localise("The modality score", "2nd") == "The modality score"
+
+
+def test_event_subtype_has_text():
+    text = generate_local_interpretation("representational", {
+        "structure_type": "narrative", "narrative_subtype": "event", "participants": []})
+    assert "event" in text and "Goal" in text
 
 
 class TestRepresentationalInterpretation:

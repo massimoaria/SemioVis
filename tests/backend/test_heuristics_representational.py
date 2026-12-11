@@ -104,3 +104,12 @@ def test_whole_containing_parts_is_analytical():
     r = run([], ps)
     assert r["conceptual_subtype"] == "analytical"
     assert r["roles"][0] == ["Carrier"]
+
+
+def test_vector_reaching_a_goal_from_no_participant_is_an_event():
+    ps = [part("person", A), part("car", B)]
+    v = [{**hr._vector(0.4, 0.5, 0.7, 0.5, "line"), "strength": 1.0,
+          "from_participant": None, "to_participant": 1}]
+    r = hr.classify(v, ps)
+    assert (r["structure_type"], r["narrative_subtype"]) == ("narrative", "event")
+    assert r["roles"] == [[], ["Goal"]]

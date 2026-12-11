@@ -17,6 +17,7 @@ class Vector(BaseModel):
     source: Literal["line", "limb", "gaze"] = "line"
     from_participant: Optional[int] = None   # index into participants
     to_participant: Optional[int] = None
+    drawn: bool = False                      # drawn by the analyst in the editor
 
 
 class Participant(BaseModel):
@@ -27,6 +28,8 @@ class Participant(BaseModel):
     is_animal: bool
     # Actor, Goal, Reacter, Phenomenon, Carrier, Possessive Attribute
     roles: list[str] = []
+    added: bool = False                      # drawn by the analyst in the editor
+    roles_by_analyst: bool = False           # roles set by hand, kept on reclassify
 
 
 class RepresentationalResult(BaseModel):
@@ -40,6 +43,7 @@ class RepresentationalResult(BaseModel):
             "mental",
             "verbal",
             "conversion",
+            "event",
         ]
     ] = None
     conceptual_subtype: Optional[

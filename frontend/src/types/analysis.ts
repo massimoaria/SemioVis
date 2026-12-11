@@ -24,6 +24,7 @@ export interface Vector {
   source?: 'line' | 'limb' | 'gaze'       // diagonal edge, extended arm, eyeline
   from_participant?: number | null
   to_participant?: number | null
+  drawn?: boolean                          // drawn by the analyst in the editor
 }
 
 export interface Participant {
@@ -33,6 +34,8 @@ export interface Participant {
   is_human: boolean
   is_animal: boolean
   roles?: string[]                         // Actor, Goal, Reacter, Phenomenon, Carrier...
+  added?: boolean                          // drawn by the analyst in the editor
+  roles_by_analyst?: boolean               // roles set by hand, kept on reclassify
 }
 
 export interface RepresentationalResult {
@@ -155,8 +158,12 @@ export interface CompositionalResult {
 export type InterpretationEngine =
   | 'auto' | 'local_llm' | 'rules' | 'anthropic' | 'openai' | 'gemini' | 'mistral'
 
+/** Edition of Reading Images followed for terms and page references. */
+export type Edition = '2nd' | '3rd'
+
 export interface AppSettings {
   interpretationLLM: InterpretationEngine
+  edition: Edition
   saliencyMethod: 'spectral' | 'itti' | 'learned'
   gridSize: '2x2' | '3x3'
   codingOrientation: 'naturalistic' | 'sensory' | 'technological' | 'abstract'

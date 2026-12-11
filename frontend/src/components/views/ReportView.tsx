@@ -4,6 +4,7 @@ import { apiClient } from '../../api/client'
 import { useCurrent } from '../../store/analysisStore'
 import { effective, errorText } from '../../lib/runner'
 import { METAS, META_LABEL } from '../../lib/labels'
+import { describeEdits } from '../../lib/editor'
 import type { Meta } from '../../types/analysis'
 
 type Format = 'pdf' | 'docx' | 'html'
@@ -29,6 +30,8 @@ export function ReportView() {
 
   const ready = METAS.filter((m) => entry.runs[m].result)
   const changed = Object.keys(entry.overrides)
+  const auto = entry.runs.representational.result
+  const edited = entry.repEdits && auto ? describeEdits(entry.repEdits, auto) : null
   const confirmed = Object.keys(entry.confirmed)
 
   const generate = async () => {
@@ -50,7 +53,10 @@ export function ReportView() {
           thumbnail_base64: entry.meta.thumbnail_base64,
           image_meta: { width: entry.meta.width, height: entry.meta.height, format: entry.meta.format, filename: entry.meta.filename },
           analyst_review: {
-            changed: changed.map((f) => ({ field: f, value: entry.overrides[f] })),
+            changed: [
+              ...(edited ? [{ field: 'rep.edits', value: edited }] : []),
+              ...changed.map((f) => ({ field: f, value: entry.overrides[f] })),
+            ],
             confirmed,
           },
         },
@@ -88,7 +94,7 @@ export function ReportView() {
             </div>
           ))}
           <div className="border-t border-ink-600 pt-2 mt-1 text-fg-2">
-            Your review: {changed.length} label{changed.length === 1 ? '' : 's'} changed, {confirmed.length} confirmed.
+            Your review: {changed.length} label{changed.length === 1 ? '' : 's'} changed, {confirmed.length} confirmed{edited ? `; participants and vectors: ${edited}` : ''}.
             The report marks which labels you set and which the machine set.
           </div>
         </section>

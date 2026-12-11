@@ -1,7 +1,8 @@
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { effective } from '../../lib/runner'
-import { COMP_STRUCTURE_OPTIONS, PATH_OPTIONS, compStructure } from '../../lib/review'
+import { compStructureOptions, PATH_OPTIONS, compStructure } from '../../lib/review'
 import type { CompositionalResult } from '../../types/analysis'
+import { useBook } from '../../lib/glossary'
 import { ReviewField } from './ReviewField'
 import { InterpretationCard } from './InterpretationCard'
 
@@ -9,6 +10,7 @@ export function CompositionalInspector({ entry }: { entry: ImageEntry }) {
   const auto = entry.runs.compositional.result!
   const r = effective(entry, 'compositional') as CompositionalResult
   const setHover = useStore((s) => s.setHover)
+  const book = useBook()
   const n = r.zones.length === 4 ? 2 : 3
   const maxV = Math.max(...r.zones.map((z) => z.information_value_score), 1e-6)
   const f = r.framing
@@ -16,7 +18,7 @@ export function CompositionalInspector({ entry }: { entry: ImageEntry }) {
   return (
     <>
       <ReviewField entry={entry} field="comp.structure" label="Composition" headline
-        auto={compStructure(auto)} options={COMP_STRUCTURE_OPTIONS} />
+        auto={compStructure(auto)} options={compStructureOptions(book.ed)} />
 
       <section className="card flex flex-col gap-3">
         <h2 className="m-0 text-[13px] font-semibold">Information value by zone</h2>
@@ -38,17 +40,17 @@ export function CompositionalInspector({ entry }: { entry: ImageEntry }) {
             )
           })}
         </div>
-        <p className="m-0 text-fg-3 text-[12px]">Salience of each zone, weighted by size, contrast, sharpness, foreground and people (p. 202).</p>
+        <p className="m-0 text-fg-3 text-[12px]">Salience of each zone, weighted by size, contrast, sharpness, foreground and people{book.cite('salience')}.</p>
       </section>
 
       <section className="card flex flex-col gap-3">
-        <ReviewField entry={entry} field="comp.path" label="Reading path (pp. 204–208)"
+        <ReviewField entry={entry} field="comp.path" label={`Reading path${book.cite('reading_path')}`}
           auto={auto.reading_path.path_shape} options={PATH_OPTIONS} />
         <div className="text-fg-3 text-[12px]">{r.reading_path.waypoints.length} salient points, numbered in the image from the most salient.</div>
       </section>
 
       <section className="card flex flex-col gap-2.5">
-        <h2 className="m-0 text-[13px] font-semibold">Framing (pp. 203–204)</h2>
+        <h2 className="m-0 text-[13px] font-semibold">Framing{book.cite('framing')}</h2>
         <Bar label="Connection" v={f.connection_score} />
         <Bar label="Disconnection" v={f.disconnection_score} />
         <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] mt-1">

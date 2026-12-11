@@ -8,7 +8,9 @@ Ch. 3: Conceptual representations (classificational, analytical, symbolic).
 
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
 
 from api.models.common import ApiBackend, ImageDescription, ImageId
 
@@ -139,4 +141,47 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
         vector_count=len(vectors),
         dominant_direction=dom_dir,
         interpretation=interpretation,
+    )
+
+
+class ReclassifyRequest(BaseModel):
+    """Participants and vectors as edited by the analyst."""
+    participants: list[Participant] = Field(max_length=500)
+    vectors: list[Vector] = Field(max_length=5000)
+
+
+class ReclassifyResult(BaseModel):
+    structure_type: Literal["narrative", "conceptual"]
+    narrative_subtype: Optional[str] = None
+    conceptual_subtype: Optional[str] = None
+    roles: list[list[str]]
+    dominant_direction: str
+
+
+@router.post("/representational/reclassify", response_model=ReclassifyResult)
+async def reclassify(req: ReclassifyRequest):
+    """Structure and roles for an edited set of participants and vectors.
+
+    Applies the same rules as the automatic analysis (core.heuristics.
+    representational.classify) to the analyst's version, so drawing a vector
+    from one participant to another makes it transactional, and so on.
+    Roles the analyst set by hand are kept.
+    """
+    n = len(req.participants)
+    vectors = []
+    for v in req.vectors:
+        d = v.model_dump()
+        for k in ("from_participant", "to_participant"):
+            if d[k] is not None and not 0 <= d[k] < n:
+                raise HTTPException(422, f"{k} out of range: {d[k]}")
+        vectors.append(d)
+    parts = [p.model_dump() for p in req.participants]
+    out = hr.classify(vectors, parts)
+    roles = [p.roles if p.roles_by_analyst else out["roles"][i] for i, p in enumerate(req.participants)]
+    return ReclassifyResult(
+        structure_type=out["structure_type"],
+        narrative_subtype=out["narrative_subtype"],
+        conceptual_subtype=out["conceptual_subtype"],
+        roles=roles,
+        dominant_direction=_dominant_direction(req.vectors),
     )

@@ -35,6 +35,7 @@ from reportlab.platypus import (
 logger = logging.getLogger(__name__)
 
 from config import settings
+from core.edition import localise, reference
 
 REPORT_DIR = settings.report_dir
 
@@ -379,6 +380,7 @@ def _escape_tree(value: Any) -> Any:
 # ---------------------------------------------------------------------------
 
 _REVIEW_FIELDS = {
+    "rep.edits": "Participants and vectors",
     "rep.structure": "Representational structure",
     "int.distance": "Social distance",
     "int.vertical": "Vertical angle",
@@ -589,7 +591,7 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
         styles["body"],
     ))
     story.append(Paragraph(
-        f"<b>Modality score:</b> {_fmt(_safe_get(inter, 'modality_score', default=None))}",
+        f"<b>{localise('Modality')} score:</b> {_fmt(_safe_get(inter, 'modality_score', default=None))}",
         styles["body"],
     ))
 
@@ -629,7 +631,7 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
     # Modality profile table (8 markers)
     modality = _safe_get(inter, "modality_profile", default={})
     if modality:
-        story.append(Paragraph("Modality Profile (8 Markers)", styles["heading2"]))
+        story.append(Paragraph(localise("Modality Profile (8 Markers)"), styles["heading2"]))
         marker_names = [
             ("colour_saturation", "Colour Saturation"),
             ("colour_differentiation", "Colour Differentiation"),
@@ -670,7 +672,7 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
 
     comp_type = _safe_get(comp, "composition_type", default="N/A")
     story.append(Paragraph(
-        f"<b>Composition type:</b> {comp_type}", styles["body"]
+        f"<b>Composition type:</b> {localise(str(comp_type))}", styles["body"]
     ))
 
     if comp_type == "centred":
@@ -684,7 +686,7 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
         if axes:
             axes_str = ", ".join(a.replace("_", "/") for a in axes)
             story.append(Paragraph(
-                f"<b>Polarization axes:</b> {axes_str}", styles["body"]
+                f"<b>{localise('Polarization axes')}:</b> {axes_str}", styles["body"]
             ))
 
     has_triptych = _safe_get(comp, "has_triptych", default=False)
@@ -823,11 +825,7 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
     # ------------------------------------------------------------------
     story.append(Paragraph("References", styles["heading1"]))
     story.append(_section_separator())
-    story.append(Paragraph(
-        "Kress, G., &amp; van Leeuwen, T. (2006). <i>Reading Images: The Grammar of "
-        "Visual Design</i> (2nd ed.). Routledge.",
-        styles["reference"],
-    ))
+    story.append(Paragraph(html.escape(reference()), styles["reference"]))
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph(
         "Aria, M. (2026). SemioVis: Visual Social Semiotics Analysis Tool. "
@@ -942,7 +940,7 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
     doc.add_paragraph(f"Power relation: {_safe_get(inter, 'power_relation', default='N/A')}")
     doc.add_paragraph(f"Involvement: {_safe_get(inter, 'involvement', default='N/A')}")
     doc.add_paragraph(f"Coding orientation: {_safe_get(inter, 'coding_orientation', default='N/A')}")
-    doc.add_paragraph(f"Modality score: {_fmt(_safe_get(inter, 'modality_score', default=None))}")
+    doc.add_paragraph(f"{localise('Modality')} score: {_fmt(_safe_get(inter, 'modality_score', default=None))}")
 
     faces = _safe_get(inter, "faces", default=[])
     if faces:
@@ -964,7 +962,7 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
 
     modality = _safe_get(inter, "modality_profile", default={})
     if modality:
-        doc.add_heading("Modality Profile", level=2)
+        doc.add_heading(localise("Modality Profile"), level=2)
         table = doc.add_table(rows=1, cols=3)
         table.style = "Light Grid Accent 1"
         hdr = table.rows[0].cells
@@ -998,7 +996,7 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
     # ------------------------------------------------------------------
     comp = results.get("compositional") or {}
     doc.add_heading("4. Compositional Analysis", level=1)
-    doc.add_paragraph(f"Composition type: {_safe_get(comp, 'composition_type', default='N/A')}")
+    doc.add_paragraph(f"Composition type: {localise(str(_safe_get(comp, 'composition_type', default='N/A')))}")
     doc.add_paragraph(f"Dominant structure: {_safe_get(comp, 'dominant_structure', default='N/A')}")
 
     zones = _safe_get(comp, "zones", default=[])
@@ -1063,10 +1061,7 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
     # 7. Reference
     # ------------------------------------------------------------------
     doc.add_heading("References", level=1)
-    doc.add_paragraph(
-        "Kress, G., & van Leeuwen, T. (2006). Reading Images: The Grammar of "
-        "Visual Design (2nd ed.). Routledge."
-    )
+    doc.add_paragraph(reference())
     doc.add_paragraph(
         "Aria, M. (2026). SemioVis: Visual Social Semiotics Analysis Tool. "
         "https://github.com/massimoaria/SemioVis"
@@ -1171,7 +1166,7 @@ _HTML_TEMPLATE = """\
 <p><strong>Power relation:</strong> {{ inter.get('power_relation', 'N/A')|replace('_', ' ') }}
    | <strong>Involvement:</strong> {{ inter.get('involvement', 'N/A') }}</p>
 <p><strong>Coding orientation:</strong> {{ inter.get('coding_orientation', 'N/A') }}
-   | <strong>Modality score:</strong> {{ "%.2f"|format(inter.get('modality_score', 0)) }}</p>
+   | <strong>{{ modality_word }} score:</strong> {{ "%.2f"|format(inter.get('modality_score', 0)) }}</p>
 
 {% if inter.get('faces') %}
 <h2>Face Analysis</h2>
@@ -1189,7 +1184,7 @@ _HTML_TEMPLATE = """\
 {% endif %}
 
 {% if inter.get('modality_profile') %}
-<h2>Modality Profile</h2>
+<h2>{{ modality_word }} Profile</h2>
 <table>
 <tr><th>Marker</th><th>Value</th><th>Level</th></tr>
 {% for key, name in [('colour_saturation','Colour Saturation'),('colour_differentiation','Colour Differentiation'),('colour_modulation','Colour Modulation'),('contextualization','Contextualization'),('representation','Representation'),('depth','Depth'),('illumination','Illumination'),('brightness','Brightness')] %}
@@ -1209,7 +1204,7 @@ _HTML_TEMPLATE = """\
 
 <h1>4. Compositional Analysis</h1>
 {% if comp %}
-<p><strong>Composition type:</strong> {{ comp.get('composition_type', 'N/A') }}
+<p><strong>Composition type:</strong> {{ comp_type_word }}
    | <strong>Dominant structure:</strong> {{ comp.get('dominant_structure', 'N/A')|replace('_', ' ') }}</p>
 
 {% if comp.get('zones') %}
@@ -1272,8 +1267,7 @@ _HTML_TEMPLATE = """\
 {% endif %}
 
 <h1>References</h1>
-<p class="ref">Kress, G., &amp; van Leeuwen, T. (2006). <em>Reading Images: The Grammar of
-Visual Design</em> (2nd ed.). Routledge.</p>
+<p class="ref">{{ book_reference }}</p>
 <p class="ref">Aria, M. (2026). SemioVis: Visual Social Semiotics Analysis Tool.
 <a href="https://github.com/massimoaria/SemioVis">https://github.com/massimoaria/SemioVis</a></p>
 
@@ -1302,6 +1296,9 @@ def _build_html(image_id: str, results: dict, output_path: Path) -> Path:
             results.get("full_interpretation") or results.get("interpretation") or ""
         ),
         review_rows=review_rows(results),
+        book_reference=reference(),
+        modality_word=localise("Modality"),
+        comp_type_word=localise(str((results.get("compositional") or {}).get("composition_type", "N/A"))),
         review_note=REVIEW_NOTE,
     )
 

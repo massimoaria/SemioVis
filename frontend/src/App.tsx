@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { isTauri, checkBackend, BackendStartError } from './api/client'
 import { useStore } from './store/analysisStore'
 import { pushSettings } from './lib/runner'
+import { loadKeys } from './lib/secrets'
 import { StartupScreen } from './components/shell/StartupScreen'
 import { Header } from './components/shell/Header'
 import { Rail } from './components/shell/Rail'
@@ -10,6 +11,7 @@ import { Workspace } from './components/workspace/Workspace'
 // Secondary screens load on first use.
 const ReportView = lazy(() => import('./components/views/ReportView').then((m) => ({ default: m.ReportView })))
 const ModelsView = lazy(() => import('./components/views/ModelsView').then((m) => ({ default: m.ModelsView })))
+const CorpusView = lazy(() => import('./components/views/CorpusView').then((m) => ({ default: m.CorpusView })))
 const GuideView = lazy(() => import('./components/views/GuideView').then((m) => ({ default: m.GuideView })))
 import { SettingsDialog } from './components/views/SettingsDialog'
 
@@ -40,7 +42,10 @@ function useBackend() {
   }, [])
 
   // The engine choice and any keys live in the UI; the backend starts without them.
-  useEffect(() => { if (ready) pushSettings().catch(() => undefined) }, [ready])
+  // Keys from the OS credential store first, then everything to the backend.
+  useEffect(() => {
+    if (ready) loadKeys().catch(() => undefined).finally(() => pushSettings().catch(() => undefined))
+  }, [ready])
 
   return { ready, elapsed, error }
 }
@@ -58,6 +63,7 @@ export default function App() {
         <Rail />
         {view === 'analyse' && <Workspace />}
         <Suspense fallback={null}>
+          {view === 'corpus' && <CorpusView />}
           {view === 'report' && <ReportView />}
           {view === 'models' && <ModelsView />}
           {view === 'guide' && <GuideView />}

@@ -141,15 +141,19 @@ class _ApiKeysPayload(_BM):
     mistral: str = ""
     # Interpretation engine chosen in Settings; None keeps the current one.
     engine: _Lit["auto", "local_llm", "rules", "anthropic", "openai", "gemini", "mistral"] | None = None
+    # Edition of Reading Images for terms and citations; None keeps the current one.
+    edition: _Lit["2nd", "3rd"] | None = None
 
 @app.post("/api/settings/keys")
 async def update_api_keys(payload: _ApiKeysPayload):
     """Receive API keys and the interpretation engine from the Settings panel."""
     from core.interpretation import set_api_keys
-    set_api_keys(payload.model_dump(exclude={"engine"}))
+    set_api_keys(payload.model_dump(exclude={"engine", "edition"}))
     if payload.engine:
         settings.interpretation_llm = payload.engine
-    return {"status": "ok", "engine": settings.interpretation_llm}
+    if payload.edition:
+        settings.edition = payload.edition
+    return {"status": "ok", "engine": settings.interpretation_llm, "edition": settings.edition}
 
 
 def serve() -> None:

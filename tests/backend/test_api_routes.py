@@ -358,3 +358,60 @@ def test_settings_sets_interpretation_engine(monkeypatch):
     assert r.json()["engine"] == "rules" and settings.interpretation_llm == "rules"
     assert client.post("/api/settings/keys", json={"engine": "bogus"}).status_code == 422
     assert client.post("/api/settings/keys", json={}).json()["engine"] == "rules"
+
+
+class TestReclassify:
+    URL = "/api/analyse/representational/reclassify"
+    P = {"label": "person", "confidence": 1.0, "is_human": True, "is_animal": False}
+
+    def vec(self, src, a, b):
+        return {"x1": 0.2, "y1": 0.5, "x2": 0.8, "y2": 0.5, "angle": 0, "strength": 1,
+                "direction": "horizontal", "source": src, "drawn": True,
+                "from_participant": a, "to_participant": b}
+
+    def parts(self):
+        return [{**self.P, "bbox": [0.0, 0.2, 0.3, 0.9]}, {**self.P, "bbox": [0.7, 0.2, 1.0, 0.9]}]
+
+    def test_drawn_action_vector_makes_it_transactional(self):
+        r = client.post(self.URL, json={"participants": self.parts(), "vectors": [self.vec("limb", 0, 1)]})
+        assert r.status_code == 200
+        body = r.json()
+        assert (body["structure_type"], body["narrative_subtype"]) == ("narrative", "transactional")
+        assert body["roles"] == [["Actor"], ["Goal"]]
+
+    def test_drawn_eyeline_makes_it_reactional_and_keeps_roles_set_by_hand(self):
+        parts = self.parts()
+        parts[1] |= {"roles": ["Carrier"], "roles_by_analyst": True}
+        r = client.post(self.URL, json={"participants": parts, "vectors": [self.vec("gaze", 0, 1)]}).json()
+        assert r["narrative_subtype"] == "reactional"
+        assert r["roles"] == [["Reacter"], ["Carrier"]]
+
+    def test_no_vectors_is_conceptual(self):
+        r = client.post(self.URL, json={"participants": self.parts(), "vectors": []}).json()
+        assert r["structure_type"] == "conceptual"
+
+    def test_rejects_links_to_missing_participants(self):
+        r = client.post(self.URL, json={"participants": self.parts(), "vectors": [self.vec("limb", 0, 5)]})
+        assert r.status_code == 422
+
+
+def test_settings_sets_edition():
+    from config import settings
+    old = settings.edition
+    try:
+        r = client.post("/api/settings/keys", json={"edition": "2nd"})
+        assert r.json()["edition"] == "2nd" and settings.edition == "2nd"
+        assert client.post("/api/settings/keys", json={"edition": "4th"}).status_code == 422
+    finally:
+        settings.edition = old
+
+
+def test_interpret_counts_only_process_vectors(monkeypatch):
+    from config import settings
+    monkeypatch.setattr(settings, "interpretation_llm", "rules")
+    line = {"x1": 0, "y1": 0, "x2": 1, "y2": 1, "angle": 45, "strength": 1, "direction": "diagonal", "source": "line"}
+    arm = {**line, "source": "limb", "from_participant": 0, "to_participant": 1}
+    r = client.post("/api/interpret", json={"analysis_type": "representational", "data": {
+        "structure_type": "narrative", "narrative_subtype": "transactional",
+        "participants": [{"label": "a"}, {"label": "b"}], "vectors": [line] * 5 + [arm]}})
+    assert "1 action vector" in r.json()["interpretation"]

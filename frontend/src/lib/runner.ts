@@ -6,8 +6,12 @@ import axios from 'axios'
 import { apiClient } from '../api/client'
 import { settingsKey, useStore, type ImageEntry } from '../store/analysisStore'
 import type { ImageMeta, Meta } from '../types/analysis'
-import { applyComp, applyInt, applyRep, fieldMeta } from './review'
+import { fieldMeta } from './review'
+import { effective } from './effective'
+
+export { effective }
 import { METAS } from './labels'
+import { startEdits, type RepEdits } from './editor'
 
 const controllers = new Map<string, AbortController>()
 const ck = (id: string, meta: Meta) => `${id}:${meta}`
@@ -107,40 +111,102 @@ export function runMissing(id: string) {
   }
 }
 
+/** Analyse every image of the session, two at a time, oldest first. */
+export async function analyseAll(): Promise<void> {
+  const queue = [...useStore.getState().order]
+  const worker = async () => {
+    for (let id = queue.shift(); id; id = queue.shift()) {
+      const st = useStore.getState()
+      const e = st.images[id]
+      if (!e) continue
+      await Promise.all(METAS.filter((m) => e.runs[m].state === 'idle' || e.runs[m].state === 'error'
+        || (e.runs[m].state === 'done' && e.runs[m].key !== settingsKey(m, st.settings))).map((m) => runMeta(id!, m)))
+    }
+  }
+  await Promise.all([worker(), worker()])
+}
+
 export function isStale(e: ImageEntry, meta: Meta): boolean {
   const r = e.runs[meta]
   return r.state === 'done' && r.key !== settingsKey(meta, useStore.getState().settings)
 }
 
-/** Automatic result with the analyst's changes applied. */
-export function effective(e: ImageEntry, meta: Meta) {
-  const r = e.runs[meta].result
-  if (!r) return null
-  switch (meta) {
-    case 'representational': return applyRep(r as never, e.overrides)
-    case 'interactive': return applyInt(r as never, e.overrides)
-    case 'compositional': return applyComp(r as never, e.overrides)
-  }
-}
+const reviseSeq = new Map<string, number>()
 
 /** Rewrite one interpretation from the corrected result. */
 export async function revise(id: string, meta: Meta): Promise<void> {
   const e = useStore.getState().images[id]
   const data = e && effective(e, meta)
   if (!e || !data) return
-  if (!Object.keys(e.overrides).some((f) => fieldMeta(f) === meta)) {
+  const changed = Object.keys(e.overrides).some((f) => fieldMeta(f) === meta)
+    || (meta === 'representational' && e.repEdits != null)
+  if (!changed) {
     useStore.getState().setRevised(id, meta, null)
     return
   }
+  // Only the latest request for this image and metafunction may write its answer.
+  const key = `${id}:${meta}`
+  const seq = (reviseSeq.get(key) ?? 0) + 1
+  reviseSeq.set(key, seq)
   useStore.getState().setRevised(id, meta, { state: 'running', text: e.revised[meta]?.text ?? '' })
   try {
     const { data: out } = await apiClient.post('/interpret', {
       analysis_type: meta, data, image_description: e.meta.description ?? '',
     })
-    useStore.getState().setRevised(id, meta, { state: 'done', text: out.interpretation })
+    if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'done', text: out.interpretation })
   } catch {
-    useStore.getState().setRevised(id, meta, { state: 'error', text: '' })
+    if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'error', text: '' })
   }
+}
+
+const editSeq = new Map<string, number>()
+
+/**
+ * Apply an edit to the representational reading, then let the backend
+ * recompute structure and roles with the same rules as the automatic
+ * analysis, and rewrite the interpretation.
+ */
+export async function editRep(id: string, edit: (e: RepEdits) => RepEdits): Promise<void> {
+  const st = useStore.getState()
+  const entry = st.images[id]
+  const auto = entry?.runs.representational.result
+  if (!entry || !auto) return
+  const next = { ...edit(entry.repEdits ?? startEdits(auto)), state: 'running' as const }
+  st.setRepEdits(id, next)
+  const seq = (editSeq.get(id) ?? 0) + 1
+  editSeq.set(id, seq)
+  try {
+    const { data } = await apiClient.post('/analyse/representational/reclassify', {
+      participants: next.participants, vectors: next.vectors,
+    })
+    if (editSeq.get(id) !== seq) return
+    const cur = useStore.getState().images[id]?.repEdits
+    if (!cur) return
+    useStore.getState().setRepEdits(id, {
+      ...cur,
+      state: 'done',
+      participants: cur.participants.map((p, i) => ({ ...p, roles: data.roles[i] ?? p.roles })),
+      structure: {
+        structure_type: data.structure_type,
+        narrative_subtype: data.narrative_subtype,
+        conceptual_subtype: data.conceptual_subtype,
+        dominant_direction: data.dominant_direction,
+      },
+    })
+    void revise(id, 'representational')
+  } catch {
+    if (editSeq.get(id) === seq) {
+      const cur = useStore.getState().images[id]?.repEdits
+      if (cur) useStore.getState().setRepEdits(id, { ...cur, state: 'error' })
+    }
+  }
+}
+
+/** Back to the automatic participants and vectors. */
+export function discardEdits(id: string): void {
+  editSeq.set(id, (editSeq.get(id) ?? 0) + 1)
+  useStore.getState().setRepEdits(id, null)
+  void revise(id, 'representational')
 }
 
 /** Upload files one by one; analyse the first new image straight away. */
@@ -172,5 +238,5 @@ export async function uploadFiles(files: File[]): Promise<string[]> {
 /** Send keys and the interpretation engine to the backend. */
 export async function pushSettings(): Promise<void> {
   const s = useStore.getState().settings
-  await apiClient.post('/settings/keys', { ...s.apiKeys, engine: s.interpretationLLM })
+  await apiClient.post('/settings/keys', { ...s.apiKeys, engine: s.interpretationLLM, edition: s.edition })
 }

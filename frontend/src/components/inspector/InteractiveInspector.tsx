@@ -3,7 +3,7 @@ import { effective } from '../../lib/runner'
 import {
   DISTANCE_OPTIONS, GAZE_OPTIONS, HORIZONTAL_OPTIONS, VERTICAL_OPTIONS, contactOf, mainDistance,
 } from '../../lib/review'
-import { GLOSS } from '../../lib/glossary'
+import { useBook } from '../../lib/glossary'
 import { cap, human } from '../../lib/labels'
 import type { AppSettings, InteractiveResult } from '../../types/analysis'
 import { ReviewField } from './ReviewField'
@@ -18,6 +18,7 @@ export function InteractiveInspector({ entry }: { entry: ImageEntry }) {
   const setHover = useStore((s) => s.setHover)
   const orientation = useStore((s) => s.settings.codingOrientation)
   const updateSettings = useStore((s) => s.updateSettings)
+  const book = useBook()
   const contact = contactOf(r.faces)
   const autoDistance = mainDistance(auto)
   const faces = [...r.faces].map((f, i) => ({ f, i }))
@@ -33,7 +34,7 @@ export function InteractiveInspector({ entry }: { entry: ImageEntry }) {
             {' · '}{r.faces.length ? `${r.faces.filter((f) => f.gaze_type === 'demand').length} of ${r.faces.length} faces look at you` : 'no faces'}
           </span>
         </div>
-        <p className="m-0 text-fg-2 leading-snug">{GLOSS[contact ?? 'offer']}</p>
+        <p className="m-0 text-fg-2 leading-snug">{book.gloss(contact ?? 'offer')}</p>
         {r.faces.length > 0 && <p className="m-0 text-fg-3 text-[12px]">Set the gaze of each face below.</p>}
       </div>
 
@@ -74,15 +75,15 @@ export function InteractiveInspector({ entry }: { entry: ImageEntry }) {
 
       <section className="card flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="m-0 text-[13px] font-semibold">Modality</h2>
+          <h2 className="m-0 text-[13px] font-semibold">{book.t('Modality')}{book.cite('validity_markers')}</h2>
           <span className="text-fg-2">score <span className="text-fg font-semibold">{r.modality_score.toFixed(2)}</span></span>
         </div>
         <ModalityRadar profile={r.modality_profile} orientation={r.coding_orientation} />
         <div className="flex items-center gap-2 text-[12px] text-fg-3">
           <span className="inline-block w-4 border-t-2 border-int" /> this image
-          <span className="inline-block w-4 border-t-2 border-dashed border-fg-2 ml-2" /> highest modality for the orientation
+          <span className="inline-block w-4 border-t-2 border-dashed border-fg-2 ml-2" /> highest {book.t('modality')} for the orientation
         </div>
-        <label htmlFor="coding" className="text-fg-3 mt-1">Coding orientation (pp. 165–166)</label>
+        <label htmlFor="coding" className="text-fg-3 mt-1">Coding orientation{book.cite('coding')}</label>
         <select id="coding" className="field capitalize" value={orientation}
           onChange={(e) => updateSettings({ codingOrientation: e.target.value as AppSettings['codingOrientation'] })}>
           {ORIENTATIONS.map((o) => <option key={o} value={o}>{cap(o)}</option>)}

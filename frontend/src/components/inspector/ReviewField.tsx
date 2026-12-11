@@ -3,7 +3,7 @@ import { Check, RotateCcw } from 'lucide-react'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { revise } from '../../lib/runner'
 import { fieldMeta, type Option } from '../../lib/review'
-import { GLOSS } from '../../lib/glossary'
+import { useBook } from '../../lib/glossary'
 import type { Meta } from '../../types/analysis'
 
 const TONE: Record<Meta, { text: string; bg: string; ring: string }> = {
@@ -23,21 +23,24 @@ interface Props {
   headline?: boolean
   /** Shown after the value, e.g. "viewer power". */
   suffix?: string
+  /** Status shown instead of "Automatic", e.g. when the value follows the analyst's edits. */
+  autoStatus?: string
 }
 
 /** A classification the analyst can confirm or change. */
-export function ReviewField({ entry, field, label, auto, options, headline, suffix }: Props) {
+export function ReviewField({ entry, field, label, auto, options, headline, suffix, autoStatus }: Props) {
   const id = useId()
   const setOverride = useStore((s) => s.setOverride)
   const confirm = useStore((s) => s.confirm)
   const [editing, setEditing] = useState(false)
+  const book = useBook()
   const meta = fieldMeta(field) as Meta
   const tone = TONE[meta]
   const imageId = entry.meta.image_id
   const changed = entry.overrides[field]
   const value = changed ?? auto
   const labelOf = (v: string) => options.find((o) => o.value === v)?.label ?? v
-  const status = changed ? 'Changed by you' : entry.confirmed[field] ? 'Confirmed by you' : 'Automatic'
+  const status = changed ? 'Changed by you' : entry.confirmed[field] ? 'Confirmed by you' : autoStatus ?? 'Automatic'
 
   const choose = (v: string) => {
     setOverride(imageId, field, v === auto ? null : v)
@@ -46,7 +49,7 @@ export function ReviewField({ entry, field, label, auto, options, headline, suff
   }
   const reset = () => { setOverride(imageId, field, null); void revise(imageId, meta) }
 
-  const gloss = GLOSS[value]
+  const gloss = book.gloss(value)
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -69,7 +72,7 @@ export function ReviewField({ entry, field, label, auto, options, headline, suff
           {labelOf(value)}{suffix && <span className="text-fg-3 font-normal text-[13px] font-sans"> · {suffix}</span>}
         </div>
       )}
-      {changed && <div className="text-[12px] text-fg-3">Automatic label: {labelOf(auto)}</div>}
+      {changed && <div className="text-[12px] text-fg-3">{autoStatus ? 'Label from your edits' : 'Automatic label'}: {labelOf(auto)}</div>}
       {gloss && headline && <p className="m-0 text-fg-2 leading-snug">{gloss}</p>}
       <div className={`flex gap-2 ${headline ? 'mt-1.5' : ''}`}>
         {!changed && !entry.confirmed[field] && (

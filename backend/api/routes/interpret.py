@@ -26,6 +26,27 @@ async def interpret(req: InterpretRequest) -> dict:
     from core.interpretation import generate_interpretation
     # Large arrays carry no meaning for the text and would only fill the prompt.
     data = {k: v for k, v in req.data.items() if k not in ("saliency_map", "interpretation")}
+    if req.analysis_type == "representational":
+        data = _representational_features(data)
     text = await generate_interpretation(req.analysis_type, data,
                                          image_description=req.image_description)
     return {"interpretation": text}
+
+
+def _representational_features(data: dict) -> dict:
+    """Same features as the analysis route: process vectors, not every edge.
+
+    Vectors that realise a process are arms, eyelines and lines joining two
+    participants; other diagonal lines are only counted.
+    """
+    vectors = data.pop("vectors", None)
+    if not isinstance(vectors, list):
+        return data
+    process = [v for v in vectors if isinstance(v, dict)
+               and (v.get("source") != "line" or v.get("to_participant") is not None)]
+    data["vector_count"] = len(process)
+    data["diagonal_lines"] = len(vectors) - len(process)
+    data["process_vectors"] = [{"source": v.get("source"), "from": v.get("from_participant"),
+                                "to": v.get("to_participant"), "drawn": bool(v.get("drawn"))}
+                               for v in process]
+    return data

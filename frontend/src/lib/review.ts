@@ -14,9 +14,10 @@
  *   comp.path                reading-path shape
  */
 import type {
-  CompositionalResult, FaceAnalysis, InteractiveResult, RepresentationalResult,
+  CompositionalResult, Edition, FaceAnalysis, InteractiveResult, RepresentationalResult,
 } from '../types/analysis'
 import { cap, human } from './labels'
+import { term } from './glossary'
 
 export type Overrides = Record<string, string>
 export type Confirmed = Record<string, boolean>
@@ -26,9 +27,9 @@ const opt = (value: string, label: string): Option => ({ value, label })
 
 // ---- Representational (ch. 2-3) ----
 
-export const REP_STRUCTURE_OPTIONS: Option[] = [
-  ...['transactional', 'non_transactional', 'bidirectional', 'reactional', 'mental', 'verbal', 'conversion']
-    .map((s) => opt(`narrative:${s}`, `Narrative · ${human(s)}`)),
+export const repStructureOptions = (ed: Edition): Option[] => [
+  ...['transactional', 'non_transactional', 'bidirectional', 'reactional', 'event', 'mental', 'verbal', 'conversion']
+    .map((s) => opt(`narrative:${s}`, `Narrative · ${term(human(s), ed)}`)),
   ...['classificational', 'analytical', 'symbolic']
     .map((s) => opt(`conceptual:${s}`, `Conceptual · ${human(s)}`)),
 ]
@@ -99,13 +100,13 @@ export function applyInt(r: InteractiveResult, o: Overrides): InteractiveResult 
 
 // ---- Compositional (ch. 6) ----
 
-export const COMP_STRUCTURE_OPTIONS: Option[] = [
+export const compStructureOptions = (ed: Edition): Option[] => [
   opt('centred:centre_margin', 'Centred · centre–margin'),
-  opt('centred:circular', 'Centred · circular'),
+  opt('centred:circular', ed === '3rd' ? 'Centred · circular (2nd ed.)' : 'Centred · circular'),
   opt('centred:triptych', 'Centred · triptych'),
-  opt('polarized:given_new', 'Polarized · Given–New'),
-  opt('polarized:ideal_real', 'Polarized · Ideal–Real'),
-  opt('polarized:given_new+ideal_real', 'Polarized · Given–New and Ideal–Real'),
+  opt('polarized:given_new', `${term('Polarized', ed)} · Given–New`),
+  opt('polarized:ideal_real', `${term('Polarized', ed)} · Ideal–Real`),
+  opt('polarized:given_new+ideal_real', `${term('Polarized', ed)} · Given–New and Ideal–Real`),
 ]
 
 export const PATH_OPTIONS = ['linear_lr', 'linear_rl', 'linear_tb', 'z_pattern', 'circular', 'spiral', 'irregular']

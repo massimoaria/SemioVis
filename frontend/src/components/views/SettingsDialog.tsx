@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useStore } from '../../store/analysisStore'
 import { pushSettings } from '../../lib/runner'
+import { saveKeys } from '../../lib/secrets'
+import { isTauri } from '../../api/client'
 import type { AppSettings, InterpretationEngine } from '../../types/analysis'
+import { cite, term } from '../../lib/glossary'
 
 const ENGINES: { value: InterpretationEngine; label: string }[] = [
   { value: 'auto', label: 'Best available (local model, then cloud, then rules)' },
@@ -40,6 +43,12 @@ export function SettingsDialog() {
   const save = async () => {
     update(local)
     try {
+      await saveKeys(local.apiKeys)
+    } catch {
+      setError('The API keys could not be stored in the system keychain.')
+      return
+    }
+    try {
       await pushSettings()
       setOpen(false)
     } catch {
@@ -61,10 +70,13 @@ export function SettingsDialog() {
         <section className="flex flex-col gap-3">
           <h3 className="eyebrow m-0">Analysis</h3>
           <div className="grid grid-cols-2 gap-3">
-            <Select label="Reading direction" hint="Swaps Given and New (p. 181)" value={local.readingDirection}
+            <Select label="Edition of Reading Images" hint="Terms and page references" value={local.edition}
+              onChange={(v) => set('edition', v as AppSettings['edition'])}
+              options={[['3rd', '3rd edition (2021): validity, oppositional'], ['2nd', '2nd edition (2006): modality, polarized']]} />
+            <Select label="Reading direction" hint={`Swaps Given and New${cite('polarized:given_new', local.edition)}`} value={local.readingDirection}
               onChange={(v) => set('readingDirection', v as AppSettings['readingDirection'])}
               options={[['ltr', 'Left → right'], ['rtl', 'Right → left (Arabic, Hebrew)']]} />
-            <Select label="Coding orientation" hint="The standard modality is judged by" value={local.codingOrientation}
+            <Select label="Coding orientation" hint={`The standard ${term('modality', local.edition)} is judged by`} value={local.codingOrientation}
               onChange={(v) => set('codingOrientation', v as AppSettings['codingOrientation'])}
               options={[['naturalistic', 'Naturalistic'], ['sensory', 'Sensory'], ['technological', 'Technological'], ['abstract', 'Abstract']]} />
             <Select label="Grid" value={local.gridSize} onChange={(v) => set('gridSize', v as AppSettings['gridSize'])}
@@ -83,7 +95,7 @@ export function SettingsDialog() {
             options={ENGINES.map((e) => [e.value, e.label])} />
           <p className="m-0 text-fg-3 text-[12px]">
             Cloud engines send the extracted features and the image to the provider. Keys are kept on this
-            computer and sent only to the analysis engine running here.
+            computer{isTauri ? ', in the system keychain,' : ''} and sent only to the analysis engine running here.
           </p>
           <div className="grid grid-cols-2 gap-3">
             {KEYS.map(({ k, label, url }) => (

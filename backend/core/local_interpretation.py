@@ -6,7 +6,16 @@ Kress & van Leeuwen's (2006) terminology.
 
 
 def generate_local_interpretation(analysis_type: str, data: dict) -> str:
-    """Generate rule-based semiotic interpretation without LLM."""
+    """Generate rule-based semiotic interpretation without LLM.
+
+    Templates are written in 2nd-edition terms; core.edition rewrites
+    citations and renamed categories for the edition chosen in Settings.
+    """
+    from core.edition import localise
+    return localise(_generate(analysis_type, data))
+
+
+def _generate(analysis_type: str, data: dict) -> str:
     match analysis_type:
         case "representational":
             return _interpret_representational(data)
@@ -61,6 +70,12 @@ def _interpret_representational(data: dict) -> str:
                 parts.append(
                     "The structure is bidirectional: two participants act on "
                     "each other reciprocally (Kress & van Leeuwen, 2006)."
+                )
+            case "event":
+                parts.append(
+                    "The structure is an event: a vector reaches a Goal, but "
+                    "no Actor is shown; what happens matters more than who "
+                    "makes it happen (Kress & van Leeuwen, 2021)."
                 )
     else:
         parts.append(

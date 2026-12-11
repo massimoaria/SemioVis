@@ -41,6 +41,8 @@ Provide a {analysis_type} analysis covering:
 The features were measured automatically and may be wrong: treat them as cues,
 and say so where the image contradicts them.
 
+{edition_note}
+
 Write in academic English, approximately 150-200 words."""
 
 CLOUD_PROVIDERS = ("anthropic", "openai", "gemini", "mistral")
@@ -78,6 +80,8 @@ async def generate_interpretation(
     preferred_llm: "auto", "local_llm", a cloud provider name, or "rules".
     Defaults to settings.interpretation_llm.
     """
+    from core.edition import prompt_note
+
     preferred = preferred_llm or settings.interpretation_llm
     context_info = (
         f"Image context provided by the user: {image_description}\n"
@@ -88,6 +92,7 @@ async def generate_interpretation(
         features_json=json.dumps(data, indent=2, default=str),
         analysis_type=analysis_type,
         context_info=context_info,
+        edition_note=prompt_note(),
     )
 
     if preferred == "auto":

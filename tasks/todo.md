@@ -75,7 +75,7 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [ ] Limiti noti: sguardo solo da posa della testa (dipinti di tre quarti → demand); prospettive forti o facciate curve → angolo verticale "eye level"; composizione basata sulla salienza grezza
 - [ ] Prossimo: composizione basata sugli elementi (partecipanti + regioni salienti) invece che sulla salienza grezza; più immagini annotate e una seconda codifica umana (κ/α insieme al modulo di affidabilità)
 - [x] Esportazione UNISAL in CI (step dedicato, cache con chiave sullo script)
-- [ ] Rinomine 3ª ed. (validity, oppositional, event) insieme alla UI in F4
+- [x] Rinomine 3ª ed. (validity, oppositional, event) insieme alla UI in F4
 
 ### F4 — Frontend e UX (interfaccia "Darkroom")
 **Prima tranche — workspace** ✅
@@ -96,11 +96,15 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [x] CSP Tauri senza `unsafe-eval` (nessun eval nel bundle dopo la rimozione di Plotly)
 - Risultati: pytest 129, vitest 4, tsc pulito; bundle: index 152 kB + react 130 kB + konva 304 kB, viste secondarie caricate a richiesta; eval annotato invariato 47/60
 
-**Seconda tranche — correzione e corpus**
-- [ ] Editor: disegna vettori, aggiungi/rimuovi partecipanti, assegna ruoli
-- [ ] Vista Corpus (griglia, filtri semiotici, export CSV)
-- [ ] Chiavi API nel portachiavi di sistema (keyring via Tauri) invece di localStorage
-- [ ] Rinomine 3ª ed. (validity, oppositional, event)
+**Seconda tranche — correzione e corpus** ✅
+- [x] Editor rappresentazionale: disegna riquadri (nuovi partecipanti) e vettori (azione / sguardo), rimuovi, rinomina, tipo umano/animale/oggetto, ruoli assegnati a mano; struttura e ruoli ricalcolati dal backend (`POST /api/representational/reclassify`, stesse regole di `classify`) e interpretazione riscritta; le modifiche entrano nel report ("Analyst review")
+- [x] `event` (Goal senza Actor, 3ª ed.) in `classify` e nelle opzioni
+- [x] Vista Corpus: tabella delle immagini della sessione con etichette effettive, filtri (struttura, contatto, distanza, angolo, composizione, revisione), "Analizza tutte", export CSV (una riga per immagine)
+- [x] Chiavi API nel portachiavi di sistema (crate `keyring`, comandi Tauri `secret_get/secret_set`); localStorage solo nel browser di sviluppo; migrazione delle chiavi già salvate
+- [x] Impostazione `edition` (3ª predefinita, 2ª disponibile): Modality → Validity, Polarized → Oppositional, verbal → speech; pagine del glossario per edizione (verificate sull'indice di ciascuna edizione)
+- [x] Verifica: pytest, eval annotato, tsc, vitest, build, prova nel browser; build Rust in CI
+- Risultati: pytest 138, vitest 11, tsc e cargo check puliti; eval annotato invariato 47/60. Prova nel browser: vettore disegnato coltello → arancia = transazionale (Actor/Goal), rimozione del Goal = non transazionale, partecipante aggiunto rinominato con ruolo a mano, Corpus con filtri e CSV, passaggio 3ª → 2ª ed.
+- Da fare: in 3ª ed. il backend produce ancora `circular` come composizione centrata (la 3ª lo considera solo forma del reading path); portachiavi provato solo in compilazione (serve una prova nell'app desktop); concordanza 3ª ed. da rivedere sul libro per analitico (p. 83) e simbolico (p. 102), indicati come inizio sezione
 
 ### F5 — Nuove funzionalità
 - [ ] **Colore (postscript "Colourful thoughts")**: profilo per value, saturation, purity, modulation, differentiation, hue, con lettura semiotica

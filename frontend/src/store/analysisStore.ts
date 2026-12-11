@@ -4,6 +4,7 @@ import type {
   RepresentationalResult,
 } from '../types/analysis'
 import type { Confirmed, Overrides } from '../lib/review'
+import type { RepEdits } from '../lib/editor'
 
 export type RunState = 'idle' | 'running' | 'done' | 'error'
 
@@ -26,11 +27,16 @@ export interface ImageEntry {
   }
   overrides: Overrides
   confirmed: Confirmed
+  /** Participants and vectors as edited by the analyst (null: automatic). */
+  repEdits: RepEdits | null
   /** Interpretation rewritten after the analyst's changes, per metafunction. */
   revised: Partial<Record<Meta, { state: 'running' | 'done' | 'error'; text: string }>>
 }
 
-export type View = 'analyse' | 'report' | 'models' | 'guide'
+export type View = 'analyse' | 'corpus' | 'report' | 'models' | 'guide'
+
+/** Stage tool: look around, or draw a participant box / action vector / eyeline. */
+export type Tool = 'look' | 'box' | 'action' | 'eyeline'
 
 export type LayerId =
   | 'participants' | 'vectors' | 'lines' | 'gaze' | 'vanishing'
@@ -48,12 +54,15 @@ export const LAYERS: { id: LayerId; label: string; meta: Meta }[] = [
   { id: 'saliency', label: 'Saliency heatmap', meta: 'compositional' },
 ]
 
-/** The settings each metafunction depends on: a change makes its result stale. */
+/**
+ * The settings each metafunction depends on: a change makes its result stale.
+ * The edition is in every key because the interpretation is written in its terms.
+ */
 export function settingsKey(meta: Meta, s: AppSettings): string {
   switch (meta) {
-    case 'representational': return 'local'
-    case 'interactive': return s.codingOrientation
-    case 'compositional': return `${s.saliencyMethod}|${s.gridSize}|${s.readingDirection}`
+    case 'representational': return `local|${s.edition}`
+    case 'interactive': return `${s.codingOrientation}|${s.edition}`
+    case 'compositional': return `${s.saliencyMethod}|${s.gridSize}|${s.readingDirection}|${s.edition}`
   }
 }
 
@@ -61,6 +70,7 @@ const idleRun = <T,>(): MetaRun<T> => ({ state: 'idle', result: null, error: nul
 
 export const defaultSettings: AppSettings = {
   interpretationLLM: 'auto',
+  edition: '3rd',
   saliencyMethod: 'spectral',
   gridSize: '3x3',
   codingOrientation: 'naturalistic',
@@ -82,6 +92,7 @@ export function loadSettings(): AppSettings {
       }
       // Older versions stored engines that no longer exist ("local" = rules).
       if (!ENGINES.includes(s.interpretationLLM)) s.interpretationLLM = p.interpretationLLM === 'local' ? 'rules' : 'auto'
+      if (s.edition !== '2nd' && s.edition !== '3rd') s.edition = '3rd'
       return s
     }
   } catch {
@@ -99,7 +110,8 @@ interface Store {
   settingsOpen: boolean
   layers: Record<LayerId, boolean>
   opacity: number
-  hover: { kind: 'participant' | 'face' | 'zone'; index: number } | null
+  hover: { kind: 'participant' | 'vector' | 'face' | 'zone'; index: number } | null
+  tool: Tool
   settings: AppSettings
 
   addImage: (meta: ImageMeta, url: string) => void
@@ -110,6 +122,8 @@ interface Store {
   setOverride: (id: string, field: string, value: string | null) => void
   confirm: (id: string, field: string) => void
   setRevised: (id: string, meta: Meta, v: ImageEntry['revised'][Meta] | null) => void
+  setRepEdits: (id: string, edits: RepEdits | null) => void
+  setTool: (t: Tool) => void
   setTab: (t: InspectorTab) => void
   setView: (v: View) => void
   setSettingsOpen: (v: boolean) => void
@@ -132,6 +146,7 @@ export const useStore = create<Store>((set) => ({
   },
   opacity: 0.6,
   hover: null,
+  tool: 'look',
   settings: loadSettings(),
 
   addImage: (meta, url) =>
@@ -139,7 +154,7 @@ export const useStore = create<Store>((set) => ({
       images: {
         ...s.images,
         [meta.image_id]: {
-          meta, url, overrides: {}, confirmed: {}, revised: {},
+          meta, url, overrides: {}, confirmed: {}, revised: {}, repEdits: null,
           runs: { representational: idleRun(), interactive: idleRun(), compositional: idleRun() },
         },
       },
@@ -164,7 +179,7 @@ export const useStore = create<Store>((set) => ({
       return { images: { ...s.images, [id]: { ...e, meta: { ...e.meta, description: text } } } }
     }),
 
-  select: (id) => set({ currentId: id, hover: null }),
+  select: (id) => set({ currentId: id, hover: null, tool: 'look' }),
 
   setRun: (id, meta, patch) =>
     set((s) => {
@@ -207,7 +222,15 @@ export const useStore = create<Store>((set) => ({
       return { images: { ...s.images, [id]: { ...e, revised } } }
     }),
 
-  setTab: (tab) => set({ tab, view: 'analyse' }),
+  setRepEdits: (id, repEdits) =>
+    set((s) => {
+      const e = s.images[id]
+      if (!e) return s
+      return { images: { ...s.images, [id]: { ...e, repEdits } } }
+    }),
+
+  setTool: (tool) => set({ tool }),
+  setTab: (tab) => set((s) => ({ tab, view: 'analyse', tool: tab === 'representational' ? s.tool : 'look' })),
   setView: (view) => set({ view }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   toggleLayer: (l) => set((s) => ({ layers: { ...s.layers, [l]: !s.layers[l] } })),
@@ -221,7 +244,10 @@ export const useStore = create<Store>((set) => ({
         ...patch,
         apiKeys: { ...s.settings.apiKeys, ...(patch.apiKeys ?? {}) },
       }
-      localStorage.setItem('semiovis_settings', JSON.stringify(settings))
+      // In the desktop shell the keys go to the OS credential store (lib/secrets).
+      const desktop = typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__
+      const stored = desktop ? { ...settings, apiKeys: defaultSettings.apiKeys } : settings
+      localStorage.setItem('semiovis_settings', JSON.stringify(stored))
       return { settings }
     }),
 }))

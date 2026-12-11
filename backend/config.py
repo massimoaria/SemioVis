@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # "local_llm", "anthropic", "openai", "gemini", "mistral" or "rules".
     interpretation_llm: str = "auto"
 
+    # Edition of Reading Images followed for terms and citations: "2nd" or "3rd".
+    edition: str = "3rd"
+
     # Local vision-language model served by llama-server (OpenAI-compatible).
     # local_llm_url is filled in when the backend starts llama-server itself;
     # setting it by hand points the app at an external server instead.

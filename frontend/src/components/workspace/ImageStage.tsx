@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Arrow, Circle, Group, Image as KImage, Label, Layer, Line, Rect, Stage, Tag, Text } from 'react-konva'
 import type Konva from 'konva'
 import { useStore, LAYERS, type ImageEntry, type LayerId } from '../../store/analysisStore'
-import { effective } from '../../lib/runner'
+import { editRep, effective } from '../../lib/runner'
+import { addParticipant, addVector, isProcess } from '../../lib/editor'
+import { EditTools } from './EditTools'
 import type {
-  CompositionalResult, InteractiveResult, Meta, RepresentationalResult, Vector,
+  CompositionalResult, InteractiveResult, Meta, RepresentationalResult,
 } from '../../types/analysis'
 
 const AMBER = '#F0A84B'
@@ -65,8 +67,6 @@ function heatCanvas(map: number[][]): HTMLCanvasElement | null {
   return c
 }
 
-const isProcess = (v: Vector) => v.source !== 'line' || v.from_participant != null || v.to_participant != null
-
 interface Props { entry: ImageEntry }
 
 export function ImageStage({ entry }: Props) {
@@ -77,10 +77,19 @@ export function ImageStage({ entry }: Props) {
   const tab = useStore((s) => s.tab)
   const opacity = useStore((s) => s.opacity)
   const hover = useStore((s) => s.hover)
+  const tool = useStore((s) => s.tool)
+  const setTool = useStore((s) => s.setTool)
+  // Shape being drawn, in image coordinates [0, 1].
+  const [draft, setDraft] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   const [view, setView] = useState({ zoom: 1, x: 0, y: 0 })
   const pathRef = useRef<Konva.Line>(null)
 
   useEffect(() => setView({ zoom: 1, x: 0, y: 0 }), [entry.meta.image_id])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDraft(null); setTool('look') } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setTool])
 
   const rep = effective(entry, 'representational') as RepresentationalResult | null
   const int = effective(entry, 'interactive') as InteractiveResult | null
@@ -127,6 +136,33 @@ export function ImageStage({ entry }: Props) {
     setView(zoom === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom, x: p.x - wx * zoom, y: p.y - wy * zoom })
   }
 
+  const editing = tab === 'representational' && !!rep && tool !== 'look'
+  // Pointer -> image coordinates [0, 1], undoing pan and zoom.
+  const toImage = (stage: Konva.Stage) => {
+    const p = stage.getPointerPosition()
+    if (!p || !dw) return null
+    return { x: ((p.x - view.x) / view.zoom - ox) / dw, y: ((p.y - view.y) / view.zoom - oy) / dh }
+  }
+  const onDown = (e: Konva.KonvaEventObject<MouseEvent>) => {
+    if (!editing || e.evt.button !== 0) return
+    const q = toImage(e.target.getStage()!)
+    if (q && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1) setDraft({ x1: q.x, y1: q.y, x2: q.x, y2: q.y })
+  }
+  const onMove = (e: Konva.KonvaEventObject<MouseEvent>) => {
+    if (!draft) return
+    const q = toImage(e.target.getStage()!)
+    if (q) setDraft({ ...draft, x2: q.x, y2: q.y })
+  }
+  const onUp = () => {
+    if (!draft) return
+    const d = draft
+    setDraft(null)
+    if (Math.hypot((d.x2 - d.x1) * dw, (d.y2 - d.y1) * dh) < 8) return // a click, not a drag
+    const id = entry.meta.image_id
+    if (tool === 'box') void editRep(id, (e) => addParticipant(e, [d.x1, d.y1, d.x2, d.y2]))
+    else if (tool === 'action' || tool === 'eyeline') void editRep(id, (e) => addVector(e, d.x1, d.y1, d.x2, d.y2, tool, iw / ih))
+  }
+
   const chip = (x: number, y: number, text: string, bg: string, fg = INK, key?: string) => (
     <Label key={key} x={x} y={y} scaleX={k} scaleY={k} listening={false}>
       <Tag fill={bg} cornerRadius={5} />
@@ -143,9 +179,11 @@ export function ImageStage({ entry }: Props) {
       {W > 0 && (
         <Stage
           width={W} height={H} scaleX={view.zoom} scaleY={view.zoom} x={view.x} y={view.y}
-          draggable={view.zoom > 1} onWheel={onWheel}
+          draggable={view.zoom > 1 && !editing} onWheel={onWheel}
+          onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
+          style={{ cursor: editing ? 'crosshair' : undefined }}
           onDragEnd={(e) => e.target === e.target.getStage() && setView((v) => ({ ...v, x: e.target.x(), y: e.target.y() }))}
-          onDblClick={() => setView({ zoom: 1, x: 0, y: 0 })}
+          onDblClick={() => !editing && setView({ zoom: 1, x: 0, y: 0 })}
         >
           <Layer>
             {img && <KImage image={img} x={ox} y={oy} width={dw} height={dh} listening={false} />}
@@ -218,10 +256,12 @@ export function ImageStage({ entry }: Props) {
               )}
               {rep && show('vectors') && (
                 <Group opacity={dim('representational')} listening={false}>
-                  {rep.vectors.filter(isProcess).map((v, i) => (
+                  {rep.vectors.map((v, i) => isProcess(v) && (
                     <Arrow
                       key={i} points={[X(v.x1), Y(v.y1), X(v.x2), Y(v.y2)]}
-                      stroke={AMBER} fill={AMBER} strokeWidth={v.source === 'line' ? 3 : 4.5}
+                      stroke={hover?.kind === 'vector' && hover.index === i ? '#FFFFFF' : AMBER}
+                      fill={hover?.kind === 'vector' && hover.index === i ? '#FFFFFF' : AMBER}
+                      strokeWidth={(v.source === 'line' ? 3 : 4.5) + (hover?.kind === 'vector' && hover.index === i ? 1.5 : 0)}
                       dash={v.source === 'gaze' ? [10, 7] : undefined}
                       pointerLength={14 * k} pointerWidth={13 * k} strokeScaleEnabled={false}
                       shadowColor="#000" shadowBlur={6} shadowOpacity={0.5}
@@ -275,6 +315,21 @@ export function ImageStage({ entry }: Props) {
                 )
               })()}
 
+              {/* ---- Shape being drawn ---- */}
+              {draft && (tool === 'box' ? (
+                <Rect
+                  x={X(Math.min(draft.x1, draft.x2))} y={Y(Math.min(draft.y1, draft.y2))}
+                  width={X(Math.abs(draft.x2 - draft.x1))} height={Y(Math.abs(draft.y2 - draft.y1))}
+                  stroke={AMBER} strokeWidth={2.5} dash={[7, 5]} strokeScaleEnabled={false} fill="rgba(240,168,75,0.12)" listening={false}
+                />
+              ) : (
+                <Arrow
+                  points={[X(draft.x1), Y(draft.y1), X(draft.x2), Y(draft.y2)]} stroke={AMBER} fill={AMBER}
+                  strokeWidth={4} dash={tool === 'eyeline' ? [10, 7] : undefined} strokeScaleEnabled={false}
+                  pointerLength={14 * k} pointerWidth={13 * k} listening={false}
+                />
+              ))}
+
               {/* ---- Reading path, on top ---- */}
               {comp && show('path') && comp.reading_path.waypoints.length > 0 && (
                 <Group opacity={dim('compositional')} listening={false}>
@@ -298,6 +353,7 @@ export function ImageStage({ entry }: Props) {
           </Layer>
         </Stage>
       )}
+      {tab === 'representational' && rep && <EditTools />}
       {view.zoom > 1 && (
         <div className="absolute bottom-3 right-3 rounded-md bg-ink-850/90 px-2 py-1 text-[11px] text-fg-2">
           {Math.round(view.zoom * 100)}% · double-click to fit

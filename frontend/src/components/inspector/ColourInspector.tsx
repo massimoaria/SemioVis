@@ -1,5 +1,6 @@
 import type { ImageEntry } from '../../store/analysisStore'
 import type { CompositionalResult, InteractiveResult } from '../../types/analysis'
+import { useBook } from '../../lib/glossary'
 
 const TEMP = { warm: '#E8915B', neutral: '#9A9CA3', cool: '#6CB6FF' }
 
@@ -9,6 +10,7 @@ export function ColourInspector({ entry }: { entry: ImageEntry }) {
   const comp = entry.runs.compositional.result as CompositionalResult
   const int = entry.runs.interactive.result as InteractiveResult | null
   const n = comp.zones.length === 4 ? 2 : 3
+  const book = useBook()
 
   return (
     <>
@@ -34,7 +36,7 @@ export function ColourInspector({ entry }: { entry: ImageEntry }) {
 
       {int && (
         <section className="card flex flex-col gap-2.5">
-          <h2 className="m-0 text-[13px] font-semibold">Colour as modality marker (pp. 160–161)</h2>
+          <h2 className="m-0 text-[13px] font-semibold">Colour as {book.t('modality')} marker{book.cite('validity_markers')}</h2>
           <Scale label="Saturation" left="black & white" right="full colour" v={int.modality_profile.colour_saturation} />
           <Scale label="Differentiation" left="monochrome" right="diverse palette" v={int.modality_profile.colour_differentiation} />
           <Scale label="Modulation" left="flat" right="fully modulated" v={int.modality_profile.colour_modulation} />
@@ -52,7 +54,7 @@ export function ColourInspector({ entry }: { entry: ImageEntry }) {
           ))}
         </div>
         <div className="text-fg-3 text-[12px]">
-          Colour links {comp.framing.colour_continuities} pairs of zones and separates {comp.framing.colour_discontinuities} (framing, p. 204).
+          Colour links {comp.framing.colour_continuities} pairs of zones and separates {comp.framing.colour_discontinuities} (framing{book.cite('framing')}).
         </div>
       </section>
     </>

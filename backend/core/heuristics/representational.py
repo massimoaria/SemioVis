@@ -184,12 +184,15 @@ def classify(vectors: list[dict], participants: list[dict]) -> dict:
     (p.66); transactional if an action vector (arm, connecting line) links
     Actor to Goal (p.63-64); reactional if an eyeline links a Reacter to a
     Phenomenon (p.67); non-transactional if participants emit action vectors
-    that reach nothing (p.63). Otherwise conceptual (Ch. 3).
+    that reach nothing (p.63); an event if an action vector reaches a Goal
+    but comes from no participant (3rd ed.). Otherwise conceptual (Ch. 3).
     """
     roles: list[set[str]] = [set() for _ in participants]
-    action = [v for v in vectors if v["source"] in ("limb", "line") and v["to_participant"] is not None]
-    gaze = [v for v in vectors if v["source"] == "gaze" and v["to_participant"] is not None]
-    emitted = [v for v in vectors if v["source"] in ("limb", "gaze") and v["from_participant"] is not None]
+    linked = [v for v in vectors if v.get("to_participant") is not None]
+    action = [v for v in linked if v["source"] in ("limb", "line") and v.get("from_participant") is not None]
+    gaze = [v for v in linked if v["source"] == "gaze" and v.get("from_participant") is not None]
+    events = [v for v in linked if v["source"] in ("limb", "line") and v.get("from_participant") is None]
+    emitted = [v for v in vectors if v["source"] in ("limb", "gaze") and v.get("from_participant") is not None]
 
     for v in action:
         roles[v["from_participant"]].add("Actor")
@@ -208,6 +211,11 @@ def classify(vectors: list[dict], participants: list[dict]) -> dict:
         result["narrative_subtype"] = "transactional"
     elif gaze:
         result["narrative_subtype"] = "reactional"
+    elif events:
+        for v in events:
+            roles[v["to_participant"]].add("Goal")
+        result["roles"] = [sorted(r) for r in roles]
+        result["narrative_subtype"] = "event"
     elif emitted:
         for v in emitted:
             roles[v["from_participant"]].add("Actor" if v["source"] == "limb" else "Reacter")
