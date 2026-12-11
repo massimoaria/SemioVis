@@ -1,8 +1,7 @@
 """Fetch the ONNX model files at build time, verifying each SHA-256.
 
 The app never downloads models at run time: the build puts these files into
-the bundle. YOLOv8 is not on this list because it has no official ONNX
-release; build it with export_yolo_onnx.py.
+the bundle. Every model is under a permissive licence (see README.md).
 
     python backend/models/download_models.py
 """
@@ -12,25 +11,40 @@ from __future__ import annotations
 import hashlib
 import sys
 import urllib.request
+import zipfile
 from pathlib import Path
 
 MODEL_DIR = Path(__file__).resolve().parent
 
-# filename -> (url, sha256)
-MODELS: dict[str, tuple[str, str]] = {
+# filename -> (url, sha256 of the extracted file, zip member or None)
+MODELS: dict[str, tuple[str, str, str | None]] = {
+    "yolox_s.onnx": (
+        "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
+        "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+        None,
+    ),
+    "rtmo_s.onnx": (
+        "https://download.openmmlab.com/mmpose/v1/projects/rtmo/onnx_sdk/"
+        "rtmo-s_8xb32-600e_body7-640x640-dac2bf74_20231211.zip",
+        "d0703d40d19f3921da51ae725402d5fdae4d2478c7442072d3101bd396f370d8",
+        "end2end.onnx",
+    ),
     "face_detection_yunet.onnx": (
         "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/"
         "face_detection_yunet_2023mar.onnx",
         "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        None,
     ),
     "emotion-ferplus-8.onnx": (
         "https://github.com/onnx/models/raw/main/validated/vision/body_analysis/"
         "emotion_ferplus/model/emotion-ferplus-8.onnx",
         "a2a2ba6a335a3b29c21acb6272f962bd3d47f84952aaffa03b60986e04efa61c",
+        None,
     ),
     "midas_v21_small_256.onnx": (
         "https://github.com/isl-org/MiDaS/releases/download/v2_1/model-small.onnx",
         "2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58",
+        None,
     ),
 }
 
@@ -47,7 +61,7 @@ def ensure_models(model_dir: Path = MODEL_DIR) -> bool:
     """Download missing or corrupt files. Returns True if all are valid."""
     model_dir.mkdir(parents=True, exist_ok=True)
     ok = True
-    for name, (url, digest) in MODELS.items():
+    for name, (url, digest, member) in MODELS.items():
         path = model_dir / name
         if path.exists() and sha256(path) == digest:
             continue
@@ -55,6 +69,10 @@ def ensure_models(model_dir: Path = MODEL_DIR) -> bool:
         tmp = path.with_suffix(".part")
         try:
             urllib.request.urlretrieve(url, tmp)
+            if member:
+                with zipfile.ZipFile(tmp) as zf:
+                    data = zf.read(member)
+                tmp.write_bytes(data)
             if sha256(tmp) != digest:
                 raise ValueError("SHA-256 mismatch")
             tmp.replace(path)

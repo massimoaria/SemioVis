@@ -6,7 +6,7 @@ import pytest
 from core.local_models import LocalModels, get_model_dir
 
 pytestmark = pytest.mark.skipif(
-    not (get_model_dir() / "yolov8n.onnx").exists(), reason="model files not present")
+    not (get_model_dir() / "yolox_s.onnx").exists(), reason="model files not present")
 
 
 @pytest.fixture(scope="module")

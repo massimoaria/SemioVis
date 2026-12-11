@@ -68,15 +68,15 @@ Examines **how visual elements are arranged** to create coherent meaning.
 ## Features
 
 ### Offline-first architecture
-All core analysis runs locally with no internet connection and no API keys required. The app ships with lightweight ML models (~55 MB total) that are downloaded automatically on first run:
+All core analysis runs locally with no internet connection and no API keys required. The app bundles permissively licensed ONNX models (~180 MB total; see `backend/models/README.md`):
 
-| Model | Size | Purpose |
-|---|---|---|
-| YOLOv8n | ~6 MB | Object detection (80 COCO classes) |
-| YOLOv8n-pose | ~7 MB | Body keypoints for social distance |
-| MediaPipe Face Mesh | ~2 MB | 468 facial landmarks, gaze estimation |
-| FER+ (ONNX) | ~34 MB | Facial emotion recognition |
-| MiDaS v2.1 small | ~5 MB | Monocular depth estimation |
+| Model | Size | Purpose | Licence |
+|---|---|---|---|
+| YOLOX-s | 36 MB | Object detection (80 COCO classes) | Apache-2.0 |
+| RTMO-s | 40 MB | Persons and body keypoints for social distance | Apache-2.0 |
+| YuNet | 0.2 MB | Faces and landmarks, head pose | MIT |
+| FER+ | 35 MB | Facial expression recognition | MIT |
+| MiDaS v2.1 small | 67 MB | Monocular depth estimation | MIT |
 
 ### Optional LLM interpretation
 When API keys are provided, SemioVis generates rich academic prose contextualising the extracted features. The interpretation cascade tries each backend in order until one succeeds:
@@ -210,8 +210,7 @@ POST /api/report                      Generate PDF/DOCX report
 |---|---|
 | **Frontend** | React 18, TypeScript, Vite, TailwindCSS, shadcn/ui, Zustand, Plotly.js, Konva.js |
 | **Backend** | Python 3.11, FastAPI, Pydantic v2, OpenCV, NumPy, Pillow |
-| **ML models** | YOLOv8 (Ultralytics), MediaPipe, ONNX Runtime, MiDaS |
-| **C++ core** | C++17, OpenCV, Eigen3, pybind11, OpenMP |
+| **ML models** | ONNX Runtime: YOLOX, RTMO, YuNet, FER+, MiDaS |
 | **Desktop** | Tauri v2 (Rust), PyInstaller |
 | **Infrastructure** | Docker, Nginx, Redis, Celery |
 

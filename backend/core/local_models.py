@@ -1,13 +1,13 @@
 """Local ML models — fully offline inference with ONNX Runtime and OpenCV.
 
 No torch, no ultralytics, no MediaPipe: every network is an ONNX file run by
-onnxruntime (YOLOv8 detection and pose, FER+, MiDaS) or by OpenCV's built-in
-YuNet face detector. All methods are synchronous and safe to call from
+onnxruntime (YOLOX, RTMO, FER+, MiDaS) or by OpenCV's built-in YuNet face
+detector. All weights are under permissive licences (Apache-2.0 / MIT). All methods are synchronous and safe to call from
 worker threads; routes run them off the event loop.
 
 Models (see models/README.md for sources and licences):
-    yolov8n.onnx              COCO objects              -> participants
-    yolov8n-pose.onnx         persons + 17 keypoints    -> social distance, pose
+    yolox_s.onnx              COCO objects              -> participants
+    rtmo_s.onnx               persons + 17 keypoints    -> social distance, pose
     face_detection_yunet.onnx faces + 5 landmarks       -> gaze / head pose
     emotion-ferplus-8.onnx    8 facial expressions
     midas_v21_small_256.onnx  monocular relative depth
@@ -15,7 +15,6 @@ Models (see models/README.md for sources and licences):
 
 from __future__ import annotations
 
-import ast
 import logging
 import sys
 import threading
@@ -52,88 +51,112 @@ def _session(path: Path) -> ort.InferenceSession:
 
 
 # ---------------------------------------------------------------------------
-# YOLOv8 (exported to ONNX) — pre/post-processing in numpy
+# YOLOX (objects) and RTMO (persons + keypoints) — pre/post-processing in numpy
+# Both take a BGR, top-left letterboxed 640x640 image padded with 114 and no
+# normalisation (YOLOX 0.1.1rc0 ONNX release; MMPose RTMO deploy pipeline).
 # ---------------------------------------------------------------------------
 
-class _Yolo:
-    """YOLOv8 detection or pose model exported with `yolo export format=onnx`.
+COCO_CLASSES = (
+    "person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat",
+    "traffic light", "fire hydrant", "stop sign", "parking meter", "bench", "bird", "cat",
+    "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe", "backpack",
+    "umbrella", "handbag", "tie", "suitcase", "frisbee", "skis", "snowboard", "sports ball",
+    "kite", "baseball bat", "baseball glove", "skateboard", "surfboard", "tennis racket",
+    "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple",
+    "sandwich", "orange", "broccoli", "carrot", "hot dog", "pizza", "donut", "cake", "chair",
+    "couch", "potted plant", "bed", "dining table", "toilet", "tv", "laptop", "mouse",
+    "remote", "keyboard", "cell phone", "microwave", "oven", "toaster", "sink",
+    "refrigerator", "book", "clock", "vase", "scissors", "teddy bear", "hair drier",
+    "toothbrush",
+)
 
-    Output layout (batch 1): (4 + C, N) for detection, (4 + 1 + 51, N) for pose,
-    with boxes as (cx, cy, w, h) in letterboxed input pixels.
-    """
 
-    def __init__(self, path: Path, pose: bool):
+class _Letterboxed:
+    """Shared ONNX session with top-left letterbox preprocessing."""
+
+    def __init__(self, path: Path):
         self.sess = _session(path)
-        self.pose = pose
         inp = self.sess.get_inputs()[0]
         self.input_name = inp.name
-        self.size = int(inp.shape[2]) if isinstance(inp.shape[2], int) else 640
-        meta = self.sess.get_modelmeta().custom_metadata_map
-        self.names: dict[int, str] = ast.literal_eval(meta["names"]) if "names" in meta else {}
+        self.size = inp.shape[2] if isinstance(inp.shape[2], int) else 640
 
-    def _letterbox(self, img_rgb: np.ndarray) -> tuple[np.ndarray, float, tuple[float, float]]:
+    def _run(self, img_rgb: np.ndarray) -> tuple[list[np.ndarray], float]:
         h, w = img_rgb.shape[:2]
         r = min(self.size / h, self.size / w)
-        nw, nh = round(w * r), round(h * r)
-        pad_w, pad_h = (self.size - nw) / 2, (self.size - nh) / 2
-        resized = cv2.resize(img_rgb, (nw, nh), interpolation=cv2.INTER_LINEAR)
-        top, left = round(pad_h - 0.1), round(pad_w - 0.1)
+        nw, nh = int(w * r), int(h * r)
         canvas = np.full((self.size, self.size, 3), 114, dtype=np.uint8)
-        canvas[top:top + nh, left:left + nw] = resized
-        blob = canvas.astype(np.float32).transpose(2, 0, 1)[None] / 255.0
-        return blob, r, (left, top)
+        canvas[:nh, :nw] = cv2.resize(cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR), (nw, nh),
+                                      interpolation=cv2.INTER_LINEAR)
+        blob = np.ascontiguousarray(canvas.transpose(2, 0, 1)[None], dtype=np.float32)
+        return self.sess.run(None, {self.input_name: blob}), r
 
-    def __call__(self, img_rgb: np.ndarray, conf: float = 0.25, iou: float = 0.7,
+    @staticmethod
+    def _nms(boxes: np.ndarray, scores: np.ndarray, classes: np.ndarray,
+             conf: float, iou: float, max_det: int) -> np.ndarray:
+        """Class-aware NMS on xyxy boxes; indices sorted by score."""
+        keep = np.flatnonzero(scores > conf)
+        if keep.size == 0:
+            return keep
+        xywh = np.column_stack([boxes[keep, :2], boxes[keep, 2:] - boxes[keep, :2]])
+        idx = cv2.dnn.NMSBoxesBatched(xywh.tolist(), scores[keep].tolist(),
+                                      classes[keep].tolist(), conf, iou)
+        idx = keep[np.array(idx, dtype=np.int64).reshape(-1)]
+        return idx[np.argsort(-scores[idx])][:max_det]
+
+
+class _Yolox(_Letterboxed):
+    """YOLOX COCO detector (raw head output, decoded here)."""
+
+    def __init__(self, path: Path):
+        super().__init__(path)
+        grids, strides = [], []
+        for s in (8, 16, 32):
+            n = self.size // s
+            xv, yv = np.meshgrid(np.arange(n), np.arange(n))
+            grids.append(np.stack((xv, yv), 2).reshape(-1, 2))
+            strides.append(np.full((n * n, 1), s))
+        self._grid = np.concatenate(grids).astype(np.float32)
+        self._stride = np.concatenate(strides).astype(np.float32)
+
+    def __call__(self, img_rgb: np.ndarray, conf: float = 0.3, iou: float = 0.45,
                  max_det: int = 100) -> list[dict]:
         h, w = img_rgb.shape[:2]
-        blob, r, (left, top) = self._letterbox(img_rgb)
-        out = self.sess.run(None, {self.input_name: blob})[0][0].T  # (N, 4 + k)
+        outs, r = self._run(img_rgb)
+        p = outs[0][0]
+        xy = (p[:, :2] + self._grid) * self._stride
+        wh = np.exp(p[:, 2:4]) * self._stride
+        boxes = np.column_stack([xy - wh / 2, xy + wh / 2]) / r
+        cls_scores = p[:, 4:5] * p[:, 5:]
+        classes = cls_scores.argmax(axis=1)
+        scores = cls_scores[np.arange(len(p)), classes]
+        return [{
+            "label": COCO_CLASSES[int(classes[i])],
+            "confidence": float(scores[i]),
+            "bbox": _norm_box(boxes[i], w, h),
+        } for i in self._nms(boxes, scores, classes, conf, iou, max_det)]
 
-        boxes_cxcywh = out[:, :4]
-        if self.pose:
-            scores = out[:, 4]
-            classes = np.zeros(len(out), dtype=np.int64)
-        else:
-            cls_scores = out[:, 4:]
-            classes = cls_scores.argmax(axis=1)
-            scores = cls_scores[np.arange(len(out)), classes]
 
-        keep = scores > conf
-        if not keep.any():
-            return []
-        boxes_cxcywh, scores, classes, out = (
-            boxes_cxcywh[keep], scores[keep], classes[keep], out[keep])
+class _Rtmo(_Letterboxed):
+    """RTMO one-stage multi-person pose (MMPose end2end ONNX: dets + keypoints)."""
 
-        xywh = np.column_stack([boxes_cxcywh[:, 0] - boxes_cxcywh[:, 2] / 2,
-                                boxes_cxcywh[:, 1] - boxes_cxcywh[:, 3] / 2,
-                                boxes_cxcywh[:, 2], boxes_cxcywh[:, 3]])
-        # Class-aware NMS, as in ultralytics.
-        idx = cv2.dnn.NMSBoxesBatched(xywh.tolist(), scores.tolist(), classes.tolist(),
-                                      conf, iou)
-        idx = np.array(idx, dtype=np.int64).reshape(-1)[:max_det]
+    def __call__(self, img_rgb: np.ndarray, conf: float = 0.5, iou: float = 0.45,
+                 max_det: int = 50) -> list[dict]:
+        h, w = img_rgb.shape[:2]
+        (dets, kpts), r = self._run(img_rgb)
+        boxes, scores = dets[0, :, :4] / r, dets[0, :, 4]
+        keypoints = kpts[0]
+        idx = self._nms(boxes, scores, np.zeros(len(scores), np.int64), conf, iou, max_det)
+        return [{
+            "confidence": float(scores[i]),
+            "bbox": _norm_box(boxes[i], w, h),
+            "keypoints": [[float(np.clip(x / r / w, 0, 1)), float(np.clip(y / r / h, 0, 1)),
+                           float(c)] for x, y, c in keypoints[i]],
+        } for i in idx]
 
-        def to_norm_x(x):
-            return np.clip((x - left) / r / w, 0.0, 1.0)
 
-        def to_norm_y(y):
-            return np.clip((y - top) / r / h, 0.0, 1.0)
-
-        results = []
-        for i in idx[np.argsort(-scores[idx])]:
-            x, y, bw, bh = xywh[i]
-            det = {
-                "cls": int(classes[i]),
-                "label": self.names.get(int(classes[i]), str(int(classes[i]))),
-                "confidence": float(scores[i]),
-                "bbox": [float(to_norm_x(x)), float(to_norm_y(y)),
-                         float(to_norm_x(x + bw)), float(to_norm_y(y + bh))],
-            }
-            if self.pose:
-                k = out[i, 5:].reshape(17, 3)
-                det["keypoints"] = [[float(to_norm_x(kx)), float(to_norm_y(ky)), float(kc)]
-                                    for kx, ky, kc in k]
-            results.append(det)
-        return results
+def _norm_box(b: np.ndarray, w: int, h: int) -> list[float]:
+    return [float(np.clip(b[0] / w, 0, 1)), float(np.clip(b[1] / h, 0, 1)),
+            float(np.clip(b[2] / w, 0, 1)), float(np.clip(b[3] / h, 0, 1))]
 
 
 # ---------------------------------------------------------------------------
@@ -145,8 +168,8 @@ class LocalModels:
 
     def __init__(self, model_dir: Path = MODEL_DIR):
         self.model_dir = model_dir
-        self._detect: _Yolo | None = None
-        self._pose: _Yolo | None = None
+        self._detect: _Yolox | None = None
+        self._pose: _Rtmo | None = None
         self._yunet = None
         self._yunet_lock = threading.Lock()  # FaceDetectorYN keeps per-call state
         self._emotion: ort.InferenceSession | None = None
@@ -155,9 +178,8 @@ class LocalModels:
     def load(self) -> None:
         """Load every model that is present; log the ones that are missing."""
         d = self.model_dir
-        self._detect = self._try(lambda: _Yolo(d / "yolov8n.onnx", pose=False), "yolov8n.onnx")
-        self._pose = self._try(lambda: _Yolo(d / "yolov8n-pose.onnx", pose=True),
-                               "yolov8n-pose.onnx")
+        self._detect = self._try(lambda: _Yolox(d / "yolox_s.onnx"), "yolox_s.onnx")
+        self._pose = self._try(lambda: _Rtmo(d / "rtmo_s.onnx"), "rtmo_s.onnx")
         self._yunet = self._try(
             lambda: cv2.FaceDetectorYN.create(str(d / "face_detection_yunet.onnx"), "",
                                               (320, 320), 0.6, 0.3, 50),
