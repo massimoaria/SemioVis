@@ -54,22 +54,21 @@ Nota: il token va ancora generato dal lato Rust e inviato dal frontend (F2).
 - [x] `windows_subsystem = "windows"`, `CREATE_NO_WINDOW`, log in `<app log dir>/backend.log`
 - [x] Modelli nel bundle (SHA-256 in build), nessun download a runtime
 - [x] llama-server (llama.cpp b13132: Metal su mac, Vulkan→CPU su Windows) nel bundle; il backend lo avvia e scarica il GGUF scelto (Qwen3.5 4B/2B) con ripresa e SHA-256 — API `/api/llm/*`
-- [x] CI: test → `macos-14` + `windows-2022`, versione dal tag, smoke test sul binario congelato, DMG con script di rimozione quarantena, release in bozza
+- [x] CI: test → `macos-15` (arm64; `macos-14` non più offerto da GitHub) + `windows-2022`, versione dal tag, smoke test sul binario congelato, DMG con script di rimozione quarantena, release in bozza
 - [x] Requisito minimo: macOS 14 (onnxruntime 1.32); llama.cpp richiede 13.3
 - [ ] Interfaccia per il download del modello locale → F4 (schermata "Models" del mockup)
 - [ ] Auto-update (`tauri-plugin-updater`): serve una coppia di chiavi di firma che devi generare tu (`cargo tauri signer generate`) e salvare nei secret di GitHub
 - [ ] (Rinviato) Firma/notarizzazione
 - [ ] Verifica su una macchina Windows reale (finora solo CI)
 
-### F3 — Euristiche più fedeli al libro + validazione
-- [ ] Vettori: filtrare linee strutturali (orizzonte/architettura), usare vettori da corpo (keypoints braccia), sguardo, oggetti allungati; direzione Actor→Goal da gaze/pose
-- [ ] Reazionale solo se l'eyeline interseca un altro partecipante
-- [ ] Demand/Offer da direzione dello sguardo (iride) + head-pose; gestione wrap ±180°
-- [ ] Distanza sociale da keypoints visibili (testa-spalle / vita / ginocchia / figura intera), non dall'altezza del bbox
-- [ ] Angolo verticale da convergenza delle verticali + pitch; orizzontale da orientamento spalle/pan
-- [ ] Composizione: periferia reale, soglie calibrate, triptych/circular ripensati, reading path che rispetta LTR/RTL
-- [ ] Framing: discontinuità cromatiche in LAB, rime formali con descrittori di forma reali
-- [ ] Set di immagini di test annotate a mano (licenza libera) + test sulle etichette, non solo sulle chiavi
+### F3 — Euristiche più fedeli al libro + validazione ✅ (prima tranche, branch v2)
+Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristics/`, testate con casi costruiti a mano; route sottili; campi nuovi solo additivi.
+- [x] **Interattivo**: inquadratura dalla parte del corpo più bassa visibile (testa / spalle / vita / ginocchia / figura intera; figura intera piccola = long/very long), mappata sulle distanze di Hall; pan/tilt/roll dai 5 punti YuNet nel riferimento degli occhi (il roll non contamina il pan); demand se |pan|<25° e |tilt|<20° (scelta implementativa dichiarata: niente modello dell'iride); angolo verticale dalla convergenza delle verticali sui due lati (linee sulle persone escluse), poi tilt dei volti; orizzontale da pan dei volti, poi rotazione del busto, poi punto di fuga
+- [x] **Rappresentazionale**: vettori con `source` (`line` = solo diagonali; `limb` = braccio teso; `gaze` = eyeline dei volti girati); collegamento per raggio al primo partecipante colpito; transazionale / reazionale / bidirezionale solo con un collegamento reale, altrimenti non transazionale; ruoli (Actor, Goal, Reacter, Phenomenon, Carrier, Possessive Attribute); tassonomia solo con ≥3 elementi dello stesso tipo, di taglia simile e allineati; analitico = contenitore con ≥2 parti
+- [x] **Compositivo**: cella centrale vs periferia vera; assi da terzi laterali o asimmetria; trittico = tre bande con due valli; circolare solo con margini pieni e uniformi; `mixed` se nessun asse; reading path con `linear_rl` e soglie sullo spostamento; framing con ΔE CIELAB tra zone adiacenti, rime formali con momenti di Hu, punteggi normalizzati sul numero di coppie; conteggio oggetti e figure umane per zona
+- [x] 49 test nuovi sulle etichette (120 in tutto); controllo a vista su 8 foto reali (fuori dal repo)
+- [ ] Limiti noti: sguardo solo da posa della testa; rotazione del busto debole (braccia, torsione); salienza spectral/Itti molto diversa tra loro → serve la salienza appresa
+- [ ] Prossima tranche: salienza appresa (UMSI/SUM in ONNX, esportazione da verificare); set di immagini annotate a mano con licenza libera; rinomine 3ª ed. (validity, oppositional, event) insieme alla UI in F4
 
 ### F4 — Frontend e UX
 - [ ] Overlay Konva su immagine a piena risoluzione (scalata), responsive

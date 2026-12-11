@@ -68,6 +68,11 @@ def _interpret_representational(data: dict) -> str:
             f"with {n_participants} participant(s) and no prominent action vectors."
         )
 
+    cast = [f"{p['label']} as {' and '.join(p['roles'])}"
+            for p in data.get("participants", []) if p.get("roles")]
+    if cast:
+        parts.append("Participant roles: " + "; ".join(cast) + ".")
+
     direction = data.get("dominant_direction", "")
     if direction:
         parts.append(f"The dominant vector direction is {direction}.")

@@ -22,6 +22,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+
+from core.heuristics.interactive import gaze_type, head_pose_5pt
 import onnxruntime as ort
 
 logger = logging.getLogger(__name__)
@@ -255,9 +257,8 @@ class LocalModels:
                 continue
             face_bbox = [max(0.0, fx / w), max(0.0, fy / h),
                          min(1.0, (fx + fw) / w), min(1.0, (fy + fh) / h)]
-            right_eye, left_eye, nose = (float(row[4]), float(row[5])), \
-                (float(row[6]), float(row[7])), (float(row[8]), float(row[9]))
-            pan, tilt, roll = estimate_head_pose_5pt(right_eye, left_eye, nose, fx, fy, fw, fh)
+            pts = [(float(row[i]), float(row[i + 1])) for i in range(4, 14, 2)]
+            pan, tilt, roll = head_pose_5pt(*pts)
             faces.append({
                 "face_id": len(faces),
                 "face_bbox": face_bbox,
@@ -265,7 +266,7 @@ class LocalModels:
                 "pan_angle": pan,
                 "tilt_angle": tilt,
                 "roll_angle": roll,
-                "gaze_type": "demand" if abs(pan) < 15 and abs(tilt) < 15 else "offer",
+                "gaze_type": gaze_type(pan, tilt),
                 "emotions": self._predict_emotions(img_rgb, face_bbox),
             })
         return faces
@@ -306,19 +307,3 @@ class LocalModels:
                            interpolation=cv2.INTER_LINEAR)
         lo, hi = float(depth.min()), float(depth.max())
         return (depth - lo) / (hi - lo) if hi - lo > 1e-9 else np.full_like(depth, 0.5)
-
-
-def estimate_head_pose_5pt(right_eye, left_eye, nose, fx, fy, fw, fh) -> tuple[float, float, float]:
-    """Approximate pan/tilt/roll (degrees) from YuNet's eye and nose landmarks.
-
-    Pan: horizontal offset of the nose from the face-box centre. Tilt: vertical
-    nose position relative to the eye line (0.2 of the face height is typical
-    for a level head). Roll: slope of the eye line.
-    """
-    face_cx = fx + fw / 2
-    eye_my = (right_eye[1] + left_eye[1]) / 2
-    pan = (nose[0] - face_cx) / fw * 60
-    tilt = ((nose[1] - eye_my) / fh - 0.2) * 50
-    dx, dy = left_eye[0] - right_eye[0], left_eye[1] - right_eye[1]
-    roll = float(np.degrees(np.arctan2(dy, dx))) if abs(dx) > 1 else 0.0
-    return round(float(pan), 2), round(float(tilt), 2), round(roll, 2)

@@ -19,6 +19,7 @@ from api.models.interactive import (
 )
 from api.deps import get_models
 from core import vision
+from core.heuristics import interactive as hi
 from core.image_utils import load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
@@ -29,103 +30,6 @@ class InteractiveRequest(BaseModel):
     api_backend: ApiBackend = "local"
     coding_orientation: CodingOrientation = "naturalistic"
     image_description: ImageDescription = ""
-
-
-def _classify_social_distance(person_bbox: list[float] | None, img_shape: tuple) -> tuple[str, str]:
-    """Classify social distance from body framing.
-
-    Kress & van Leeuwen, 2006, pp.124-128.
-    Based on BODY framing (not face size).
-    Returns: (social_distance, shot_type)
-    """
-    if person_bbox is None:
-        return "social", "medium"
-
-    person_height_ratio = person_bbox[3] - person_bbox[1]  # normalised height
-
-    if person_height_ratio > 0.80:
-        return "intimate", "extreme_close_up"
-    elif person_height_ratio > 0.65:
-        return "personal", "close_up"
-    elif person_height_ratio > 0.50:
-        return "personal", "medium_close"
-    elif person_height_ratio > 0.35:
-        return "social", "medium"
-    elif person_height_ratio > 0.25:
-        return "social", "medium_long"
-    elif person_height_ratio > 0.15:
-        return "public", "long"
-    else:
-        return "very_public", "very_long"
-
-
-def _match_faces_to_persons(faces: list[dict], persons: list[dict]) -> dict[int, dict | None]:
-    """Match each face to its corresponding full-body person detection."""
-    face_to_person = {}
-    for face in faces:
-        fx1, fy1, fx2, fy2 = face["face_bbox"]
-        face_cx = (fx1 + fx2) / 2
-        face_cy = (fy1 + fy2) / 2
-
-        best_person = None
-        best_overlap = 0
-
-        for person in persons:
-            px1, py1, px2, py2 = person["bbox"]
-            # Check if face centre is inside person bbox
-            if px1 <= face_cx <= px2 and py1 <= face_cy <= py2:
-                # Overlap area
-                overlap = (min(fx2, px2) - max(fx1, px1)) * (min(fy2, py2) - max(fy1, py1))
-                if overlap > best_overlap:
-                    best_overlap = overlap
-                    best_person = person
-
-        face_to_person[face["face_id"]] = best_person
-
-    return face_to_person
-
-
-def _classify_vertical_angle(vp: dict | None, faces: list[dict]) -> str:
-    """Classify vertical camera angle.
-
-    Kress & van Leeuwen, 2006, p.140.
-    high angle = viewer power, low angle = subject power, eye level = equality.
-    """
-    if vp and vp.get("vp_y") is not None:
-        vp_y = vp["vp_y"]
-        if isinstance(vp_y, (int, float)):
-            if vp_y < 0.35:
-                return "high"    # VP above centre -> looking down
-            elif vp_y > 0.65:
-                return "low"     # VP below centre -> looking up
-            else:
-                return "eye_level"
-
-    # Fallback: estimate from face positions
-    if faces:
-        avg_face_y = np.mean([(f["face_bbox"][1] + f["face_bbox"][3]) / 2 for f in faces])
-        if avg_face_y < 0.35:
-            return "high"
-        elif avg_face_y > 0.65:
-            return "low"
-
-    return "eye_level"
-
-
-def _classify_horizontal_angle(vp: dict | None) -> str:
-    """Classify horizontal angle.
-
-    Kress & van Leeuwen, 2006, p.136.
-    frontal = involvement, oblique = detachment.
-    """
-    if vp and vp.get("vp_x") is not None:
-        vp_x = vp["vp_x"]
-        if isinstance(vp_x, (int, float)):
-            if 0.3 <= vp_x <= 0.7:
-                return "frontal"
-            else:
-                return "oblique"
-    return "frontal"
 
 
 def _compute_modality_score(profile: dict, orientation: str = "naturalistic") -> float:
@@ -171,24 +75,20 @@ def _compute(image_id: str, coding_orientation: str, models) -> dict:
     img_rgb = load_image(image_id)
 
     img_gray = to_grayscale(img_rgb)
-    h, w = img_rgb.shape[:2]
-
     # 1. Detect faces and persons
     raw_faces = models.detect_faces(img_rgb) if models else []
     raw_persons = models.detect_persons(img_rgb) if models else []
 
-    # 2. Match faces to persons for body-based social distance
-    face_to_person = _match_faces_to_persons(raw_faces, raw_persons)
+    # 2. Match faces to persons for body-based social distance (pp.124-128)
+    face_to_person = hi.match_faces_to_persons(raw_faces, raw_persons)
 
     # 3. Build face analysis results
     faces_out = []
     for face in raw_faces:
         person = face_to_person.get(face["face_id"])
         person_bbox = person["bbox"] if person else None
-
-        social_dist, shot_type = _classify_social_distance(
-            person_bbox or face.get("face_bbox"), (h, w)
-        )
+        shot = (hi.shot_from_body(person_bbox, person.get("keypoints")) if person
+                else hi.shot_from_face(face["face_bbox"]))
 
         faces_out.append(FaceAnalysis(
             face_id=face["face_id"],
@@ -198,15 +98,17 @@ def _compute(image_id: str, coding_orientation: str, models) -> dict:
             pan_angle=round(face.get("pan_angle", 0), 2),
             tilt_angle=round(face.get("tilt_angle", 0), 2),
             roll_angle=round(face.get("roll_angle", 0), 2),
-            social_distance=social_dist,
-            shot_type=shot_type,
+            social_distance=hi.social_distance(shot),
+            shot_type=shot,
             emotions=face.get("emotions", {}),
         ))
 
-    # 4. Vanishing point and angles
+    # 4. Camera angles: convergence of verticals, body/face orientation
+    lines = vision.detect_vectors(img_gray, min_line_length=40.0)
     vp_result = vision.estimate_vanishing_point(img_gray)
-    vertical_angle = _classify_vertical_angle(vp_result, raw_faces)
-    horizontal_angle = _classify_horizontal_angle(vp_result)
+    vertical_angle = hi.vertical_angle(lines, raw_faces, [p["bbox"] for p in raw_persons])
+    horizontal_angle = hi.horizontal_angle(hi.main_person(raw_persons), raw_faces, vp_result,
+                                          img_rgb.shape[1] / img_rgb.shape[0])
 
     # Power relation from vertical angle (p.140)
     power_map = {

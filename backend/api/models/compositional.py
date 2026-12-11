@@ -47,7 +47,7 @@ class ReadingPath(BaseModel):
 
     waypoints: list[dict]
     path_shape: Literal[
-        "linear_lr", "linear_tb", "circular", "spiral", "z_pattern", "irregular"
+        "linear_lr", "linear_rl", "linear_tb", "circular", "spiral", "z_pattern", "irregular"
     ]
     is_linear: bool
 

@@ -24,6 +24,9 @@ export interface Vector {
   x1: number; y1: number; x2: number; y2: number
   angle: number; strength: number
   direction: 'horizontal' | 'vertical' | 'diagonal'
+  source?: 'line' | 'limb' | 'gaze'       // diagonal edge, extended arm, eyeline
+  from_participant?: number | null
+  to_participant?: number | null
 }
 
 export interface Participant {
@@ -32,6 +35,7 @@ export interface Participant {
   bbox: [number, number, number, number]
   is_human: boolean
   is_animal: boolean
+  roles?: string[]                         // Actor, Goal, Reacter, Phenomenon, Carrier...
 }
 
 export interface RepresentationalResult {
