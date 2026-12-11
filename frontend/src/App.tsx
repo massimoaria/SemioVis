@@ -11,7 +11,7 @@ import { CompositionalPanel } from './components/compositional/CompositionalPane
 import { DashboardPanel } from './components/dashboard/DashboardPanel'
 import { ReportPanel } from './components/report/ReportPanel'
 import { useAnalysisStore } from './store/analysisStore'
-import { isTauri, checkBackend } from './api/client'
+import { isTauri, checkBackend, BackendStartError } from './api/client'
 
 function ApiKeyBanner() {
   const settings = useAnalysisStore((s) => s.settings)
@@ -49,7 +49,18 @@ function ApiKeyBanner() {
   )
 }
 
-function BackendLoadingScreen({ elapsed }: { elapsed: number }) {
+function BackendLoadingScreen({ elapsed, error }: { elapsed: number; error: BackendStartError | null }) {
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+        <h2 className="text-xl font-semibold text-red-700 mb-2">SemioVis could not start</h2>
+        <p className="text-sm text-gray-600 text-center max-w-md">{error.message}</p>
+        {error.logDir && (
+          <p className="text-xs text-gray-500 mt-3 select-all">Log folder: {error.logDir}</p>
+        )}
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-gray-50 to-blue-50">
       <Loader2 className="w-10 h-10 text-primary-600 animate-spin mb-4" />
@@ -71,6 +82,7 @@ function App() {
   const [showMethodology, setShowMethodology] = useState(false)
   const [backendReady, setBackendReady] = useState(!isTauri)
   const [elapsed, setElapsed] = useState(0)
+  const [startError, setStartError] = useState<BackendStartError | null>(null)
 
   // In desktop mode, wait for backend to start
   useEffect(() => {
@@ -86,9 +98,16 @@ function App() {
     // Poll until backend is ready — adaptive interval (500ms first 15s, then 1s)
     const poll = async () => {
       while (!cancelled) {
-        if (await checkBackend()) {
-          setBackendReady(true)
-          break
+        try {
+          if (await checkBackend()) {
+            setBackendReady(true)
+            break
+          }
+        } catch (e) {
+          if (e instanceof BackendStartError) {
+            setStartError(e)
+            break
+          }
         }
         const elapsed = Date.now() - startTime
         const interval = elapsed < 15000 ? 500 : 1000
@@ -108,7 +127,7 @@ function App() {
   }, [])
 
   if (!backendReady) {
-    return <BackendLoadingScreen elapsed={elapsed} />
+    return <BackendLoadingScreen elapsed={elapsed} error={startError} />
   }
 
   if (showMethodology) {

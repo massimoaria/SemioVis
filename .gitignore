@@ -24,8 +24,6 @@ desktop/bin/
 desktop/build-scripts/build/
 desktop/build-scripts/*.spec
 
-# C++ build
-backend/cpp/build/
 
 # IDE
 .vscode/

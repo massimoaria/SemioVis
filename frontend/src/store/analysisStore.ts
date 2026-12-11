@@ -38,6 +38,7 @@ const defaultSettings: AppSettings = {
   readingDirection: 'ltr',
   workingDirectory: '',
   apiKeys: {
+    anthropic: '',
     gemini: '',
     openai: '',
     mistral: '',

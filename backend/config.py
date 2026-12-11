@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     # App — bound to loopback only: the API is a local sidecar of the desktop app.
     app_env: str = "development"
     api_host: str = "127.0.0.1"
-    api_port: int = 8000
+    api_port: int = 8000  # 0 = any free port (desktop), announced on stdout
 
     # Where uploads and reports are written. The desktop shell passes its
     # app-data directory; development falls back to the OS temp directory.
@@ -44,10 +44,18 @@ class Settings(BaseSettings):
     # "local_llm", "anthropic", "openai", "gemini", "mistral" or "rules".
     interpretation_llm: str = "auto"
 
-    # Local vision-language model served by the llama-server sidecar
-    # (OpenAI-compatible). Empty = not running; set by the desktop shell.
+    # Local vision-language model served by llama-server (OpenAI-compatible).
+    # local_llm_url is filled in when the backend starts llama-server itself;
+    # setting it by hand points the app at an external server instead.
     local_llm_url: str = ""
     local_llm_model: str = "local"
+    # Path of the bundled llama-server binary (set by the desktop shell) and
+    # the directory holding downloaded GGUF files (default: data_dir/llm).
+    llama_server_path: str = ""
+    llm_dir: Path | None = None
+
+    # PID of the desktop shell; the backend exits when that process is gone.
+    parent_pid: int = 0
 
     # Cloud model names (used only with the user's own key).
     anthropic_model: str = "claude-opus-5-5"
@@ -56,6 +64,10 @@ class Settings(BaseSettings):
     mistral_model: str = "mistral-small-latest"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+
+    @property
+    def llm_path(self) -> Path:
+        return self.llm_dir or self.data_dir / "llm"
 
     @property
     def upload_dir(self) -> Path:

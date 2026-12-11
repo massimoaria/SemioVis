@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
-import { apiClient } from './api/client'
+import { apiClient, checkBackend } from './api/client'
 import './styles/globals.css'
 
 const queryClient = new QueryClient({
@@ -21,20 +21,17 @@ async function sendSavedKeys() {
     if (!saved) return
     const settings = JSON.parse(saved)
     const keys = settings.apiKeys
-    if (keys && (keys.gemini || keys.openai || keys.mistral)) {
-      // Retry a few times — backend may not be up yet on first attempt
-      for (let i = 0; i < 5; i++) {
-        try {
-          await apiClient.post('/settings/keys', {
-            gemini: keys.gemini || '',
-            openai: keys.openai || '',
-            mistral: keys.mistral || '',
-          })
-          return
-        } catch {
-          await new Promise((r) => setTimeout(r, 3000))
-        }
+    if (keys && (keys.anthropic || keys.gemini || keys.openai || keys.mistral)) {
+      // Wait until the backend is up (and, on desktop, its token is known).
+      for (let i = 0; i < 240 && !(await checkBackend().catch(() => false)); i++) {
+        await new Promise((r) => setTimeout(r, 500))
       }
+      await apiClient.post('/settings/keys', {
+        anthropic: keys.anthropic || '',
+        gemini: keys.gemini || '',
+        openai: keys.openai || '',
+        mistral: keys.mistral || '',
+      })
     }
   } catch {}
 }

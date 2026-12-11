@@ -27,7 +27,7 @@ export function ImageUploader() {
         if (err && typeof err === 'object' && 'message' in err) {
           const msg = (err as Error).message
           if (msg.includes('Network Error') || msg.includes('ECONNREFUSED')) {
-            setError('Cannot connect to backend. Is the server running on port 8000?')
+            setError('Cannot reach the analysis engine. Restart SemioVis and try again.')
           } else {
             setError(`Upload failed: ${msg}`)
           }

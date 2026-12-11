@@ -22,6 +22,7 @@ export function SettingsModal({ open, onClose }: Props) {
     // Send API keys to backend
     try {
       await apiClient.post('/settings/keys', {
+        anthropic: local.apiKeys.anthropic,
         gemini: local.apiKeys.gemini,
         openai: local.apiKeys.openai,
         mistral: local.apiKeys.mistral,
@@ -54,6 +55,24 @@ export function SettingsModal({ open, onClose }: Props) {
               Optional. Without keys, the app uses rule-based interpretation. Gemini offers a free tier.
             </p>
             <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  Anthropic Claude (paid)
+                  <a
+                    href="https://platform.claude.com/settings/keys"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-1 text-primary-600 hover:underline"
+                  >Get key</a>
+                </label>
+                <input
+                  type="password"
+                  value={local.apiKeys.anthropic}
+                  onChange={(e) => updateKey('anthropic', e.target.value)}
+                  placeholder="sk-ant-..."
+                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">
                   Google Gemini (free tier: 15 RPM)

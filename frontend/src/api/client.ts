@@ -2,75 +2,53 @@ import axios from 'axios'
 
 declare global {
   interface Window {
-    __TAURI__?: unknown
-    __TAURI_INTERNALS__?: unknown
+    __TAURI_INTERNALS__?: { invoke: <T>(cmd: string, args?: unknown) => Promise<T> }
   }
 }
 
-// Detect Tauri environment (v1 uses __TAURI__, v2 uses __TAURI_INTERNALS__)
-export const isTauri = !!(window.__TAURI__ || window.__TAURI_INTERNALS__)
+/** True inside the Tauri desktop shell. */
+export const isTauri = !!window.__TAURI_INTERNALS__
 
-// Resolved backend base URL — updated dynamically in Tauri mode
-let resolvedBaseUrl: string =
-  (import.meta as any).env?.VITE_API_URL ??
-  (isTauri ? 'http://localhost:8000/api' : '/api')
-
-/**
- * In Tauri mode, ask the Rust side which port the backend is actually on.
- * Uses the Tauri v2 internals IPC directly (no npm package needed).
- * Falls back to 8000 if the invoke fails (e.g. dev mode).
- */
-async function resolveBackendPort(): Promise<void> {
-  if (!isTauri) return
-  try {
-    const internals = window.__TAURI_INTERNALS__ as any
-    if (internals?.invoke) {
-      const port: number = await internals.invoke('get_backend_port')
-      resolvedBaseUrl = `http://localhost:${port}/api`
-      apiClient.defaults.baseURL = resolvedBaseUrl
-      console.log(`[SemioVis] Backend port resolved: ${port}`)
-    }
-  } catch {
-    console.log('[SemioVis] Could not resolve backend port, using default 8000')
-  }
+/** What the Rust shell reports about the backend sidecar. */
+export interface BackendInfo {
+  state: 'starting' | 'ready' | 'error'
+  port: number
+  token: string
+  error: string
+  log_dir: string
 }
 
-// Kick off port resolution immediately (non-blocking)
-const portReady = resolveBackendPort()
-
-console.log(`[SemioVis] API base URL: ${resolvedBaseUrl} (tauri=${isTauri})`)
-
+// Browser dev mode: Vite proxies /api to the backend on port 8000.
 export const apiClient = axios.create({
-  baseURL: resolvedBaseUrl,
+  baseURL: (import.meta as any).env?.VITE_API_URL ?? '/api',
   timeout: 120000,
 })
 
+/** Thrown when the backend failed to start; carries the log folder. */
+export class BackendStartError extends Error {
+  constructor(message: string, readonly logDir: string) {
+    super(message)
+  }
+}
+
 /**
- * Check if the backend is reachable via the lightweight /health endpoint.
+ * Resolve once the backend answers. In the desktop app the Rust shell owns
+ * the backend: it reports the port and the per-launch token, which every
+ * request must send. Throws BackendStartError if the backend could not start.
  */
 export async function checkBackend(): Promise<boolean> {
-  await portReady // ensure we have the correct port
+  if (isTauri) {
+    const info = await window.__TAURI_INTERNALS__!.invoke<BackendInfo>('backend_info')
+    if (info.state === 'error') throw new BackendStartError(info.error, info.log_dir)
+    if (info.state !== 'ready') return false
+    apiClient.defaults.baseURL = `http://127.0.0.1:${info.port}/api`
+    if (info.token) apiClient.defaults.headers.common['X-SemioVis-Token'] = info.token
+    return true
+  }
   try {
-    const base = resolvedBaseUrl.replace('/api', '')
-    await axios.get(`${base}/health`, { timeout: 2000 })
+    await axios.get('/health', { timeout: 2000 })
     return true
   } catch {
     return false
   }
-}
-
-/**
- * Wait for the backend to become available with adaptive polling:
- * - 500ms interval for the first 15s (fast detection)
- * - 1000ms interval after that
- */
-export async function waitForBackend(maxWaitMs = 120000): Promise<boolean> {
-  const start = Date.now()
-  while (Date.now() - start < maxWaitMs) {
-    if (await checkBackend()) return true
-    const elapsed = Date.now() - start
-    const interval = elapsed < 15000 ? 500 : 1000
-    await new Promise((r) => setTimeout(r, interval))
-  }
-  return false
 }

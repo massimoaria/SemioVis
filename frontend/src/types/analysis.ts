@@ -155,6 +155,7 @@ export interface AppSettings {
   readingDirection: 'ltr' | 'rtl'
   workingDirectory: string
   apiKeys: {
+    anthropic: string
     gemini: string
     openai: string
     mistral: string

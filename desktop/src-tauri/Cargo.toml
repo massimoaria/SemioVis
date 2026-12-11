@@ -1,6 +1,6 @@
 [package]
 name = "semiovis-desktop"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2021"
 
 [dependencies]
@@ -8,6 +8,17 @@ tauri = { version = "2", features = [] }
 tauri-plugin-shell = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+getrandom = "0.3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Proc-macros and build scripts are host dylibs: stripping them removes the
+# symbols rustc loads them by (E0463 "can't find crate").
+[profile.release.build-override]
+strip = false
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

@@ -1,106 +1,80 @@
 #!/usr/bin/env python3
-"""Bundle the FastAPI backend into a standalone binary with PyInstaller.
+"""Freeze the FastAPI backend with PyInstaller (onedir) for the desktop bundle.
 
-Usage:
-    python bundle_backend.py
+Run with the backend's Python environment (it must have PyInstaller):
 
-Output:
-    desktop/src-tauri/bin/semiovis_api  (single executable)
+    python desktop/build-scripts/bundle_backend.py
+
+Output: desktop/bin/semiovis_api/semiovis_api[.exe] with the ONNX models in
+_internal/models. Symlinks are replaced by copies (Tauri cannot bundle them).
 """
 
+from __future__ import annotations
+
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).parent.parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
-CPP_BUILD = BACKEND / "cpp" / "build"
-MODELS_DIR = BACKEND / "models"
-OUTPUT_DIR = ROOT / "desktop" / "bin"
+MODELS = BACKEND / "models"
+DIST = ROOT / "desktop" / "bin"
+WORK = ROOT / "desktop" / "build-scripts" / "build"
+REQUIRED_MODELS = ("yolox_s.onnx", "rtmo_s.onnx", "face_detection_yunet.onnx",
+                   "emotion-ferplus-8.onnx", "midas_v21_small_256.onnx")
 
 
-def find_so_files():
-    """Find the compiled C++ shared library."""
-    so_files = list(CPP_BUILD.glob("semiovis_core*.so")) + list(CPP_BUILD.glob("semiovis_core*.pyd"))
-    if not so_files:
-        print("ERROR: No semiovis_core shared library found in", CPP_BUILD)
-        print("  Run: cd backend/cpp && cmake -B build && cmake --build build")
-        sys.exit(1)
-    return so_files
+def resolve_symlinks(root: Path) -> None:
+    """Replace symlinks with copies: Tauri cannot bundle symlinks.
+
+    On macOS PyInstaller links top-level library names, which the extensions
+    load, to the wheel's own copies (e.g. cv2/.dylibs); both paths are used,
+    so this costs ~80 MB uncompressed (much less in the DMG)."""
+    root = root.resolve()
+    for link in [p for p in root.rglob("*") if p.is_symlink()]:
+        target = link.resolve()
+        link.unlink()
+        if target.is_dir():
+            shutil.copytree(target, link)
+        elif target.exists():
+            shutil.copy2(target, link)
 
 
-def find_model_files():
-    """Find downloaded model weight files."""
-    patterns = ["*.pt", "*.onnx"]
-    files = []
-    for pat in patterns:
-        files.extend(MODELS_DIR.glob(pat))
-    return files
+def main() -> int:
+    missing = [m for m in REQUIRED_MODELS if not (MODELS / m).is_file()]
+    if missing:
+        print(f"Missing models {missing}: run backend/models/download_models.py", file=sys.stderr)
+        return 1
 
-
-def main():
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    so_files = find_so_files()
-    model_files = find_model_files()
-
-    # Build add-binary args for C++ lib
-    add_binaries = []
-    for so in so_files:
-        add_binaries.extend(["--add-binary", f"{so}:."])
-
-    # Build add-data args for model files
-    add_data = []
-    for mf in model_files:
-        add_data.extend(["--add-data", f"{mf}:models/"])
-
+    sep = os.pathsep  # PyInstaller's SRC<sep>DEST separator
     cmd = [
-        sys.executable, "-m", "PyInstaller",
-        str(BACKEND / "main.py"),
-        "--name", "semiovis_api",
-        "--onedir",
-        "--noconfirm",
-        "--hidden-import", "semiovis_core",
-        "--hidden-import", "uvicorn",
-        "--hidden-import", "uvicorn.logging",
-        "--hidden-import", "uvicorn.loops",
-        "--hidden-import", "uvicorn.loops.auto",
-        "--hidden-import", "uvicorn.protocols",
-        "--hidden-import", "uvicorn.protocols.http",
-        "--hidden-import", "uvicorn.protocols.http.auto",
-        "--hidden-import", "uvicorn.protocols.websockets",
-        "--hidden-import", "uvicorn.protocols.websockets.auto",
-        "--hidden-import", "uvicorn.lifespan",
-        "--hidden-import", "uvicorn.lifespan.on",
-        *add_binaries,
-        *add_data,
-        "--distpath", str(OUTPUT_DIR),
-        "--workpath", str(ROOT / "desktop" / "build-scripts" / "build"),
-        "--specpath", str(ROOT / "desktop" / "build-scripts"),
+        sys.executable, "-m", "PyInstaller", str(BACKEND / "main.py"),
+        "--name", "semiovis_api", "--onedir", "--noconfirm", "--clean",
+        "--paths", str(BACKEND),
+        # Modules imported lazily (inside functions or threads).
+        "--collect-submodules", "api", "--collect-submodules", "core",
+        "--collect-submodules", "uvicorn",
+        "--collect-data", "reportlab", "--collect-data", "docx",
+        "--exclude-module", "tkinter",
+        *[a for m in REQUIRED_MODELS for a in ("--add-data", f"{MODELS / m}{sep}models")],
+        "--distpath", str(DIST), "--workpath", str(WORK), "--specpath", str(WORK),
     ]
+    print("Running PyInstaller ...")
+    if subprocess.run(cmd, cwd=BACKEND).returncode != 0:
+        return 1
 
-    print("Running PyInstaller...")
-    print(" ".join(cmd[:10]), "...")
-    result = subprocess.run(cmd, cwd=str(BACKEND))
-
-    if result.returncode != 0:
-        print("PyInstaller failed!")
-        sys.exit(1)
-
-    # onedir produces a directory: OUTPUT_DIR/semiovis_api/semiovis_api(.exe)
-    output_dir = OUTPUT_DIR / "semiovis_api"
-    output_binary = output_dir / "semiovis_api"
-    if not output_binary.exists():
-        output_binary = output_dir / "semiovis_api.exe"
-
-    if output_binary.exists():
-        # Calculate total directory size
-        total = sum(f.stat().st_size for f in output_dir.rglob("*") if f.is_file())
-        size_mb = total / (1024 * 1024)
-        print(f"\nSuccess! Directory: {output_dir} ({size_mb:.0f} MB)")
-    else:
-        print("WARNING: Binary not found at expected location")
+    out = DIST / "semiovis_api"
+    resolve_symlinks(out)
+    binary = out / ("semiovis_api.exe" if sys.platform == "win32" else "semiovis_api")
+    if not binary.is_file():
+        print(f"Binary not found: {binary}", file=sys.stderr)
+        return 1
+    size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file()) / 1e6
+    print(f"Backend bundle: {out} ({size:.0f} MB)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

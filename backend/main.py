@@ -9,7 +9,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from api.routes import upload, representational, interactive, compositional, dashboard, report
+from api.routes import (compositional, dashboard, interactive, llm, report, representational,
+                        upload)
 from config import settings
 from core.image_utils import InvalidImageId, purge_old_files
 
@@ -43,7 +44,14 @@ async def lifespan(app: FastAPI):
 
     threading.Thread(target=_load_models, daemon=True).start()
 
+    # Local language model: start llama-server if a model is already installed.
+    from core.llm_runtime import LlmRuntime
+    app.state.llm_runtime = LlmRuntime()
+    threading.Thread(target=app.state.llm_runtime.start, daemon=True).start()
+
     yield
+
+    app.state.llm_runtime.stop()
 
 
 app = FastAPI(
@@ -115,6 +123,7 @@ app.include_router(interactive.router, prefix="/api/analyse")
 app.include_router(compositional.router, prefix="/api/analyse")
 app.include_router(dashboard.router, prefix="/api/analyse")
 app.include_router(report.router, prefix="/api")
+app.include_router(llm.router, prefix="/api")
 
 
 # --- Settings endpoint: receive API keys from frontend ---
@@ -134,10 +143,26 @@ async def update_api_keys(payload: _ApiKeysPayload):
     return {"status": "ok"}
 
 
+def serve() -> None:
+    """Run the API. With API_PORT=0 the OS picks a free port, announced on stdout."""
+    import uvicorn
+
+    from core.runtime import announce_port, bind_socket, watch_parent
+
+    sock = bind_socket(settings.api_host, settings.api_port)
+    server = uvicorn.Server(uvicorn.Config(app, log_level="info"))
+
+    def _shutdown():
+        logger.info("Desktop shell is gone; shutting down")
+        server.should_exit = True
+
+    watch_parent(settings.parent_pid, _shutdown)
+    announce_port(sock.getsockname()[1])
+    server.run(sockets=[sock])
+
+
 if __name__ == "__main__":
     import multiprocessing
 
-    import uvicorn
-
     multiprocessing.freeze_support()  # required for frozen (PyInstaller) builds on Windows
-    uvicorn.run(app, host=settings.api_host, port=settings.api_port, log_level="info")
+    serve()

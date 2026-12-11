@@ -1,6 +1,6 @@
 {
   "productName": "SemioVis",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "identifier": "com.semiovis.desktop",
   "build": {
     "frontendDist": "../../frontend/dist"
@@ -9,20 +9,26 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "SemioVis — Visual Semiotic Analysis",
+        "title": "SemioVis \u2014 Visual Semiotic Analysis",
         "width": 1280,
         "height": 800,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "label": "main",
+        "minWidth": 1024,
+        "minHeight": 680
       }
     ],
     "security": {
-      "csp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:* http://127.0.0.1:* https://*.googleapis.com https://*.openai.com"
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'unsafe-eval'"
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["dmg", "nsis"],
+    "targets": [
+      "dmg",
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -31,9 +37,13 @@
       "icons/icon.ico"
     ],
     "resources": [
-      "../bin/**/*",
-      "scripts/Install SemioVis.command"
-    ]
+      "../bin/**/*"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "14.0"
+    },
+    "category": "Education",
+    "shortDescription": "Visual semiotic analysis after Kress & van Leeuwen"
   },
   "plugins": {}
 }

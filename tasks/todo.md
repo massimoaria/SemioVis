@@ -46,15 +46,20 @@ Nota: il token va ancora generato dal lato Rust e inviato dal frontend (F2).
 - [ ] → F2: `desktop/build-scripts` ancora riferiti al C++ (riscrittura col nuovo bundle)
 - [ ] → F3: `/analyse/full` con interpretazione integrata unica; variabili inutilizzate nelle euristiche
 
-### F2 — Build & distribuzione (mac arm64 + win x64)
-- [ ] Sidecar Tauri via `resource_dir()`, porta 0 comunicata su stdout, health-check in Rust con evento alla UI
-- [ ] Kill del figlio su `RunEvent::Exit` + Job Object Windows + watchdog PID genitore nel backend
-- [ ] `windows_subsystem = "windows"`, `CREATE_NO_WINDOW`, log su file nella app-log-dir
-- [ ] Modelli read-only nel bundle (o download al primo avvio nella app-data-dir) con SHA256; aggiungere YuNet
-- [ ] CI: `macos-14` (deployment target 12.0) + `windows-2022`, `tauri-action`, cache, versione dal tag, smoke test `/health` sul binario congelato
-- [ ] (Rinviato) Firma/notarizzazione — per ora build non firmate con guida all'apertura
-- [ ] Auto-update con `tauri-plugin-updater` (firma updater con chiave propria, non richiede certificati Apple/MS)
-- [ ] Secondo sidecar llama-server + download modello al primo avvio
+### F2 — Build & distribuzione (mac arm64 + win x64) ✅ (branch v2)
+- [x] Modelli Apache al posto di YOLOv8 (AGPL): YOLOX-s + RTMO-s; tutti i pesi Apache/MIT
+- [x] Sidecar Tauri via `resource_dir()` (corregge il bug del percorso Windows), porta 0 annunciata su stdout, health-check in Rust, stato esposto alla UI (`backend_info`), errori di avvio visibili con cartella log
+- [x] Token casuale per avvio generato in Rust; CSP ristretta a 127.0.0.1
+- [x] Chiusura del backend su `RunEvent::Exit` + watchdog sul PID padre nel backend (copre crash e kill forzati; sostituisce il Job Object) — verificato su macOS
+- [x] `windows_subsystem = "windows"`, `CREATE_NO_WINDOW`, log in `<app log dir>/backend.log`
+- [x] Modelli nel bundle (SHA-256 in build), nessun download a runtime
+- [x] llama-server (llama.cpp b13132: Metal su mac, Vulkan→CPU su Windows) nel bundle; il backend lo avvia e scarica il GGUF scelto (Qwen3.5 4B/2B) con ripresa e SHA-256 — API `/api/llm/*`
+- [x] CI: test → `macos-14` + `windows-2022`, versione dal tag, smoke test sul binario congelato, DMG con script di rimozione quarantena, release in bozza
+- [x] Requisito minimo: macOS 14 (onnxruntime 1.32); llama.cpp richiede 13.3
+- [ ] Interfaccia per il download del modello locale → F4 (schermata "Models" del mockup)
+- [ ] Auto-update (`tauri-plugin-updater`): serve una coppia di chiavi di firma che devi generare tu (`cargo tauri signer generate`) e salvare nei secret di GitHub
+- [ ] (Rinviato) Firma/notarizzazione
+- [ ] Verifica su una macchina Windows reale (finora solo CI)
 
 ### F3 — Euristiche più fedeli al libro + validazione
 - [ ] Vettori: filtrare linee strutturali (orizzonte/architettura), usare vettori da corpo (keypoints braccia), sguardo, oggetti allungati; direzione Actor→Goal da gaze/pose
