@@ -149,7 +149,7 @@ export interface CompositionalResult {
 export interface AppSettings {
   detectionBackend: 'local' | 'google' | 'aws'
   interpretationLLM: 'auto' | 'openai' | 'gemini' | 'mistral' | 'local'
-  saliencyMethod: 'spectral' | 'itti'
+  saliencyMethod: 'spectral' | 'itti' | 'learned'
   gridSize: '2x2' | '3x3'
   language: 'en'
   vectorMinLength: number

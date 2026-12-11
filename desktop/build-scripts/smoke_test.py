@@ -100,7 +100,8 @@ def main() -> int:
                 return 1
             time.sleep(0.5)
         print(f"models {health['models']} after {time.monotonic() - t0:.1f}s")
-        if not all(health["models"].values()):
+        optional = {"saliency"}   # learned saliency ships only when exported
+        if not all(v for k, v in health["models"].items() if k not in optional):
             print("Some models failed to load", file=sys.stderr)
             return 1
 

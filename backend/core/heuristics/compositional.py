@@ -48,7 +48,24 @@ def is_triptych(profile: np.ndarray) -> bool:
     return True
 
 
-def classify_composition(sal: np.ndarray, zones: list[dict]) -> dict:
+def triptych_from_frames(frame_lines: list[dict]) -> str | None:
+    """Three framed panels: two long dividing lines at ~1/4..1/2 and ~1/2..3/4.
+
+    Triptychs are often physically framed (pp.197-199): two vertical lines
+    spanning most of the height split the image into three panels (or two
+    horizontal lines, for a vertical triptych).
+    """
+    for orient, pos, span in (("horizontal", "x", "y"), ("vertical", "y", "x")):
+        cuts = [(ln[pos + "1"] + ln[pos + "2"]) / 2 for ln in frame_lines
+                if abs(ln[span + "2"] - ln[span + "1"]) >= 0.6]
+        first = any(0.15 <= c <= 0.45 for c in cuts)
+        second = any(0.55 <= c <= 0.85 for c in cuts)
+        if first and second:
+            return orient
+    return None
+
+
+def classify_composition(sal: np.ndarray, zones: list[dict], frame_lines=()) -> dict:
     """Centred or polarized, then subtypes and axes (Fig. 6.21, p.210).
 
     Centred: the central cell holds clearly more salience than the periphery.
@@ -64,8 +81,10 @@ def classify_composition(sal: np.ndarray, zones: list[dict]) -> dict:
     if max(T, B) > AXIS_LATERAL * M or abs(T - B) / (T + B + 1e-9) > AXIS_ASYM:
         axes.append("ideal_real")
 
-    triptych = None
-    if is_triptych(cols):
+    triptych = triptych_from_frames(list(frame_lines))
+    if triptych:
+        pass
+    elif is_triptych(cols):
         triptych = "horizontal"
     elif is_triptych(rows):
         triptych = "vertical"

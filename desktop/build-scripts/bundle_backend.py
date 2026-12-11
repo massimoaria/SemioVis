@@ -24,6 +24,7 @@ DIST = ROOT / "desktop" / "bin"
 WORK = ROOT / "desktop" / "build-scripts" / "build"
 REQUIRED_MODELS = ("yolox_s.onnx", "rtmo_s.onnx", "face_detection_yunet.onnx",
                    "emotion-ferplus-8.onnx", "midas_v21_small_256.onnx")
+OPTIONAL_MODELS = ("unisal_salicon.onnx",)   # learned saliency, see models/README.md
 
 
 def resolve_symlinks(root: Path) -> None:
@@ -58,7 +59,9 @@ def main() -> int:
         "--collect-submodules", "uvicorn",
         "--collect-data", "reportlab", "--collect-data", "docx",
         "--exclude-module", "tkinter",
-        *[a for m in REQUIRED_MODELS for a in ("--add-data", f"{MODELS / m}{sep}models")],
+        *[a for m in REQUIRED_MODELS + tuple(o for o in OPTIONAL_MODELS if (MODELS / o).is_file())
+          for a in ("--add-data", f"{MODELS / m}{sep}models")],
+        "--add-data", f"{MODELS / 'licenses'}{sep}models/licenses",
         "--distpath", str(DIST), "--workpath", str(WORK), "--specpath", str(WORK),
     ]
     print("Running PyInstaller ...")

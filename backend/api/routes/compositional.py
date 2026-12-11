@@ -188,9 +188,12 @@ def _compute(req: "CompositionalRequest", models) -> dict:
     n_rows, n_cols = _parse_grid_size(req.grid_size)
 
     # 1. Compute saliency map
-    if req.saliency_method == "itti":
+    saliency_map = None
+    if req.saliency_method == "learned" and models is not None:
+        saliency_map = models.predict_saliency(img_rgb)
+    if saliency_map is None and req.saliency_method == "itti":
         saliency_map = vision.compute_saliency_itti(img_rgb)
-    else:
+    if saliency_map is None:
         saliency_map = vision.compute_saliency_spectral(img_rgb)
 
     # 2. Compute spatial zones
@@ -220,7 +223,8 @@ def _compute(req: "CompositionalRequest", models) -> dict:
         zone["has_human_figure"] = zone["has_human_figure"] or obj["is_human"]
 
     # 4. Classify composition type (Fig. 6.21, p.210)
-    comp = hc.classify_composition(saliency_map, raw_zones)
+    frame_lines = vision.detect_framing_lines(img_gray)["lines"]
+    comp = hc.classify_composition(saliency_map, raw_zones, frame_lines)
     composition_type = comp["composition_type"]
     centred_subtype = comp["centred_subtype"]
     polarization_axes = comp["polarization_axes"]

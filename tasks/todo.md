@@ -67,8 +67,15 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [x] **Rappresentazionale**: vettori con `source` (`line` = solo diagonali; `limb` = braccio teso; `gaze` = eyeline dei volti girati); collegamento per raggio al primo partecipante colpito; transazionale / reazionale / bidirezionale solo con un collegamento reale, altrimenti non transazionale; ruoli (Actor, Goal, Reacter, Phenomenon, Carrier, Possessive Attribute); tassonomia solo con ≥3 elementi dello stesso tipo, di taglia simile e allineati; analitico = contenitore con ≥2 parti
 - [x] **Compositivo**: cella centrale vs periferia vera; assi da terzi laterali o asimmetria; trittico = tre bande con due valli; circolare solo con margini pieni e uniformi; `mixed` se nessun asse; reading path con `linear_rl` e soglie sullo spostamento; framing con ΔE CIELAB tra zone adiacenti, rime formali con momenti di Hu, punteggi normalizzati sul numero di coppie; conteggio oggetti e figure umane per zona
 - [x] 49 test nuovi sulle etichette (120 in tutto); controllo a vista su 8 foto reali (fuori dal repo)
-- [ ] Limiti noti: sguardo solo da posa della testa; rotazione del busto debole (braccia, torsione); salienza spectral/Itti molto diversa tra loro → serve la salienza appresa
-- [ ] Prossima tranche: salienza appresa (UMSI/SUM in ONNX, esportazione da verificare); set di immagini annotate a mano con licenza libera; rinomine 3ª ed. (validity, oppositional, event) insieme alla UI in F4
+- [x] **Seconda tranche**
+  - [x] Set annotato: 18 immagini PD/CC0 da Wikimedia Commons (`tests/fixtures/annotated/`, fonte, licenza e autore per ciascuna), etichette accettabili per campo, casi ambigui non annotati; codifica singola (Claude) **da rivedere da un codificatore umano**
+  - [x] `tests/annotated_eval.py` (accuratezza per campo + errori) e test di regressione con soglia 75%
+  - [x] Accuratezza: 66% → **78%** (47/60) dopo correzioni di principio: trittico anche dalle cornici, vettori-linea solo con un partecipante animato, ritratti di gruppo come tassonomia coperta (pp.79-81), distanza sociale della figura principale anche senza volto, punto di fuga delle verticali con RANSAC
+  - [x] Salienza appresa UNISAL (Apache-2.0, 13 MB, ~10 ms) come opzione `learned`, facoltativa nel bundle; esportazione con `backend/models/export_unisal.py` (commit e SHA-256 fissati, verifica contro PyTorch). Sul set annotato non migliora la composizione (forte bias centrale da eye-tracking) → il predefinito resta `spectral`
+- [ ] Limiti noti: sguardo solo da posa della testa (dipinti di tre quarti → demand); prospettive forti o facciate curve → angolo verticale "eye level"; composizione basata sulla salienza grezza
+- [ ] Prossimo: composizione basata sugli elementi (partecipanti + regioni salienti) invece che sulla salienza grezza; più immagini annotate e una seconda codifica umana (κ/α insieme al modulo di affidabilità)
+- [ ] Esportazione UNISAL in CI: da decidere (esegue codice scaricato a commit fissato, con PyTorch in un ambiente usa e getta)
+- [ ] Rinomine 3ª ed. (validity, oppositional, event) insieme alla UI in F4
 
 ### F4 — Frontend e UX
 - [ ] Overlay Konva su immagine a piena risoluzione (scalata), responsive

@@ -51,7 +51,7 @@ def _compute(image_id: str, models) -> dict:
         gv = hr.gaze_vector(face, hr.face_owner(face["face_bbox"], boxes, labels), aspect)
         if gv:
             vectors.append(gv)
-    hr.link_vectors(vectors, boxes)
+    hr.link_vectors(vectors, boxes, [p["is_human"] or p["is_animal"] for p in raw_participants])
     structure = hr.classify(vectors, raw_participants)
 
     participants = [

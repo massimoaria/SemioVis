@@ -122,19 +122,23 @@ def _contains(box, x, y) -> bool:
     return box[0] <= x <= box[2] and box[1] <= y <= box[3]
 
 
-def link_vectors(vectors: list[dict], boxes: list) -> None:
+def link_vectors(vectors: list[dict], boxes: list, animate: list[bool] | None = None) -> None:
     """Set `to_participant`: the nearest other box the vector runs into.
 
     Line vectors only link two boxes they touch at both ends while bridging
     the space between them (midpoint outside both), so edges inside
-    overlapping figures do not count.
+    overlapping figures do not count; and one of the two must be animate
+    (human or animal), since Actors are typically people or animals (p.63)
+    and an edge between two objects (a knife by a bowl) is no action.
     """
+    animate = animate if animate is not None else [True] * len(boxes)
     for v in vectors:
         if v["source"] == "line":
             mx, my = (v["x1"] + v["x2"]) / 2, (v["y1"] + v["y2"]) / 2
             starts = [i for i, b in enumerate(boxes) if _contains(b, v["x1"], v["y1"])]
             ends = [i for i, b in enumerate(boxes) if _contains(b, v["x2"], v["y2"])]
             pair = next(((a, b) for a in starts for b in ends if a != b
+                         and (animate[a] or animate[b])
                          and not _contains(boxes[a], mx, my)
                          and not _contains(boxes[b], mx, my)), None)
             if pair and v["strength"] >= 0.15:
@@ -241,13 +245,12 @@ def _carrier(participants) -> int | None:
 def conceptual_subtype(participants: list[dict]) -> str:
     """Analytical, classificational or symbolic (Ch. 3).
 
-    Analytical (p.87): a Carrier containing its Possessive Attributes.
     Classificational (pp.79-81, covert taxonomy): three or more participants
-    of one kind and similar size, aligned in a row or column (a grid has
-    both). Symbolic (p.105) otherwise: one participant foregrounded as Carrier.
+    of one kind and similar size aligned in a row or column, or five or more
+    (a group portrait in rows is the book's own example). Analytical (p.87):
+    a Carrier containing its Possessive Attributes. Symbolic (p.105)
+    otherwise: one participant foregrounded as Carrier.
     """
-    if len(participants) >= 3 and _carrier(participants) is not None:
-        return "analytical"
     labels = [p["label"] for p in participants]
     for kind in set(labels):
         group = [p["bbox"] for p in participants if p["label"] == kind]
@@ -258,6 +261,8 @@ def conceptual_subtype(participants: list[dict]) -> str:
         cy = np.array([(b[1] + b[3]) / 2 for b in group])
         even = float(areas.std() / (areas.mean() + 1e-9)) < 0.5
         aligned = min(float(cx.std()), float(cy.std())) < 0.06
-        if even and aligned:
+        if even and (aligned or len(group) >= 5):
             return "classificational"
+    if len(participants) >= 3 and _carrier(participants) is not None:
+        return "analytical"
     return "symbolic"

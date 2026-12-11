@@ -138,11 +138,12 @@ export function SettingsModal({ open, onClose }: Props) {
                 <label className="block text-xs font-medium text-gray-600 mb-1">Saliency Method</label>
                 <select
                   value={local.saliencyMethod}
-                  onChange={(e) => setLocal({ ...local, saliencyMethod: e.target.value as 'spectral' | 'itti' })}
+                  onChange={(e) => setLocal({ ...local, saliencyMethod: e.target.value as 'spectral' | 'itti' | 'learned' })}
                   className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md"
                 >
                   <option value="spectral">Spectral Residual</option>
                   <option value="itti">Itti-Koch</option>
+                  <option value="learned">Learned (UNISAL eye-tracking model)</option>
                 </select>
               </div>
               <div>

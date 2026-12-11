@@ -49,4 +49,8 @@ class InteractiveResult(BaseModel):
     coding_orientation: Literal["naturalistic", "sensory", "technological", "abstract"]
     modality_score: float
     vanishing_point: Optional[tuple[float, float]] = None
+    # Shot and distance of the main human participant (largest face, else
+    # largest body), so figures seen from behind count too (pp.124-128).
+    main_shot_type: Optional[str] = None
+    main_social_distance: Optional[str] = None
     interpretation: str

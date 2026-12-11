@@ -1,0 +1,323 @@
+{
+ "coder": "single coder (Claude, from Kress & van Leeuwen's definitions); to be reviewed by a human coder",
+ "labels": "each field lists the acceptable values; a missing field means the case is ambiguous and not scored",
+ "images": {
+  "portrait_watkins.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Jessica_Watkins_Astronaut_portrait_(cropped).jpg",
+   "license": "Public domain",
+   "author": "NASA",
+   "expected": {
+    "gaze": [
+     "demand"
+    ],
+    "shot": [
+     "close_up"
+    ],
+    "social_distance": [
+     "personal"
+    ],
+    "horizontal_angle": [
+     "frontal"
+    ],
+    "vertical_angle": [
+     "eye_level"
+    ],
+    "structure_type": [
+     "conceptual"
+    ],
+    "composition_type": [
+     "centred"
+    ]
+   }
+  },
+  "portrait_bean.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Alan_Bean_NASA_portrait_(S69-38859).jpg",
+   "license": "Public domain",
+   "author": "NASA / Johnson Space Center",
+   "expected": {
+    "gaze": [
+     "demand"
+    ],
+    "horizontal_angle": [
+     "frontal"
+    ],
+    "composition_type": [
+     "centred",
+     "polarized"
+    ]
+   }
+  },
+  "talking_three.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Juneteenth_celebration_-_Ambassador_Burns_talking_to_two_people.jpg",
+   "license": "Public domain",
+   "author": "U.S. Embassy (Ambassador Nicholas Burns)",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "structure_type": [
+     "narrative"
+    ],
+    "narrative_subtype": [
+     "reactional",
+     "bidirectional"
+    ],
+    "shot": [
+     "medium_close",
+     "close_up"
+    ]
+   }
+  },
+  "handshake.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Barthelemy_Lambony_shaking_hands_with_Haim_Lior._D656-078.jpg",
+   "license": "Public domain",
+   "author": "Israel GPO",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "structure_type": [
+     "narrative"
+    ],
+    "narrative_subtype": [
+     "bidirectional",
+     "transactional",
+     "reactional"
+    ]
+   }
+  },
+  "lady_ermine.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Dama_z_gronostajem.jpg",
+   "license": "Public domain",
+   "author": "Leonardo da Vinci",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "shot": [
+     "medium_close"
+    ],
+    "social_distance": [
+     "personal"
+    ],
+    "horizontal_angle": [
+     "oblique"
+    ],
+    "structure_type": [
+     "narrative"
+    ],
+    "narrative_subtype": [
+     "non_transactional",
+     "reactional"
+    ],
+    "composition_type": [
+     "centred"
+    ]
+   }
+  },
+  "group_astronauts.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Group_portrait_of_1996_astronaut_candidates.jpg",
+   "license": "Public domain",
+   "author": "NASA",
+   "expected": {
+    "gaze": [
+     "demand"
+    ],
+    "social_distance": [
+     "public",
+     "very_public"
+    ],
+    "vertical_angle": [
+     "eye_level"
+    ],
+    "structure_type": [
+     "conceptual"
+    ],
+    "conceptual_subtype": [
+     "classificational"
+    ]
+   }
+  },
+  "triptych_merode.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Annunciation_Triptych_(Merode_Altarpiece)_MET_DP273206.jpg",
+   "license": "CC0",
+   "author": "Robert Campin workshop; photo The Metropolitan Museum of Art",
+   "expected": {
+    "has_triptych": [
+     true
+    ],
+    "triptych_orientation": [
+     "horizontal"
+    ],
+    "composition_type": [
+     "centred"
+    ]
+   }
+  },
+  "skyscrapers_up.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Looking_up_at_the_skyscrapers_in_San_Francisco_DSF3562.jpg",
+   "license": "CC0",
+   "author": "Leviclancy",
+   "expected": {
+    "vertical_angle": [
+     "low"
+    ]
+   }
+  },
+  "poster_prenatal.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Florida_WPA_prenatal_healthcare_poster.jpg",
+   "license": "CC0",
+   "author": "Florida Art Project WPA",
+   "expected": {
+    "polarization_axes_has": [
+     "ideal_real"
+    ]
+   }
+  },
+  "pointing_lucretius.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Lucretius_pointing_to_the_casus.jpg",
+   "license": "Public domain",
+   "author": "engraving, 17th century",
+   "expected": {
+    "structure_type": [
+     "narrative"
+    ]
+   }
+  },
+  "profile_man.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Hortense_Haudebourt-Lescot_-_Portrait_of_a_Man_in_Profile_with_a_Bonnet.jpg",
+   "license": "Public domain",
+   "author": "Hortense Haudebourt-Lescot",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "horizontal_angle": [
+     "oblique"
+    ],
+    "composition_type": [
+     "centred"
+    ]
+   }
+  },
+  "resnik_celebration.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:CELEBRATION_OF_ONE_GIANT_STEP_._._._-_ASTRONAUT_JUDITH_A_RESNICK_-_NARA_-_17474485.jpg",
+   "license": "Public domain",
+   "author": "NARA",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "vertical_angle": [
+     "high"
+    ]
+   }
+  },
+  "man_fishing.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Man-fishing.JPG",
+   "license": "CC0",
+   "author": "Wikimedia Commons contributor",
+   "expected": {
+    "social_distance": [
+     "public",
+     "very_public"
+    ],
+    "shot": [
+     "long",
+     "very_long"
+    ],
+    "composition_type": [
+     "polarized"
+    ],
+    "polarization_axes_has": [
+     "given_new"
+    ]
+   }
+  },
+  "still_life_pissarro.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Camille_Pissarro_Still_Life_with_Apples_and_Pitcher_The_Metropolitan_Museum_of_Art.jpg",
+   "license": "Public domain",
+   "author": "Camille Pissarro",
+   "expected": {
+    "structure_type": [
+     "conceptual"
+    ],
+    "composition_type": [
+     "centred"
+    ]
+   }
+  },
+  "wasp_pilots.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Group_of_Women_Airforce_Service_Pilots_and_B-17_Flying_Fortress.jpg",
+   "license": "Public domain",
+   "author": "U.S. Air Force",
+   "expected": {
+    "horizontal_angle": [
+     "frontal"
+    ],
+    "shot": [
+     "medium_long",
+     "long"
+    ]
+   }
+  },
+  "mother_reading.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Mother_reading_to_child_1850.png",
+   "license": "Public domain",
+   "author": "anonymous, 1850",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "structure_type": [
+     "narrative"
+    ],
+    "narrative_subtype": [
+     "reactional"
+    ],
+    "composition_type": [
+     "centred"
+    ]
+   }
+  },
+  "child_reading.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Child_Reading_Book_with_One_Eye_Covered_(48997124487).jpg",
+   "license": "Public domain",
+   "author": "NIH / National Eye Institute",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "structure_type": [
+     "narrative"
+    ],
+    "narrative_subtype": [
+     "reactional",
+     "non_transactional"
+    ],
+    "composition_type": [
+     "polarized"
+    ],
+    "polarization_axes_has": [
+     "given_new"
+    ]
+   }
+  },
+  "woman_walking.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:A_woman_walking_to_the_right,_full-length_portrait,_facing_left,_wearing_kimono_and_geta_LCCN2009631921.jpg",
+   "license": "Public domain",
+   "author": "Library of Congress",
+   "expected": {
+    "gaze": [
+     "offer"
+    ],
+    "horizontal_angle": [
+     "oblique"
+    ],
+    "composition_type": [
+     "centred"
+    ]
+   }
+  }
+ }
+}

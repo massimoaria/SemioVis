@@ -36,3 +36,14 @@ def test_depth_map(models, img):
     depth = models.estimate_depth(img)
     assert depth.shape == img.shape[:2]
     assert depth.min() >= 0.0 and depth.max() <= 1.0
+
+
+def test_learned_saliency_map(models):
+    if not models.status["saliency"]:
+        pytest.skip("unisal_salicon.onnx not exported")
+    img = np.zeros((200, 300, 3), np.uint8)
+    img[80:120, 200:240] = (255, 40, 40)          # one red square on black
+    sal = models.predict_saliency(img)
+    assert sal.shape == (200, 300) and 0.0 <= sal.min() and sal.max() == pytest.approx(1.0)
+    y, x = np.unravel_index(np.argmax(sal), sal.shape)
+    assert 60 <= y <= 140 and 180 <= x <= 260       # peak on the square

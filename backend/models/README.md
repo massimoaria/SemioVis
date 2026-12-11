@@ -11,8 +11,18 @@ run time.
 | face_detection_yunet.onnx | 0.2 MB | Faces + 5 landmarks (head pose, gaze) | opencv_zoo, 2023mar | MIT |
 | emotion-ferplus-8.onnx | 35 MB | 8 emotion classes per face | ONNX Model Zoo, FER+ | MIT |
 | midas_v21_small_256.onnx | 67 MB | Monocular depth | isl-org/MiDaS v2.1 small | MIT |
+| unisal_salicon.onnx *(optional)* | 13 MB | Learned saliency (eye-tracking density) | rdroste/unisal `weights_best.pth`, SALICON head, exported by `export_unisal.py` | Apache-2.0 (`licenses/UNISAL-LICENSE.txt`) |
 
-Fetch them all with `python download_models.py` (SHA-256 checked).
+Fetch the first five with `python download_models.py` (SHA-256 checked).
+UNISAL has no ONNX release: `export_unisal.py` downloads its model files from
+a pinned commit (SHA-256 checked), exports with PyTorch in a throwaway
+environment and checks the result against PyTorch. Without it the
+`learned` saliency option falls back to spectral residual.
+
+UNISAL: R. Droste, J. Jiao, J. A. Noble, "Unified Image and Video Saliency
+Modeling", ECCV 2020. Trained on eye-tracking of natural images, so it
+carries a strong centre bias; on our annotated set it does not classify
+composition better than spectral residual, which stays the default.
 
 **Licence note.** All code and weights are Apache-2.0 or MIT, compatible with
 the app's MIT licence. Keep the upstream licence texts in the bundle's

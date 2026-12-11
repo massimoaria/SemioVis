@@ -103,12 +103,19 @@ def _compute(image_id: str, coding_orientation: str, models) -> dict:
             emotions=face.get("emotions", {}),
         ))
 
+    main_shot = None
+    if faces_out:
+        main_shot = max(faces_out, key=lambda f: f.face_bbox[3] - f.face_bbox[1]).shot_type
+    elif raw_persons:
+        mp = hi.main_person(raw_persons)
+        main_shot = hi.shot_from_body(mp["bbox"], mp.get("keypoints"))
+
     # 4. Camera angles: convergence of verticals, body/face orientation
     lines = vision.detect_vectors(img_gray, min_line_length=40.0)
     vp_result = vision.estimate_vanishing_point(img_gray)
-    vertical_angle = hi.vertical_angle(lines, raw_faces, [p["bbox"] for p in raw_persons])
-    horizontal_angle = hi.horizontal_angle(hi.main_person(raw_persons), raw_faces, vp_result,
-                                          img_rgb.shape[1] / img_rgb.shape[0])
+    aspect = img_rgb.shape[1] / img_rgb.shape[0]
+    vertical_angle = hi.vertical_angle(lines, raw_faces, [p["bbox"] for p in raw_persons], aspect)
+    horizontal_angle = hi.horizontal_angle(hi.main_person(raw_persons), raw_faces, vp_result, aspect)
 
     # Power relation from vertical angle (p.140)
     power_map = {
@@ -155,6 +162,7 @@ def _compute(image_id: str, coding_orientation: str, models) -> dict:
         "modality_score": modality_score,
         "modality_profile": modality_profile,
         "vp_out": vp_out,
+        "main_shot": main_shot,
     }
 
 
@@ -211,5 +219,7 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
         coding_orientation=req.coding_orientation,
         modality_score=round(modality_score, 4),
         vanishing_point=vp_out,
+        main_shot_type=c["main_shot"],
+        main_social_distance=hi.social_distance(c["main_shot"]) if c["main_shot"] else None,
         interpretation=interpretation,
     )

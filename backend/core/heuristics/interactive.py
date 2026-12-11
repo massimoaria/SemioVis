@@ -156,51 +156,91 @@ def _inside(x: float, y: float, boxes) -> bool:
     return any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in boxes)
 
 
-def vertical_angle_from_lines(lines, exclude_boxes=(), min_len: float = 0.12,
-                              min_side_weight: float = 0.3) -> tuple[str | None, float]:
-    """High / low / eye level from the convergence of near-vertical lines.
+def vertical_vanishing_point(lines, aspect: float = 1.0, exclude_boxes=(),
+                             min_len: float = 0.12, max_tilt_deg: float = 35.0,
+                             tol_deg: float = 2.0, seed: int = 0):
+    """Vanishing point of the near-vertical lines, by RANSAC.
 
-    Looking down (high angle, p.140) makes verticals converge below the frame:
-    lines left of centre lean right going down and those right of centre lean
-    left. Looking up does the opposite. Lines must exist on both sides of the
-    centre (summed length >= `min_side_weight` image heights each), otherwise
-    there is no evidence and None is returned; lines on people are ignored.
-    Returns (label or None, b) with b = change of slope dx/dy per unit of
-    horizontal position, ~ -tan(camera pitch).
+    Works in a frame with the image centre at (0, 0) and the height as unit
+    (x scaled by `aspect`). A hypothesis is either a finite point (from a
+    pair of lines) or "parallel" (true verticals). Inliers point at it within
+    `tol_deg`, weighted by length. Returns (vp_y or None for parallel,
+    inlier weight share, number of lines); vp_y < 0 is above the centre.
     """
-    sides = {"L": [0.0, 0.0, 0.0], "R": [0.0, 0.0, 0.0]}   # weight, sum w*x, sum w*k
-    tan_max = math.tan(math.radians(15))
+    segs = []
     for ln in lines:
         x1, y1, x2, y2 = ln["x1"], ln["y1"], ln["x2"], ln["y2"]
-        if y2 < y1:
-            x1, y1, x2, y2 = x2, y2, x1, y1
-        dy = y2 - y1
+        dy = abs(y2 - y1)
         if dy < min_len:
             continue
-        k = (x2 - x1) / dy
         xm, ym = (x1 + x2) / 2, (y1 + y2) / 2
-        if abs(k) > tan_max or _inside(xm, ym, exclude_boxes):
+        if _inside(xm, ym, exclude_boxes):
             continue
-        if abs(xm - 0.5) < 0.1:
+        p1 = ((x1 - 0.5) * aspect, y1 - 0.5)
+        p2 = ((x2 - 0.5) * aspect, y2 - 0.5)
+        dx = p2[0] - p1[0]
+        if math.degrees(math.atan2(abs(dx), dy)) > max_tilt_deg:
             continue
-        acc = sides["L" if xm < 0.5 else "R"]
-        acc[0] += dy
-        acc[1] += dy * (xm - 0.5)
-        acc[2] += dy * k
-    (wl, xl, kl), (wr, xr, kr) = sides["L"], sides["R"]
-    if wl < min_side_weight or wr < min_side_weight:
-        return None, 0.0
-    b = (kr / wr - kl / wl) / (xr / wr - xl / wl)
-    if b < -0.1:
-        return "high", b
-    if b > 0.1:
-        return "low", b
-    return "eye_level", b
+        segs.append((p1, p2, math.hypot(dx, p2[1] - p1[1])))
+    if len(segs) < 4:
+        return None, 0.0, len(segs)
+    total = sum(s[2] for s in segs)
+
+    def dev(seg, vp):
+        (ax, ay), (bx, by), _ = seg
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        d1 = math.atan2(bx - ax, by - ay)
+        if vp is None:
+            d2 = 0.0
+        else:
+            d2 = math.atan2(mx - vp[0], my - vp[1])
+        d = abs(d1 - d2) % math.pi
+        return math.degrees(min(d, math.pi - d))
+
+    def support(vp):
+        return sum(s[2] for s in segs if dev(s, vp) < tol_deg)
+
+    best_vp, best = None, support(None)
+    rng = np.random.default_rng(seed)
+    for _ in range(min(300, len(segs) * (len(segs) - 1))):
+        i, j = rng.choice(len(segs), 2, replace=False)
+        (a1, a2, _), (b1, b2, _) = segs[i], segs[j]
+        d1 = (a2[0] - a1[0], a2[1] - a1[1])
+        d2 = (b2[0] - b1[0], b2[1] - b1[1])
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        if abs(den) < 1e-9:
+            continue
+        t = ((b1[0] - a1[0]) * d2[1] - (b1[1] - a1[1]) * d2[0]) / den
+        vp = (a1[0] + t * d1[0], a1[1] + t * d1[1])
+        if abs(vp[1]) < 0.6:          # inside the frame: not a vertical VP
+            continue
+        sc = support(vp)
+        if sc > best * 1.15:           # prefer "parallel" unless clearly better
+            best_vp, best = vp, sc
+    return (None if best_vp is None else best_vp[1]), best / total, len(segs)
 
 
-def vertical_angle(lines, faces, person_boxes=()) -> str:
-    """Line convergence first; otherwise faces turned to us, tilted up/down."""
-    label, _ = vertical_angle_from_lines(lines, person_boxes)
+def vertical_angle_from_lines(lines, exclude_boxes=(), aspect: float = 1.0,
+                              far: float = 4.0) -> tuple[str | None, float | None]:
+    """High / low / eye level from the vertical vanishing point (p.140).
+
+    Looking down makes verticals converge below the frame (high angle,
+    viewer power); looking up, above it (low angle). A vanishing point more
+    than `far` image heights away, or truly parallel verticals, means eye
+    level. Needs at least 4 near-vertical lines and 35% of their length
+    agreeing, otherwise returns (None, None).
+    """
+    vp_y, share, n = vertical_vanishing_point(lines, aspect, exclude_boxes)
+    if n < 4 or share < 0.35:
+        return None, None
+    if vp_y is None or abs(vp_y) > far:
+        return "eye_level", vp_y
+    return ("high" if vp_y > 0 else "low"), vp_y
+
+
+def vertical_angle(lines, faces, person_boxes=(), aspect: float = 1.0) -> str:
+    """Vertical vanishing point first; otherwise faces turned to us, tilted."""
+    label, _ = vertical_angle_from_lines(lines, person_boxes, aspect)
     if label:
         return label
     tilts = [f["tilt_angle"] for f in faces if abs(f.get("pan_angle", 0)) < GAZE_PAN_DEG]
