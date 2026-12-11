@@ -8,7 +8,6 @@ from fastapi.testclient import TestClient
 
 # Add backend to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "backend"))
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "backend" / "cpp" / "build"))
 
 from main import app
 
@@ -216,13 +215,6 @@ class TestCompositional:
         assert resp.status_code == 404
 
 
-TORCH_SEGFAULT = pytest.mark.skip(
-    reason="torch/ultralytics segfaults in fuse_conv_and_bn when YOLO first runs in a "
-    "server thread (pre-existing, Python 3.14). Removed with the ONNX migration (F1)."
-)
-
-
-@TORCH_SEGFAULT
 class TestRepresentational:
     def test_representational_analysis(self, uploaded_image):
         resp = client.post(
@@ -238,7 +230,6 @@ class TestRepresentational:
         assert len(data["interpretation"]) > 0
 
 
-@TORCH_SEGFAULT
 class TestInteractive:
     def test_interactive_analysis(self, uploaded_image):
         resp = client.post(

@@ -40,13 +40,20 @@ class Settings(BaseSettings):
     saliency_method: str = "spectral"
     grid_size: str = "3x3"
 
-    # LLM interpretation: "auto" (cascade), "openai", "gemini", "mistral", "local"
+    # Interpretation engine: "auto" (local model, then cloud keys, then rules),
+    # "local_llm", "anthropic", "openai", "gemini", "mistral" or "rules".
     interpretation_llm: str = "auto"
 
-    # API keys (all optional)
-    gemini_api_key: str = ""
-    openai_api_key: str = ""
-    mistral_api_key: str = ""
+    # Local vision-language model served by the llama-server sidecar
+    # (OpenAI-compatible). Empty = not running; set by the desktop shell.
+    local_llm_url: str = ""
+    local_llm_model: str = "local"
+
+    # Cloud model names (used only with the user's own key).
+    anthropic_model: str = "claude-opus-5-5"
+    openai_model: str = "gpt-4o"
+    gemini_model: str = "gemini-2.5-flash"
+    mistral_model: str = "mistral-small-latest"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

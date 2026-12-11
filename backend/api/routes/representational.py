@@ -5,12 +5,11 @@ Ch. 2: Narrative representations (vectors, actors, goals, processes).
 Ch. 3: Conceptual representations (classificational, analytical, symbolic).
 """
 
-import sys
 import math
-from pathlib import Path
 
 import numpy as np
 from fastapi import APIRouter, Request, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from api.models.common import ApiBackend, ImageDescription, ImageId
@@ -20,32 +19,17 @@ from api.models.representational import (
     Vector,
     Participant,
 )
+from api.deps import get_models
+from core import vision
 from core.image_utils import load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
-
 
 
 class RepresentationalRequest(BaseModel):
     image_id: ImageId
     api_backend: ApiBackend = "local"
     image_description: ImageDescription = ""
-
-
-def _get_cpp_core(request: Request):
-    cpp = getattr(request.app.state, "cpp_core", None)
-    if cpp is not None:
-        return cpp
-    try:
-        import semiovis_core
-        return semiovis_core
-    except ImportError:
-        raise HTTPException(500, "C++ core module not available")
-
-
-def _get_local_models(request: Request):
-    models = getattr(request.app.state, "local_models", None)
-    return models
 
 
 def _classify_vectors(raw_vectors: list[dict]) -> list[Vector]:
@@ -191,37 +175,17 @@ def _classify_narrative_structure(
     return structure_type, "non_transactional", None
 
 
-@router.post("/representational", response_model=RepresentationalResult)
-async def analyse_representational(req: RepresentationalRequest, request: Request):
-    """Analyse representational meaning: narrative/conceptual structure, vectors, participants."""
-    cpp_core = _get_cpp_core(request)
-    local_models = _get_local_models(request)
-
-    # Load image
-    try:
-        img_rgb = load_image(req.image_id)
-    except FileNotFoundError:
-        raise HTTPException(404, f"Image not found: {req.image_id}")
-
+def _compute(image_id: str, models) -> dict:
+    """CPU-bound part of the analysis; runs in a worker thread."""
+    img_rgb = load_image(image_id)
     img_gray = to_grayscale(img_rgb)
 
-    # 1. Detect vectors (C++ Hough lines)
-    raw_vectors = list(cpp_core.detect_vectors(img_gray, min_line_length=40.0))
-    vectors = _classify_vectors(raw_vectors)
+    # 1. Line vectors (Hough)
+    vectors = _classify_vectors(vision.detect_vectors(img_gray, min_line_length=40.0))
 
-    # 2. Detect participants (objects) via local models or API
-    raw_participants = []
-    faces = []
-    if local_models is not None:
-        raw_participants = await local_models.detect_objects(img_rgb)
-        faces = await local_models.detect_faces(img_rgb)
-    elif req.api_backend != "local":
-        from core.vision_api import call_vision_api
-        results = await call_vision_api(
-            img_rgb, ["objects", "faces"], api=req.api_backend, local_models=local_models
-        )
-        raw_participants = results.get("objects", [])
-        faces = results.get("faces", [])
+    # 2. Participants and faces
+    raw_participants = models.detect_objects(img_rgb) if models else []
+    faces = models.detect_faces(img_rgb) if models else []
 
     # 3. Classify structure
     structure_type, narrative_subtype, conceptual_subtype = _classify_narrative_structure(
@@ -239,12 +203,34 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
         )
         for p in raw_participants
     ]
+    return {
+        "img_b64": image_to_base64(img_rgb),
+        "vectors": vectors,
+        "participants": participants,
+        "faces": faces,
+        "structure_type": structure_type,
+        "narrative_subtype": narrative_subtype,
+        "conceptual_subtype": conceptual_subtype,
+    }
+
+
+@router.post("/representational", response_model=RepresentationalResult)
+async def analyse_representational(req: RepresentationalRequest, request: Request):
+    """Analyse representational meaning: narrative/conceptual structure, vectors, participants."""
+    try:
+        c = await run_in_threadpool(_compute, req.image_id, get_models(request))
+    except FileNotFoundError:
+        raise HTTPException(404, f"Image not found: {req.image_id}")
+
+    vectors, participants, faces = c["vectors"], c["participants"], c["faces"]
+    structure_type = c["structure_type"]
+    narrative_subtype, conceptual_subtype = c["narrative_subtype"], c["conceptual_subtype"]
 
     # 5. Dominant direction
     dom_dir = _dominant_direction(vectors)
 
     # 6. Generate interpretation
-    from core.vision_api import generate_interpretation
+    from core.interpretation import generate_interpretation
 
     interp_data = {
         "structure_type": structure_type,
@@ -258,9 +244,8 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
         ],
         "faces_detected": len(faces),
     }
-    img_b64 = image_to_base64(img_rgb)
     interpretation = await generate_interpretation(
-        "representational", interp_data, img_b64,
+        "representational", interp_data, c["img_b64"],
         image_description=req.image_description,
     )
 

@@ -1,10 +1,9 @@
 """SemioVis — FastAPI application entry point."""
 
-import sys
-from contextlib import asynccontextmanager
-from pathlib import Path
-
 import hmac
+import logging
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,67 +13,43 @@ from api.routes import upload, representational, interactive, compositional, das
 from config import settings
 from core.image_utils import InvalidImageId, purge_old_files
 
-# Add C++ build directory to Python path ONLY if USE_CPP_CORE env is set
-# (disabled by default to avoid OpenCV library conflicts with pip packages)
-import os
-if os.environ.get("USE_CPP_CORE", "").lower() in ("1", "true", "yes"):
-    _cpp_build = Path(__file__).parent / "cpp" / "build"
-    if _cpp_build.exists() and str(_cpp_build) not in sys.path:
-        sys.path.insert(0, str(_cpp_build))
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("semiovis")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Start serving immediately; load C++ core and ML models in background."""
-    import threading
-
+    """Start serving immediately; load the ML models in the background."""
     # Remove uploads and reports left over from earlier sessions.
     for d in (settings.upload_dir, settings.report_dir):
         purge_old_files(d, settings.retention_hours)
 
-    # Initialise state — everything loads in background so uvicorn binds ASAP
-    app.state.cpp_core = None
+    # Models load in a background thread so the server answers /health at once;
+    # /api/analyse answers 503 until they are ready.
     app.state.local_models = None
+    app.state.core_loading = False  # the image-processing core is plain numpy/OpenCV
     app.state.models_loading = True
-    app.state.core_loading = True
 
-    def _load_all():
-        # 1. Load C++ shared library or Python fallback
-        try:
-            import semiovis_core
-            app.state.cpp_core = semiovis_core
-            print("C++ core loaded: semiovis_core", flush=True)
-        except (ImportError, OSError) as e:
-            print(f"C++ core not available ({e}) — using Python fallback", flush=True)
-            from core import python_fallback
-            app.state.cpp_core = python_fallback
-        finally:
-            app.state.core_loading = False
-
-        # 2. Load ML models
-        from models.download_models import ensure_models
+    def _load_models():
         from core.local_models import LocalModels
         try:
-            ensure_models()
-            local_models = LocalModels()
-            local_models.load()
-            app.state.local_models = local_models
-            print("Local ML models loaded", flush=True)
-        except Exception as e:
-            print(f"WARNING: Could not load local ML models ({e})", flush=True)
+            models = LocalModels()
+            models.load()
+            app.state.local_models = models
+        except Exception:
+            logger.exception("Could not load local models")
         finally:
             app.state.models_loading = False
 
-    threading.Thread(target=_load_all, daemon=True).start()
-    print("Server starting (core + models loading in background)...", flush=True)
+    threading.Thread(target=_load_models, daemon=True).start()
 
     yield
 
 
 app = FastAPI(
     title="SemioVis API",
-    description="Semiotic image analysis based on Kress & van Leeuwen (2006)",
-    version="1.0.0",
+    description="Semiotic image analysis based on Kress & van Leeuwen's Reading Images",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -126,10 +101,12 @@ async def invalid_image_id_handler(request: Request, exc: InvalidImageId):
 @app.get("/health")
 async def health():
     """Lightweight readiness probe — no OpenAPI overhead."""
+    models = getattr(app.state, "local_models", None)
     return {
         "status": "ok",
         "core_ready": not getattr(app.state, "core_loading", True),
         "models_ready": not getattr(app.state, "models_loading", True),
+        "models": models.status if models else {},
     }
 
 app.include_router(upload.router, prefix="/api")
@@ -144,6 +121,7 @@ app.include_router(report.router, prefix="/api")
 from pydantic import BaseModel as _BM
 
 class _ApiKeysPayload(_BM):
+    anthropic: str = ""
     gemini: str = ""
     openai: str = ""
     mistral: str = ""
@@ -151,7 +129,7 @@ class _ApiKeysPayload(_BM):
 @app.post("/api/settings/keys")
 async def update_api_keys(payload: _ApiKeysPayload):
     """Receive API keys from the frontend Settings panel."""
-    from core.vision_api import set_api_keys
+    from core.interpretation import set_api_keys
     set_api_keys(payload.model_dump())
     return {"status": "ok"}
 

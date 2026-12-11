@@ -4,12 +4,10 @@ Implements Kress & van Leeuwen (2006), Chapter 6: The meaning of composition.
 Analyses information value, salience, framing, and reading path.
 """
 
-import sys
-from pathlib import Path
-
 import cv2
 import numpy as np
 from fastapi import APIRouter, Request, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from api.models.common import GridSize, ImageDescription, ImageId, ReadingDirection, SaliencyMethod
@@ -21,11 +19,12 @@ from api.models.compositional import (
     FramingAnalysis,
     ReadingPath,
 )
+from api.deps import get_models
+from core import vision
 from core.image_utils import load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
 
-# Add C++ build directory to path
 
 
 class CompositionalRequest(BaseModel):
@@ -34,18 +33,6 @@ class CompositionalRequest(BaseModel):
     grid_size: GridSize = "3x3"
     reading_direction: ReadingDirection = "ltr"
     image_description: ImageDescription = ""
-
-
-def _get_cpp_core(request: Request):
-    """Get C++ core module, falling back to direct import."""
-    cpp = getattr(request.app.state, "cpp_core", None)
-    if cpp is not None:
-        return cpp
-    try:
-        import semiovis_core
-        return semiovis_core
-    except ImportError:
-        raise HTTPException(500, "C++ core module not available")
 
 
 def _parse_grid_size(grid_size: str) -> tuple[int, int]:
@@ -223,10 +210,10 @@ def _assign_semiotic_labels(
 
 
 def _compute_framing(
-    img_gray: np.ndarray, cpp_core, zones: list[dict], saliency_map: np.ndarray
+    img_gray: np.ndarray, zones: list[dict], saliency_map: np.ndarray
 ) -> dict:
     """Compute framing analysis — Kress & van Leeuwen, 2006, pp.203-204."""
-    framing_result = cpp_core.detect_framing_lines(img_gray)
+    framing_result = vision.detect_framing_lines(img_gray)
     framing_score = framing_result["framing_score"]
     frame_lines = list(framing_result["lines"])
 
@@ -279,7 +266,7 @@ def _compute_framing(
                     colour_continuities += 1
 
     # Visual vectors crossing between zones (from detected vectors)
-    vectors = cpp_core.detect_vectors(img_gray, min_line_length=40.0)
+    vectors = vision.detect_vectors(img_gray, min_line_length=40.0)
     visual_vectors = 0
     for v in vectors:
         # Check if vector spans across zone boundaries
@@ -446,16 +433,9 @@ def _associate_palette_zones(
     return palette
 
 
-@router.post("/compositional", response_model=CompositionalResult)
-async def analyse_compositional(req: CompositionalRequest, request: Request):
-    """Analyse compositional meaning: information value, salience, framing, reading path."""
-    cpp_core = _get_cpp_core(request)
-
-    # Load image
-    try:
-        img_rgb = load_image(req.image_id)
-    except FileNotFoundError:
-        raise HTTPException(404, f"Image not found: {req.image_id}")
+def _compute(req: "CompositionalRequest", models) -> dict:
+    """CPU-bound part of the analysis; runs in a worker thread."""
+    img_rgb = load_image(req.image_id)
 
     img_gray = to_grayscale(img_rgb)
     h, w = img_rgb.shape[:2]
@@ -463,18 +443,15 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
 
     # 1. Compute saliency map
     if req.saliency_method == "itti":
-        saliency_map = np.array(cpp_core.compute_saliency_itti(img_rgb))
+        saliency_map = vision.compute_saliency_itti(img_rgb)
     else:
-        saliency_map = np.array(cpp_core.compute_saliency_spectral(img_rgb))
+        saliency_map = vision.compute_saliency_spectral(img_rgb)
 
     # 2. Compute spatial zones
-    raw_zones = list(cpp_core.compute_spatial_zones(saliency_map, img_rgb, n_cols, n_rows))
+    raw_zones = vision.compute_spatial_zones(saliency_map, img_rgb, n_cols, n_rows)
 
     # 3. Compute depth map for foreground_ratio
-    depth_model_path = str(
-        Path(__file__).parent.parent.parent / "models" / "midas_v21_small_256.onnx"
-    )
-    depth_map = np.array(cpp_core.estimate_depth_map(img_rgb, depth_model_path))
+    depth_map = vision.estimate_depth_map(img_rgb, models)
 
     # Enrich zones with depth-based foreground ratio
     for zone in raw_zones:
@@ -502,14 +479,14 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
     )
 
     # 6. Colour palette
-    raw_palette = list(cpp_core.extract_color_palette(img_rgb, 6, 100))
+    raw_palette = vision.extract_color_palette(img_rgb, 6, 100)
     palette_with_zones = _associate_palette_zones(raw_palette, img_rgb, n_rows, n_cols)
 
     # 7. Framing analysis
-    framing_data = _compute_framing(img_gray, cpp_core, raw_zones, saliency_map)
+    framing_data = _compute_framing(img_gray, raw_zones, saliency_map)
 
     # 8. Reading path
-    raw_waypoints = list(cpp_core.compute_reading_path(saliency_map, 10))
+    raw_waypoints = vision.compute_reading_path(saliency_map, 10)
     reading_path_data = _classify_reading_path(raw_waypoints, w, h)
 
     # 9. Dominant structure
@@ -521,8 +498,44 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
     sal_small = cv2.resize(saliency_map, (50, 50), interpolation=cv2.INTER_AREA)
     saliency_list = [[round(float(v), 4) for v in row] for row in sal_small]
 
+    return {
+        "img_b64": image_to_base64(img_rgb),
+        "composition_type": composition_type,
+        "centred_subtype": centred_subtype,
+        "polarization_axes": polarization_axes,
+        "has_triptych": has_triptych,
+        "triptych_orientation": triptych_orientation,
+        "raw_zones": raw_zones,
+        "palette_with_zones": palette_with_zones,
+        "framing_data": framing_data,
+        "reading_path_data": reading_path_data,
+        "dominant": dominant,
+        "saliency_list": saliency_list,
+    }
+
+
+@router.post("/compositional", response_model=CompositionalResult)
+async def analyse_compositional(req: CompositionalRequest, request: Request):
+    """Analyse compositional meaning: information value, salience, framing, reading path."""
+    try:
+        c = await run_in_threadpool(_compute, req, get_models(request))
+    except FileNotFoundError:
+        raise HTTPException(404, f"Image not found: {req.image_id}")
+
+    composition_type = c["composition_type"]
+    centred_subtype = c["centred_subtype"]
+    polarization_axes = c["polarization_axes"]
+    has_triptych = c["has_triptych"]
+    triptych_orientation = c["triptych_orientation"]
+    raw_zones = c["raw_zones"]
+    palette_with_zones = c["palette_with_zones"]
+    framing_data = c["framing_data"]
+    reading_path_data = c["reading_path_data"]
+    dominant = c["dominant"]
+    saliency_list = c["saliency_list"]
+
     # 11. Generate interpretation
-    from core.vision_api import generate_interpretation
+    from core.interpretation import generate_interpretation
 
     interpretation_data = {
         "composition_type": composition_type,
@@ -546,9 +559,8 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
         ],
     }
 
-    img_b64 = image_to_base64(img_rgb)
     interpretation = await generate_interpretation(
-        "compositional", interpretation_data, img_b64,
+        "compositional", interpretation_data, c["img_b64"],
         image_description=req.image_description,
     )
 

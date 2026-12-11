@@ -1,7 +1,8 @@
-"""Pure Python fallback for C++ core functions.
+"""Image-processing core: saliency, vectors, perspective, zones, colour, modality.
 
-Used when the C++ pybind11 module cannot be loaded (e.g., OpenCV library conflicts).
-Implements the same API as semiovis_core but in pure Python using opencv-python.
+Pure numpy/OpenCV. Images arrive already bounded in size (see
+core.image_utils.load_image), and every coordinate returned is normalised to
+[0, 1], so callers never deal with pixel scales.
 """
 
 import cv2
@@ -246,12 +247,11 @@ def compute_modality_cues(img_rgb: np.ndarray) -> dict:
     sat = float(hsv[:,:,1].mean()) / 255
     mask = (hsv[:,:,1] > 25).astype(np.uint8) * 255
     bins = 12
-    hist = [0]*bins
-    for r in range(h):
-        for c in range(0, w, 4):  # sample every 4th pixel for speed
-            if mask[r,c] > 0:
-                hist[min(int(hsv[r,c,0])*bins//180, bins-1)] += 1
-    occ = sum(1 for b in hist if b > h*w//800)
+    # Hue histogram of the chromatic pixels; the original sampled every 4th
+    # column, so a bin counted as occupied above (h*w/800) / 4 of all pixels.
+    hues = hsv[:, :, 0][mask > 0].astype(np.int64)
+    hist = np.bincount(np.minimum(hues * bins // 180, bins - 1), minlength=bins)
+    occ = int(np.count_nonzero(hist > (h * w // 800) * 4))
     diff = min(1.0, occ / 8.0)
     s_mean, s_std = cv2.meanStdDev(hsv[:,:,1], mask=mask)
     mod = min(1.0, float(s_std[0][0]) / 80)
@@ -313,7 +313,16 @@ def compute_texture_features(img_gray: np.ndarray) -> dict:
             "texture_contrast": 0.5, "dominant_orientation": orients[np.argmax([o["energy"] for o in orients])]["orientation_deg"]}
 
 
-def estimate_depth_map(img_rgb: np.ndarray, model_path: str = "") -> np.ndarray:
+def estimate_depth_map(img_rgb: np.ndarray, models=None) -> np.ndarray:
+    """Relative depth in [0, 1] (1 = near).
+
+    Uses MiDaS through `models` (a LocalModels instance) when available;
+    otherwise falls back to a crude cue: lower and more textured = nearer.
+    """
+    if models is not None:
+        depth = models.estimate_depth(img_rgb)
+        if depth is not None:
+            return depth.astype(np.float32)
     h, w = img_rgb.shape[:2]
     gray = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
     lap = cv2.Laplacian(gray, cv2.CV_32F)

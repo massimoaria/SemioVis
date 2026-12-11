@@ -1,14 +1,9 @@
-"""Tests for the C++ core module (semiovis_core via pybind11)."""
-
-import sys
-from pathlib import Path
+"""Tests for the image-processing core (core.vision, numpy + OpenCV)."""
 
 import numpy as np
 import pytest
 
-# Add C++ build dir to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "backend" / "cpp" / "build"))
-import semiovis_core as sc
+from core import vision as sc
 
 
 @pytest.fixture

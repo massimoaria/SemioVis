@@ -35,12 +35,16 @@ Nota: il token va ancora generato dal lato Rust e inviato dal frontend (F2).
 - [x] Analisi bloccate (503 "models loading") finché i modelli non sono pronti, invece di risultati vuoti
 - [ ] Lavoro CPU-bound fuori dall'event loop → spostato in F1 (refactor delle route)
 
-### F1 — Backend snello
-- [ ] Rimuovere `backend/cpp`, pybind11, CMake; portare in Python le parti migliori del C++ (downsampling, soglia Hough scalata, MiDaS reale)
-- [ ] `core/detectors/`: YOLO-ONNX, pose-ONNX, YuNet, FER+, MiDaS, gaze — caricamento lazy e singleton
-- [ ] `config.py` realmente usato; settings passati per-request
-- [ ] Motore di interpretazione: llama-server locale (default) → regole; cloud opzionale (Claude/Gemini/OpenAI) con logging errori
-- [ ] `/analyse/full` con interpretazione integrata unica
+### F1 — Backend snello ✅ (branch v2)
+- [x] Rimossi `backend/cpp`, pybind11, torch, ultralytics, mediapipe, Docker/Celery/infra; `core/vision.py` (numpy+OpenCV) unico percorso
+- [x] `core/local_models.py`: YOLOv8n/pose ONNX, YuNet, FER+, MiDaS — solo onnxruntime + cv2 (validato contro ultralytics: stessi oggetti, bbox ±0.01)
+- [x] Route: calcolo sincrono in threadpool (`run_in_threadpool`), immagine ridotta una volta a 1600 px
+- [x] `core/interpretation.py`: llama-server locale → chiavi cloud (Claude, OpenAI, Gemini, Mistral) → regole; errori loggati; chiave Gemini in header
+- [x] Modelli: nessun download a runtime; `download_models.py` (SHA-256) + `export_yolo_onnx.py` per la build
+- [x] Dipendenze con limiti di versione, `opencv-python-headless`; venv 3.12 senza torch: 309 MB (prima ~1.4 GB bundle)
+- [x] Test: 67 passati, nessuno saltato (prima 56 + 3 saltati per il segfault di torch)
+- [ ] → F2: `desktop/build-scripts` ancora riferiti al C++ (riscrittura col nuovo bundle)
+- [ ] → F3: `/analyse/full` con interpretazione integrata unica; variabili inutilizzate nelle euristiche
 
 ### F2 — Build & distribuzione (mac arm64 + win x64)
 - [ ] Sidecar Tauri via `resource_dir()`, porta 0 comunicata su stdout, health-check in Rust con evento alla UI
@@ -112,7 +116,7 @@ Nota: il token va ancora generato dal lato Rust e inviato dal frontend (F2).
 | 4 | Profilo colore di van Leeuwen (value, saturation, purity, modulation, differentiation, hue) + "ambience" di Painter, Martin & Unsworth (vibrancy, warmth, familiarity) | van Leeuwen 2011; Kress & van Leeuwen 2002; PMU 2013 | **IMPLEMENTARE** (scheda Colour) |
 | 5 | Relazioni immagine–testo (status; elaborazione/estensione/potenziamento) con OCR + classificazione VLM a insieme chiuso | Martinec & Salway 2005; Unsworth | **IMPLEMENTARE** (dopo corpus) |
 | 6 | Embedding immagine (SigLIP/CLIP ONNX) nell'export per clustering — "distant viewing" | Arnold & Tilton 2019/2023 | **IMPLEMENTARE** (export corpus) |
-| 7 | Modalità e diagrammi secondo la 3ª ed. (2021) | Kress & van Leeuwen 2021 | **IN ATTESA**: serve il testo della 3ª edizione |
+| 7 | Aggiornamento alla 3ª ed. (2021): vedi sezione dedicata | Kress & van Leeuwen 2021 | **IMPLEMENTARE** (F3/F4) |
 | 8 | Metafora pittorica (Forceville), stance valutativa (Economou), pathos/stile di disegno (PMU) | Forceville 1996/2009; Economou 2009 | OPZIONALE, campi VLM sperimentali |
 | – | Modello GeM/RST completo, software O'Halloran | Bateman 2008; O'Halloran | NO (sforzo sproporzionato) |
 
@@ -126,8 +130,17 @@ Le citazioni marcate come non verificate dalla ricerca vanno controllate prima d
 5. Relazioni immagine–testo (OCR + VLM)
 6. Materialità (Cap. 7)
 
+## 3ª edizione (2021) — cosa cambia per l'app (confronto con la 2ª, 2026-12-11)
+- [ ] Impostazione `edition` (default 3ª) + tabella unica di citazioni dalla concordanza; via i numeri di pagina cablati. Correggere: non-transactional p.63 (non 75), offer da p.118, Fig. 6.3 a p.182, "verbal" → *speech* process
+- [ ] Modalità → **validity** (nome nuovo, stessi 8 marcatori e 4 orientamenti, Fig. 5.9 p.165): "validity print" per marcatore (sotto il reale / norma / oltre il reale), norma naturalistica configurabile con preset "digitale" (più profondità e saturazione, pp.174–178), punteggio composito declassato, regola `abstract` corretta
+- [ ] Narrativo: aggiungere `event` (Goal senza Actor), flag `first_person`; tipologia di diagrammi (lineari, cicli, flowchart)
+- [ ] Concettuale: classificatore di diagrammi (lista, albero, stella/mind map, rete, ciclo, timeline, grafico, Venn, torta/cipolla, esploso) e simbolico aperto/dissimulato
+- [ ] Composizione: `polarized` → **oppositional**; `circular` non più sottotipo centrato (resta forma del reading path); framing con i sei mezzi (segregazione, separazione, contrasto, sovrapposizione, integrazione, rima); reading path da salienza citando Itti & Koch (p.211)
+- [ ] Interattivo: tagli d'inquadratura riallineati a pp.123–124 (medium = alle ginocchia); soglia 15° dichiarata come scelta implementativa
+- [ ] Colore: aggiungere trasparenza e luminosità/lustro (pp.244–248)
+
 ## Domande aperte
-1. Hai accesso alla 3ª edizione (2021) di Reading Images? Serve per aggiornare la modalità.
+1. Licenza: i pesi YOLOv8 sono AGPL-3.0, l'app è MIT. Passare l'app ad AGPL oppure sostituire con modelli Apache (YOLOX/RTMDet + RTMO)?
 
 ## Review
 _(da compilare a fine lavori)_

@@ -5,11 +5,9 @@ Ch. 4: Representation and interaction (contact, social distance, attitude, power
 Ch. 5: Modality — designing models of reality (8-scale modality profile).
 """
 
-import sys
-from pathlib import Path
-
 import numpy as np
 from fastapi import APIRouter, Request, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from api.models.common import ApiBackend, CodingOrientation, ImageDescription, ImageId
@@ -19,10 +17,11 @@ from api.models.interactive import (
     FaceAnalysis,
     ModalityProfile,
 )
+from api.deps import get_models
+from core import vision
 from core.image_utils import load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
-
 
 
 class InteractiveRequest(BaseModel):
@@ -30,21 +29,6 @@ class InteractiveRequest(BaseModel):
     api_backend: ApiBackend = "local"
     coding_orientation: CodingOrientation = "naturalistic"
     image_description: ImageDescription = ""
-
-
-def _get_cpp_core(request: Request):
-    cpp = getattr(request.app.state, "cpp_core", None)
-    if cpp is not None:
-        return cpp
-    try:
-        import semiovis_core
-        return semiovis_core
-    except ImportError:
-        raise HTTPException(500, "C++ core module not available")
-
-
-def _get_local_models(request: Request):
-    return getattr(request.app.state, "local_models", None)
 
 
 def _classify_social_distance(person_bbox: list[float] | None, img_shape: tuple) -> tuple[str, str]:
@@ -182,34 +166,16 @@ def _compute_modality_score(profile: dict, orientation: str = "naturalistic") ->
     return float(np.mean(markers))
 
 
-@router.post("/interactive", response_model=InteractiveResult)
-async def analyse_interactive(req: InteractiveRequest, request: Request):
-    """Analyse interactive meaning: gaze, social distance, modality, perspective."""
-    cpp_core = _get_cpp_core(request)
-    local_models = _get_local_models(request)
-
-    # Load image
-    try:
-        img_rgb = load_image(req.image_id)
-    except FileNotFoundError:
-        raise HTTPException(404, f"Image not found: {req.image_id}")
+def _compute(image_id: str, coding_orientation: str, models) -> dict:
+    """CPU-bound part of the analysis; runs in a worker thread."""
+    img_rgb = load_image(image_id)
 
     img_gray = to_grayscale(img_rgb)
     h, w = img_rgb.shape[:2]
 
     # 1. Detect faces and persons
-    raw_faces = []
-    raw_persons = []
-    if local_models is not None:
-        raw_faces = await local_models.detect_faces(img_rgb)
-        raw_persons = await local_models.detect_persons(img_rgb)
-    elif req.api_backend != "local":
-        from core.vision_api import call_vision_api
-        results = await call_vision_api(
-            img_rgb, ["faces", "persons"], api=req.api_backend, local_models=local_models
-        )
-        raw_faces = results.get("faces", [])
-        raw_persons = results.get("persons", [])
+    raw_faces = models.detect_faces(img_rgb) if models else []
+    raw_persons = models.detect_persons(img_rgb) if models else []
 
     # 2. Match faces to persons for body-based social distance
     face_to_person = _match_faces_to_persons(raw_faces, raw_persons)
@@ -238,7 +204,7 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
         ))
 
     # 4. Vanishing point and angles
-    vp_result = cpp_core.estimate_vanishing_point(img_gray)
+    vp_result = vision.estimate_vanishing_point(img_gray)
     vertical_angle = _classify_vertical_angle(vp_result, raw_faces)
     horizontal_angle = _classify_horizontal_angle(vp_result)
 
@@ -253,9 +219,9 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
     # Involvement from horizontal angle (p.136)
     involvement = "high" if horizontal_angle == "frontal" else "low"
 
-    # 5. Modality profile (8 scales from C++)
-    modality_cues = dict(cpp_core.compute_modality_cues(img_rgb))
-    modality_score = _compute_modality_score(modality_cues, req.coding_orientation)
+    # 5. Modality profile (8 scales)
+    modality_cues = vision.compute_modality_cues(img_rgb)
+    modality_score = _compute_modality_score(modality_cues, coding_orientation)
 
     modality_profile = ModalityProfile(
         colour_saturation=round(modality_cues["colour_saturation"], 4),
@@ -276,8 +242,38 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
         if isinstance(vp_x, (int, float)) and isinstance(vp_y, (int, float)):
             vp_out = (round(float(vp_x), 4), round(float(vp_y), 4))
 
+    return {
+        "img_b64": image_to_base64(img_rgb),
+        "faces_out": faces_out,
+        "vertical_angle": vertical_angle,
+        "horizontal_angle": horizontal_angle,
+        "power_relation": power_relation,
+        "involvement": involvement,
+        "modality_cues": modality_cues,
+        "modality_score": modality_score,
+        "modality_profile": modality_profile,
+        "vp_out": vp_out,
+    }
+
+
+@router.post("/interactive", response_model=InteractiveResult)
+async def analyse_interactive(req: InteractiveRequest, request: Request):
+    """Analyse interactive meaning: gaze, social distance, modality, perspective."""
+    try:
+        c = await run_in_threadpool(
+            _compute, req.image_id, req.coding_orientation, get_models(request)
+        )
+    except FileNotFoundError:
+        raise HTTPException(404, f"Image not found: {req.image_id}")
+
+    faces_out = c["faces_out"]
+    vertical_angle, horizontal_angle = c["vertical_angle"], c["horizontal_angle"]
+    power_relation, involvement = c["power_relation"], c["involvement"]
+    modality_cues, modality_score = c["modality_cues"], c["modality_score"]
+    modality_profile, vp_out = c["modality_profile"], c["vp_out"]
+
     # 7. Generate interpretation
-    from core.vision_api import generate_interpretation
+    from core.interpretation import generate_interpretation
 
     interp_data = {
         "faces": [
@@ -298,9 +294,8 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
         "modality_profile": modality_cues,
         "vanishing_point": vp_out,
     }
-    img_b64 = image_to_base64(img_rgb)
     interpretation = await generate_interpretation(
-        "interactive", interp_data, img_b64,
+        "interactive", interp_data, c["img_b64"],
         image_description=req.image_description,
     )
 

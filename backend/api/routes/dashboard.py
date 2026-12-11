@@ -1,6 +1,6 @@
 """POST /api/analyse/full — Full analysis combining all three dimensions."""
 
-from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
 from api.models.common import ApiBackend, CodingOrientation, GridSize, ImageDescription, ImageId, ReadingDirection, SaliencyMethod

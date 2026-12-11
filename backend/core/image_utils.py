@@ -30,13 +30,19 @@ def validate_image_id(image_id: str) -> str:
     return image_id
 
 
-def load_image(image_id: str) -> np.ndarray:
-    """Load an uploaded image by ID, return as RGB numpy array."""
+# Longest side used for analysis. Every result is in normalised coordinates,
+# so working on a bounded copy changes no output scale while keeping memory
+# and run time predictable for very large photographs.
+ANALYSIS_MAX_DIM = 1600
+
+
+def load_image(image_id: str, max_dim: int = ANALYSIS_MAX_DIM) -> np.ndarray:
+    """Load an uploaded image by ID as an RGB array, downscaled to max_dim."""
     path = get_image_path(image_id)
-    img = cv2.imread(str(path))
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if img is None:
         raise ValueError(f"Failed to read image: {image_id}")
-    return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    return resize_if_needed(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), max_dim)
 
 
 def to_grayscale(img_rgb: np.ndarray) -> np.ndarray:

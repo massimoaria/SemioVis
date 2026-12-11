@@ -8,6 +8,7 @@ build/
 *.dylib
 *.dll
 .venv/
+.venv*/
 venv/
 env/
 
