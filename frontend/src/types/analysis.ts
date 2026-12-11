@@ -1,12 +1,9 @@
 // TypeScript types matching backend Pydantic models
 
-export type TabName =
-  | 'upload'
-  | 'representational'
-  | 'interactive'
-  | 'compositional'
-  | 'dashboard'
-  | 'report'
+/** The three metafunctions (Kress & van Leeuwen, 2006, ch. 2-6). */
+export type Meta = 'representational' | 'interactive' | 'compositional'
+/** Inspector tabs: the metafunctions plus colour, which cuts across them. */
+export type InspectorTab = Meta | 'colour'
 
 export interface ImageMeta {
   image_id: string
@@ -83,6 +80,8 @@ export interface InteractiveResult {
   coding_orientation: string
   modality_score: number
   vanishing_point?: [number, number] | null
+  main_shot_type?: string | null
+  main_social_distance?: string | null
   interpretation: string
 }
 
@@ -112,10 +111,15 @@ export interface ColorSwatch {
   zone_association: string
 }
 
+export interface FrameLine {
+  x1: number; y1: number; x2: number; y2: number
+  orientation?: string
+}
+
 export interface FramingAnalysis {
   disconnection_score: number
   connection_score: number
-  frame_lines: Record<string, unknown>[]
+  frame_lines: FrameLine[]
   empty_space_regions: number
   colour_discontinuities: number
   colour_continuities: number
@@ -123,8 +127,10 @@ export interface FramingAnalysis {
   shape_rhymes: number
 }
 
+export interface Waypoint { x: number; y: number; saliency: number; label: string }
+
 export interface ReadingPath {
-  waypoints: Record<string, unknown>[]
+  waypoints: Waypoint[]
   path_shape: string
   is_linear: boolean
 }
@@ -146,25 +152,19 @@ export interface CompositionalResult {
 
 // --- Settings ---
 
+export type InterpretationEngine =
+  | 'auto' | 'local_llm' | 'rules' | 'anthropic' | 'openai' | 'gemini' | 'mistral'
+
 export interface AppSettings {
-  detectionBackend: 'local' | 'google' | 'aws'
-  interpretationLLM: 'auto' | 'openai' | 'gemini' | 'mistral' | 'local'
+  interpretationLLM: InterpretationEngine
   saliencyMethod: 'spectral' | 'itti' | 'learned'
   gridSize: '2x2' | '3x3'
-  language: 'en'
-  vectorMinLength: number
-  vectorThreshold: number
-  overlayOpacity: number
   codingOrientation: 'naturalistic' | 'sensory' | 'technological' | 'abstract'
   readingDirection: 'ltr' | 'rtl'
-  workingDirectory: string
   apiKeys: {
     anthropic: string
     gemini: string
     openai: string
     mistral: string
-    google_vision: string
-    aws_id: string
-    aws_key: string
   }
 }

@@ -9,8 +9,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from api.routes import (compositional, dashboard, interactive, llm, report, representational,
-                        upload)
+from api.routes import (compositional, dashboard, interactive, interpret, llm, report,
+                        representational, upload)
 from config import settings
 from core.image_utils import InvalidImageId, purge_old_files
 
@@ -107,6 +107,7 @@ async def invalid_image_id_handler(request: Request, exc: InvalidImageId):
 
 
 @app.get("/health")
+@app.get("/api/health")  # same, behind the token, for the app's Models screen
 async def health():
     """Lightweight readiness probe — no OpenAPI overhead."""
     models = getattr(app.state, "local_models", None)
@@ -124,23 +125,31 @@ app.include_router(compositional.router, prefix="/api/analyse")
 app.include_router(dashboard.router, prefix="/api/analyse")
 app.include_router(report.router, prefix="/api")
 app.include_router(llm.router, prefix="/api")
+app.include_router(interpret.router, prefix="/api")
 
 
 # --- Settings endpoint: receive API keys from frontend ---
 from pydantic import BaseModel as _BM
+
+from typing import Literal as _Lit
+
 
 class _ApiKeysPayload(_BM):
     anthropic: str = ""
     gemini: str = ""
     openai: str = ""
     mistral: str = ""
+    # Interpretation engine chosen in Settings; None keeps the current one.
+    engine: _Lit["auto", "local_llm", "rules", "anthropic", "openai", "gemini", "mistral"] | None = None
 
 @app.post("/api/settings/keys")
 async def update_api_keys(payload: _ApiKeysPayload):
-    """Receive API keys from the frontend Settings panel."""
+    """Receive API keys and the interpretation engine from the Settings panel."""
     from core.interpretation import set_api_keys
-    set_api_keys(payload.model_dump())
-    return {"status": "ok"}
+    set_api_keys(payload.model_dump(exclude={"engine"}))
+    if payload.engine:
+        settings.interpretation_llm = payload.engine
+    return {"status": "ok", "engine": settings.interpretation_llm}
 
 
 def serve() -> None:

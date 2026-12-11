@@ -285,6 +285,34 @@ class TestReport:
         assert "text/html" in resp.headers["content-type"]
 
 
+class TestAnalystReview:
+    REVIEW = {
+        "representational": {"structure_type": "conceptual", "conceptual_subtype": "analytical"},
+        "analyst_review": {
+            "changed": [{"field": "rep.structure", "value": "conceptual:analytical"},
+                        {"field": "int.face.0.gaze", "value": "offer"}],
+            "confirmed": ["comp.path"],
+        },
+    }
+
+    def test_rows(self):
+        from core.report_generator import review_rows
+        assert review_rows(self.REVIEW) == [
+            ["Representational structure", "conceptual · analytical", "changed by the analyst"],
+            ["Gaze, face 1", "offer", "changed by the analyst"],
+            ["Reading path", "automatic label", "confirmed by the analyst"],
+        ]
+        assert review_rows({}) == []
+
+    @pytest.mark.parametrize("fmt", ["pdf", "docx", "html"])
+    def test_every_format_includes_the_review(self, uploaded_image, fmt):
+        resp = client.post("/api/report", json={
+            "image_id": uploaded_image, "analysis_results": self.REVIEW, "format": fmt})
+        assert resp.status_code == 200
+        if fmt == "html":
+            assert "Analyst review" in resp.text and "Gaze, face 1" in resp.text
+
+
 class TestReportEscaping:
     HOSTILE = {
         "representational": {
@@ -311,3 +339,22 @@ class TestReportEscaping:
         assert resp.status_code == 200
         assert "<script>alert(1)</script>" not in resp.text
         assert "&lt;script&gt;" in resp.text
+
+
+def test_interpret_uses_corrected_data():
+    r = client.post("/api/interpret", json={
+        "analysis_type": "representational",
+        "data": {"structure_type": "conceptual", "conceptual_subtype": "analytical",
+                 "participants": [], "vector_count": 0},
+    })
+    assert r.status_code == 200
+    assert "analytical" in r.json()["interpretation"].lower()
+
+
+def test_settings_sets_interpretation_engine(monkeypatch):
+    from config import settings
+    monkeypatch.setattr(settings, "interpretation_llm", "auto")
+    r = client.post("/api/settings/keys", json={"engine": "rules"})
+    assert r.json()["engine"] == "rules" and settings.interpretation_llm == "rules"
+    assert client.post("/api/settings/keys", json={"engine": "bogus"}).status_code == 422
+    assert client.post("/api/settings/keys", json={}).json()["engine"] == "rules"

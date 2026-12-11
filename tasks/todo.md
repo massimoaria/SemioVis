@@ -77,14 +77,30 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [x] Esportazione UNISAL in CI (step dedicato, cache con chiave sullo script)
 - [ ] Rinomine 3ª ed. (validity, oppositional, event) insieme alla UI in F4
 
-### F4 — Frontend e UX
-- [ ] Overlay Konva su immagine a piena risoluzione (scalata), responsive
-- [ ] Saliency sovrapposta con opacità, reading path animato con waypoint numerati, frecce di sguardo, emozioni
-- [ ] Radar modalità con profilo "ideale" dell'orientamento di codifica
-- [ ] Editor di correzione: aggiungi/rimuovi partecipanti, disegna vettori, assegna ruoli (Actor, Goal, Reacter, Phenomenon, Carrier…), override classificazioni
-- [ ] Errori visibili, cancel, re-run, invalidazione risultati al cambio impostazioni
-- [ ] Chiavi API nel keychain di sistema (Tauri stronghold/keyring), non in localStorage
-- [ ] Plotly ridotto (solo scatterpolar/heatmap) + code-splitting
+### F4 — Frontend e UX (interfaccia "Darkroom")
+**Prima tranche — workspace** ✅
+- [x] Tema scuro Darkroom (token: fondo #0F1012, pannelli #141518, bordi #26282D; ambra = rappresentazionale, azzurro = interattiva, viola = compositiva; Fraunces per titoli e interpretazioni, Inter per l'interfaccia)
+- [x] Shell: header (schede per metafunzione, stato del motore, Export report), barra sinistra (Analyse, Report, Models, Settings)
+- [x] Workspace a 3 colonne: livelli | immagine a piena risoluzione (URL locale del file) con overlay Konva scalati + filmstrip delle immagini della sessione | ispettore
+- [x] Overlay: partecipanti con ruoli, vettori per sorgente (linea/arto/sguardo), volti demand/offer, griglia semiotica con etichette, reading path numerato e animato, heatmap di salienza (canvas), punto di fuga
+- [x] Ispettore per metafunzione: classificazione + Conferma / Cambia (override salvati e usati da riepilogo e report), partecipanti e ruoli, "Across metafunctions", interpretazione
+- [x] Radar della modalità in SVG con profilo ideale dell'orientamento di codifica; palette colori → scheda Colour
+- [x] Analisi automatica delle tre metafunzioni al caricamento, errori visibili per scheda con Riprova, annullamento, risultati marcati "da aggiornare" quando cambiano le impostazioni che li influenzano
+- [x] Schermata Models: stato modelli di visione + download/annullamento LLM locale (`/api/llm/*`)
+- [x] Plotly rimosso (radar e heatmap disegnati a mano) → bundle più leggero
+- [x] Verifica: tsc, vitest, build, prova nell'app con immagini reali (screenshot)
+
+- [x] Revisione dell'analista: ogni cambio riscrive l'interpretazione (`POST /api/interpret`); il report (PDF/DOCX/HTML) ha la sezione "Analyst review" con le etichette cambiate o confermate
+- [x] Scelta del motore di interpretazione inviata al backend (`/api/settings/keys` con `engine`)
+- [x] Correzioni emerse dalla prova: reading path su tutta la mappa (prima 0–1 punti) senza picchi sul bordo; heatmap normalizzata sul massimo; "Margin" non più usato come etichetta di riempimento; frase del percorso di lettura nel testo a regole
+- [x] CSP Tauri senza `unsafe-eval` (nessun eval nel bundle dopo la rimozione di Plotly)
+- Risultati: pytest 129, vitest 4, tsc pulito; bundle: index 152 kB + react 130 kB + konva 304 kB, viste secondarie caricate a richiesta; eval annotato invariato 47/60
+
+**Seconda tranche — correzione e corpus**
+- [ ] Editor: disegna vettori, aggiungi/rimuovi partecipanti, assegna ruoli
+- [ ] Vista Corpus (griglia, filtri semiotici, export CSV)
+- [ ] Chiavi API nel portachiavi di sistema (keyring via Tauri) invece di localStorage
+- [ ] Rinomine 3ª ed. (validity, oppositional, event)
 
 ### F5 — Nuove funzionalità
 - [ ] **Colore (postscript "Colourful thoughts")**: profilo per value, saturation, purity, modulation, differentiation, hue, con lettura semiotica

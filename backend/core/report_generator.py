@@ -374,6 +374,47 @@ def _escape_tree(value: Any) -> Any:
     return value
 
 
+# ---------------------------------------------------------------------------
+# Analyst review: which labels the analyst changed or confirmed in the app
+# ---------------------------------------------------------------------------
+
+_REVIEW_FIELDS = {
+    "rep.structure": "Representational structure",
+    "int.distance": "Social distance",
+    "int.vertical": "Vertical angle",
+    "int.horizontal": "Horizontal angle",
+    "comp.structure": "Composition",
+    "comp.path": "Reading path",
+}
+
+REVIEW_NOTE = (
+    "The labels in this report were produced automatically, then reviewed by the "
+    "analyst. Changed labels replace the automatic ones in the sections above; "
+    "labels not listed here were neither changed nor confirmed."
+)
+
+
+def _review_label(field: str) -> str:
+    if field.startswith("int.face.") and field.endswith(".gaze"):
+        return f"Gaze, face {int(field.split('.')[2]) + 1}"
+    return _REVIEW_FIELDS.get(field, field)
+
+
+def _review_value(value: str) -> str:
+    return value.replace(":", " · ").replace("+", " + ").replace("_", " ")
+
+
+def review_rows(results: dict) -> list[list[str]]:
+    """Rows (label, value, status) for the analyst's review, changed first."""
+    review = results.get("analyst_review") or {}
+    rows = [[_review_label(c.get("field", "")), _review_value(str(c.get("value", ""))), "changed by the analyst"]
+            for c in review.get("changed") or []]
+    changed = {r[0] for r in rows}
+    rows += [[_review_label(f), "automatic label", "confirmed by the analyst"]
+             for f in review.get("confirmed") or [] if _review_label(f) not in changed]
+    return rows
+
+
 def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
     """Build a multi-page PDF report using reportlab."""
     styles = _build_styles()
@@ -768,6 +809,15 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
         story.append(_section_separator())
         story.append(Paragraph(full_interp, styles["interpretation"]))
 
+    rows = review_rows(results)
+    if rows:
+        story.append(Paragraph("Analyst review", styles["heading1"]))
+        story.append(_section_separator())
+        story.append(Paragraph(REVIEW_NOTE, styles["body"]))
+        story.append(Spacer(1, 3 * mm))
+        story.append(_make_table(["Label", "Value", "Status"], _escape_tree(rows), styles_dict=styles))
+        story.append(Spacer(1, 6 * mm))
+
     # ------------------------------------------------------------------
     # 7. Reference
     # ------------------------------------------------------------------
@@ -997,6 +1047,18 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
         doc.add_heading("5. Integrated Semiotic Interpretation", level=1)
         doc.add_paragraph(full_interp)
 
+    rows = review_rows(results)
+    if rows:
+        doc.add_heading("Analyst review", level=1)
+        doc.add_paragraph(REVIEW_NOTE)
+        table = doc.add_table(rows=1, cols=3)
+        table.style = "Light Grid Accent 1"
+        for cell, h in zip(table.rows[0].cells, ("Label", "Value", "Status")):
+            cell.text = h
+        for row in rows:
+            for cell, v in zip(table.add_row().cells, row):
+                cell.text = v
+
     # ------------------------------------------------------------------
     # 7. Reference
     # ------------------------------------------------------------------
@@ -1201,6 +1263,14 @@ _HTML_TEMPLATE = """\
 <div class="interpretation">{{ full_interpretation }}</div>
 {% endif %}
 
+{% if review_rows %}
+<h1>Analyst review</h1>
+<p>{{ review_note }}</p>
+<table><tr><th>Label</th><th>Value</th><th>Status</th></tr>
+{% for r in review_rows %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
 <h1>References</h1>
 <p class="ref">Kress, G., &amp; van Leeuwen, T. (2006). <em>Reading Images: The Grammar of
 Visual Design</em> (2nd ed.). Routledge.</p>
@@ -1231,6 +1301,8 @@ def _build_html(image_id: str, results: dict, output_path: Path) -> Path:
         full_interpretation=(
             results.get("full_interpretation") or results.get("interpretation") or ""
         ),
+        review_rows=review_rows(results),
+        review_note=REVIEW_NOTE,
     )
 
     output_path.write_text(html_content, encoding="utf-8")

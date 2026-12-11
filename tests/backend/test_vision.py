@@ -171,3 +171,11 @@ class TestReadingPath:
             assert "x" in path[0]
             assert "y" in path[0]
             assert "saliency" in path[0]
+
+
+def test_reading_path_orders_blobs_by_salience():
+    yy, xx = np.mgrid[0:200, 0:300]
+    blob = lambda x, y: np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * 12.0 ** 2))
+    sal = (1.0 * blob(50, 50) + 0.7 * blob(250, 60) + 0.5 * blob(150, 160)).astype(np.float32)
+    pts = sc.compute_reading_path(sal)
+    assert [(round(p["x"] * 300), round(p["y"] * 200)) for p in pts[:3]] == [(50, 50), (250, 60), (150, 160)]

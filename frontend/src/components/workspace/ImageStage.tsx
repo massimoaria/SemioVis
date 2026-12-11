@@ -1,0 +1,308 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Arrow, Circle, Group, Image as KImage, Label, Layer, Line, Rect, Stage, Tag, Text } from 'react-konva'
+import type Konva from 'konva'
+import { useStore, LAYERS, type ImageEntry, type LayerId } from '../../store/analysisStore'
+import { effective } from '../../lib/runner'
+import type {
+  CompositionalResult, InteractiveResult, Meta, RepresentationalResult, Vector,
+} from '../../types/analysis'
+
+const AMBER = '#F0A84B'
+const SKY = '#6CB6FF'
+const VIOLET = '#B89CFF'
+const MUTED = '#9A9CA3'
+const INK = '#0F1012'
+
+function useHtmlImage(url: string | undefined) {
+  const [img, setImg] = useState<HTMLImageElement | null>(null)
+  useEffect(() => {
+    if (!url) return setImg(null)
+    const i = new window.Image()
+    i.onload = () => setImg(i)
+    i.src = url
+    return () => { i.onload = null }
+  }, [url])
+  return img
+}
+
+function useSize(ref: React.RefObject<HTMLDivElement>) {
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    if (!ref.current) return
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(ref.current)
+    return () => ro.disconnect()
+  }, [ref])
+  return size
+}
+
+/** Saliency map -> transparent-to-hot colour canvas (blue, yellow, red). */
+function heatCanvas(map: number[][]): HTMLCanvasElement | null {
+  const h = map.length
+  const w = map[0]?.length ?? 0
+  if (!h || !w) return null
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  const img = ctx.createImageData(w, h)
+  // Maps arrive downsampled and unnormalised: scale to the peak, then lift the
+  // weak regions (gamma 0.5) so the distribution stays readable.
+  let peak = 1e-9
+  for (const row of map) for (const v of row) peak = Math.max(peak, v)
+  const stops: [number, number[]][] = [[0, [40, 60, 200]], [0.5, [250, 220, 60]], [1, [232, 64, 50]]]
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const v = Math.sqrt(Math.max(0, Math.min(1, map[y][x] / peak)))
+      const i = v < 0.5 ? 0 : 1
+      const t = (v - stops[i][0]) / (stops[i + 1][0] - stops[i][0])
+      const rgb = stops[i][1].map((a, k) => a + (stops[i + 1][1][k] - a) * t)
+      const o = (y * w + x) * 4
+      img.data.set([rgb[0], rgb[1], rgb[2], Math.round(230 * v)], o)
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  return c
+}
+
+const isProcess = (v: Vector) => v.source !== 'line' || v.from_participant != null || v.to_participant != null
+
+interface Props { entry: ImageEntry }
+
+export function ImageStage({ entry }: Props) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const { w: W, h: H } = useSize(wrap)
+  const img = useHtmlImage(entry.url)
+  const layers = useStore((s) => s.layers)
+  const tab = useStore((s) => s.tab)
+  const opacity = useStore((s) => s.opacity)
+  const hover = useStore((s) => s.hover)
+  const [view, setView] = useState({ zoom: 1, x: 0, y: 0 })
+  const pathRef = useRef<Konva.Line>(null)
+
+  useEffect(() => setView({ zoom: 1, x: 0, y: 0 }), [entry.meta.image_id])
+
+  const rep = effective(entry, 'representational') as RepresentationalResult | null
+  const int = effective(entry, 'interactive') as InteractiveResult | null
+  const comp = effective(entry, 'compositional') as CompositionalResult | null
+
+  const heat = useMemo(() => (comp?.saliency_map ? heatCanvas(comp.saliency_map) : null), [comp?.saliency_map])
+
+  // Marching dashes along the reading path.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const tick = () => {
+      const n = pathRef.current
+      if (n) { n.dashOffset(n.dashOffset() - 0.6); n.getLayer()?.batchDraw() }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  const iw = img?.naturalWidth ?? entry.meta.width
+  const ih = img?.naturalHeight ?? entry.meta.height
+  const pad = 16
+  const fit = W && H ? Math.min((W - 2 * pad) / iw, (H - 2 * pad) / ih) : 0
+  const dw = iw * fit
+  const dh = ih * fit
+  const ox = (W - dw) / 2
+  const oy = (H - dh) / 2
+  const k = 1 / view.zoom // keep labels the same size on screen while zooming
+  const X = (x: number) => x * dw
+  const Y = (y: number) => y * dh
+
+  const show = (id: LayerId) => layers[id]
+  const dim = (m: Meta) => (tab === 'colour' || tab === m ? 1 : 0.3)
+  const layerMeta = (id: LayerId) => LAYERS.find((l) => l.id === id)!.meta
+
+  const onWheel = (e: Konva.KonvaEventObject<WheelEvent>) => {
+    e.evt.preventDefault()
+    const stage = e.target.getStage()!
+    const p = stage.getPointerPosition()!
+    const zoom = Math.min(8, Math.max(1, view.zoom * (e.evt.deltaY < 0 ? 1.12 : 1 / 1.12)))
+    const wx = (p.x - view.x) / view.zoom
+    const wy = (p.y - view.y) / view.zoom
+    setView(zoom === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom, x: p.x - wx * zoom, y: p.y - wy * zoom })
+  }
+
+  const chip = (x: number, y: number, text: string, bg: string, fg = INK, key?: string) => (
+    <Label key={key} x={x} y={y} scaleX={k} scaleY={k} listening={false}>
+      <Tag fill={bg} cornerRadius={5} />
+      <Text text={text} fontFamily="Inter Variable, sans-serif" fontSize={12} fontStyle="600" fill={fg} padding={5} />
+    </Label>
+  )
+
+  const n = comp?.zones.length === 4 ? 2 : 3
+  // Label above a box, or inside it when the box touches the top edge.
+  const above = (y: number) => (Y(y) < 28 * k ? Y(y) + 4 * k : Y(y) - 26 * k)
+
+  return (
+    <div ref={wrap} className="absolute inset-0" aria-label={`${entry.meta.filename} with semiotic overlays`} role="img">
+      {W > 0 && (
+        <Stage
+          width={W} height={H} scaleX={view.zoom} scaleY={view.zoom} x={view.x} y={view.y}
+          draggable={view.zoom > 1} onWheel={onWheel}
+          onDragEnd={(e) => e.target === e.target.getStage() && setView((v) => ({ ...v, x: e.target.x(), y: e.target.y() }))}
+          onDblClick={() => setView({ zoom: 1, x: 0, y: 0 })}
+        >
+          <Layer>
+            {img && <KImage image={img} x={ox} y={oy} width={dw} height={dh} listening={false} />}
+            <Group x={ox} y={oy} clipX={0} clipY={0} clipWidth={dw} clipHeight={dh}>
+              {/* ---- Compositional, drawn first so it sits under the rest ---- */}
+              {comp && show('saliency') && heat && (
+                <KImage image={heat} width={dw} height={dh} opacity={opacity * dim('compositional')} listening={false} />
+              )}
+              {comp && show('grid') && (
+                <Group opacity={dim('compositional')} listening={false}>
+                  {Array.from({ length: n - 1 }, (_, i) => (
+                    <Group key={i}>
+                      <Line points={[X((i + 1) / n), 0, X((i + 1) / n), dh]} stroke={VIOLET} strokeWidth={1.5} dash={[6, 6]} strokeScaleEnabled={false} opacity={0.85} />
+                      <Line points={[0, Y((i + 1) / n), dw, Y((i + 1) / n)]} stroke={VIOLET} strokeWidth={1.5} dash={[6, 6]} strokeScaleEnabled={false} opacity={0.85} />
+                    </Group>
+                  ))}
+                  {comp.zones.map((z, i) => {
+                    const [r, c] = z.zone_id.split('_').map(Number)
+                    // "Margin" alone is the backend's filler for unlabelled zones; in a
+                    // centred image the other zones are margins anyway.
+                    const label = z.semiotic_label.split(' / ').filter((l) => l !== 'Margin').join(' · ')
+                    const hot = hover?.kind === 'zone' && hover.index === i
+                    return (
+                      <Group key={z.zone_id}>
+                        {hot && <Rect x={X(c / n)} y={Y(r / n)} width={dw / n} height={dh / n} fill={VIOLET} opacity={0.18} />}
+                        {label && chip(X(c / n) + 8 * k, Y(r / n) + 8 * k, label.toUpperCase(), 'rgba(20,21,24,0.85)', '#ECECEE')}
+                      </Group>
+                    )
+                  })}
+                </Group>
+              )}
+              {comp && show('frames') && (
+                <Group opacity={dim('compositional')} listening={false}>
+                  {comp.framing.frame_lines.map((f, i) => (
+                    <Line key={i} points={[X(f.x1), Y(f.y1), X(f.x2), Y(f.y2)]} stroke={VIOLET} strokeWidth={3} strokeScaleEnabled={false} />
+                  ))}
+                </Group>
+              )}
+
+              {/* ---- Representational ---- */}
+              {rep && show('lines') && (
+                <Group opacity={0.45 * dim(layerMeta('lines'))} listening={false}>
+                  {rep.vectors.filter((v) => !isProcess(v)).map((v, i) => (
+                    <Line key={i} points={[X(v.x1), Y(v.y1), X(v.x2), Y(v.y2)]} stroke={AMBER} strokeWidth={1.5} strokeScaleEnabled={false} />
+                  ))}
+                </Group>
+              )}
+              {rep && show('participants') && (
+                <Group opacity={dim('representational')}>
+                  {rep.participants.map((p, i) => {
+                    const [x1, y1, x2, y2] = p.bbox
+                    const roles = p.roles ?? []
+                    const hot = hover?.kind === 'participant' && hover.index === i
+                    const strong = roles.length > 0 || hot
+                    return (
+                      <Group key={i} listening={false}>
+                        <Rect
+                          x={X(x1)} y={Y(y1)} width={X(x2 - x1)} height={Y(y2 - y1)}
+                          stroke={AMBER} strokeWidth={hot ? 3.5 : strong ? 2.5 : 1.25}
+                          dash={strong ? undefined : [7, 5]} strokeScaleEnabled={false} cornerRadius={4 * k}
+                          opacity={strong ? 1 : 0.7}
+                        />
+                        {(strong || rep.participants.length <= 6) &&
+                          chip(X(x1), above(y1), roles.length ? `${p.label} · ${roles.join(', ')}` : p.label,
+                            strong ? AMBER : 'rgba(20,21,24,0.85)', strong ? INK : '#F6C27E')}
+                      </Group>
+                    )
+                  })}
+                </Group>
+              )}
+              {rep && show('vectors') && (
+                <Group opacity={dim('representational')} listening={false}>
+                  {rep.vectors.filter(isProcess).map((v, i) => (
+                    <Arrow
+                      key={i} points={[X(v.x1), Y(v.y1), X(v.x2), Y(v.y2)]}
+                      stroke={AMBER} fill={AMBER} strokeWidth={v.source === 'line' ? 3 : 4.5}
+                      dash={v.source === 'gaze' ? [10, 7] : undefined}
+                      pointerLength={14 * k} pointerWidth={13 * k} strokeScaleEnabled={false}
+                      shadowColor="#000" shadowBlur={6} shadowOpacity={0.5}
+                    />
+                  ))}
+                </Group>
+              )}
+
+              {/* ---- Interactive ---- */}
+              {int && show('gaze') && (
+                <Group opacity={dim('interactive')} listening={false}>
+                  {int.faces.map((f, i) => {
+                    const [x1, y1, x2, y2] = f.face_bbox
+                    const demand = f.gaze_type === 'demand'
+                    const hot = hover?.kind === 'face' && hover.index === i
+                    const cx = X((x1 + x2) / 2)
+                    const cy = Y((y1 + y2) / 2)
+                    const len = Y(y2 - y1) * 1.4
+                    const rad = Math.PI / 180
+                    return (
+                      <Group key={f.face_id}>
+                        <Rect
+                          x={X(x1)} y={Y(y1)} width={X(x2 - x1)} height={Y(y2 - y1)} cornerRadius={4 * k}
+                          stroke={demand ? SKY : MUTED} strokeWidth={hot ? 4 : demand ? 3 : 2}
+                          dash={demand ? undefined : [6, 5]} strokeScaleEnabled={false}
+                        />
+                        {!demand && (
+                          <Arrow
+                            points={[cx, cy, cx + Math.sin(f.pan_angle * rad) * len, cy - Math.sin(f.tilt_angle * rad) * len]}
+                            stroke={MUTED} fill={MUTED} strokeWidth={2} dash={[4, 4]} strokeScaleEnabled={false}
+                            pointerLength={9 * k} pointerWidth={9 * k}
+                          />
+                        )}
+                        {chip(X(x1), above(y1),
+                          `${demand ? 'Demand' : 'Offer'} · ${Math.round(Math.abs(f.pan_angle))}°`,
+                          demand ? SKY : '#3A3C42', demand ? INK : '#ECECEE')}
+                      </Group>
+                    )
+                  })}
+                </Group>
+              )}
+              {int?.vanishing_point && show('vanishing') && (() => {
+                const [vx, vy] = int.vanishing_point
+                if (vx < -0.05 || vx > 1.05 || vy < -0.05 || vy > 1.05) return null
+                return (
+                  <Group x={X(vx)} y={Y(vy)} opacity={dim('interactive')} listening={false}>
+                    <Circle radius={11 * k} stroke={SKY} strokeWidth={2} strokeScaleEnabled={false} />
+                    <Line points={[-18 * k, 0, 18 * k, 0]} stroke={SKY} strokeWidth={2} strokeScaleEnabled={false} />
+                    <Line points={[0, -18 * k, 0, 18 * k]} stroke={SKY} strokeWidth={2} strokeScaleEnabled={false} />
+                  </Group>
+                )
+              })()}
+
+              {/* ---- Reading path, on top ---- */}
+              {comp && show('path') && comp.reading_path.waypoints.length > 0 && (
+                <Group opacity={dim('compositional')} listening={false}>
+                  {comp.reading_path.waypoints.length > 1 && (
+                    <Line
+                      ref={pathRef}
+                      points={comp.reading_path.waypoints.flatMap((p) => [X(p.x), Y(p.y)])}
+                      stroke={VIOLET} strokeWidth={2.5} dash={[2, 8]} lineCap="round" tension={0.25}
+                      strokeScaleEnabled={false} shadowColor="#000" shadowBlur={4} shadowOpacity={0.6}
+                    />
+                  )}
+                  {comp.reading_path.waypoints.slice(0, 9).map((p, i) => (
+                    <Group key={i} x={X(p.x)} y={Y(p.y)} scaleX={k} scaleY={k}>
+                      <Circle radius={13} fill={VIOLET} stroke={INK} strokeWidth={1.5} />
+                      <Text text={String(i + 1)} width={26} height={26} offsetX={13} offsetY={13} align="center" verticalAlign="middle" fontFamily="Inter Variable, sans-serif" fontSize={13} fontStyle="700" fill={INK} />
+                    </Group>
+                  ))}
+                </Group>
+              )}
+            </Group>
+          </Layer>
+        </Stage>
+      )}
+      {view.zoom > 1 && (
+        <div className="absolute bottom-3 right-3 rounded-md bg-ink-850/90 px-2 py-1 text-[11px] text-fg-2">
+          {Math.round(view.zoom * 100)}% · double-click to fit
+        </div>
+      )}
+    </div>
+  )
+}

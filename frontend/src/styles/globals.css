@@ -1,11 +1,37 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+html, body, #root { height: 100%; }
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  background: #0F1012;
+  color: #ECECEE;
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-size: 13px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible { outline: 2px solid #ECECEE; outline-offset: 2px; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2A2C31; border-radius: 5px; border: 2px solid #141518; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@layer components {
+  .eyebrow { @apply text-[11px] uppercase tracking-[0.08em] text-fg-3; }
+  .card { @apply bg-ink-800 border border-ink-600 rounded-xl p-3.5; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 min-h-[34px] text-fg border border-ink-500 hover:bg-ink-700 disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 min-h-[34px] font-semibold bg-fg text-ink-900 hover:bg-white disabled:opacity-40; }
+  .field { @apply w-full rounded-lg bg-ink-900 border border-ink-500 px-3 py-2 text-fg placeholder:text-fg-3 focus:outline-none focus:border-fg-2; }
+  .serif-text { @apply font-serif text-[15px] leading-[1.55] text-[#DADBDE]; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }

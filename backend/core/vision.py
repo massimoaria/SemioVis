@@ -340,18 +340,24 @@ def estimate_depth_map(img_rgb: np.ndarray, models=None) -> np.ndarray:
 
 
 def compute_reading_path(saliency_map: np.ndarray, max_waypoints: int = 10) -> list:
-    h, w = saliency_map.shape
-    win = max(15, min(h, w) // 20)
-    if win % 2 == 0: win += 1
-    dilated = cv2.dilate(saliency_map, cv2.getStructuringElement(cv2.MORPH_RECT, (win, win)))
-    threshold = saliency_map.min() + (saliency_map.max() - saliency_map.min()) * 0.2
-    peaks = []
-    for r in range(win//2, h - win//2, win//2):
-        for c in range(win//2, w - win//2, win//2):
-            v = saliency_map[r, c]
-            if v >= threshold and abs(v - dilated[r, c]) < 1e-6:
-                peaks.append((c, r, float(v)))
-    peaks.sort(key=lambda p: -p[2])
+    """Salience peaks, most salient first (Kress & van Leeuwen, 2006, pp.204-208).
+
+    Local maxima of the smoothed map above 20% of its range, away from the
+    border and at least a tenth of the image apart.
+    """
+    sal = np.asarray(saliency_map, np.float32)
+    h, w = sal.shape
+    win = max(15, min(h, w) // 20) | 1
+    sal = cv2.GaussianBlur(sal, (win, win), 0)
+    dilated = cv2.dilate(sal, cv2.getStructuringElement(cv2.MORPH_RECT, (win, win)))
+    threshold = sal.min() + (sal.max() - sal.min()) * 0.2
+    peak = (sal >= dilated - 1e-7) & (sal >= threshold)
+    # Peaks on the image border are artefacts of the transforms, not salience.
+    m = max(2, min(h, w) // 40)
+    peak[:m, :] = peak[-m:, :] = peak[:, :m] = peak[:, -m:] = False
+    rows, cols = np.nonzero(peak)
+    peaks = sorted(((int(c), int(r), float(sal[r, c])) for r, c in zip(rows, cols)),
+                   key=lambda p: -p[2])
     min_d = max(h, w) // 10
     filtered = []
     for p in peaks:

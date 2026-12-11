@@ -181,9 +181,11 @@ def _interpret_compositional(data: dict) -> str:
     rp = data.get("reading_path", {})
     if rp:
         shape = rp.get("path_shape", "irregular")
-        parts.append(
-            f"The predicted reading path follows a {shape.replace('_', ' ')} "
-            f"pattern."
-        )
+        described = {
+            "linear_lr": "a linear, left-to-right", "linear_rl": "a linear, right-to-left",
+            "linear_tb": "a linear, top-to-bottom", "z_pattern": "a Z-shaped",
+            "circular": "a circular", "spiral": "a spiral", "irregular": "an irregular",
+        }.get(shape, f"a {shape.replace('_', ' ')}")
+        parts.append(f"The predicted reading path follows {described} pattern.")
 
     return " ".join(parts)
