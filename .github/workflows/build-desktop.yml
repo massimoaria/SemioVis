@@ -79,10 +79,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: backend/models/*.onnx
-          key: onnx-${{ hashFiles('backend/models/download_models.py') }}
+          key: onnx-${{ hashFiles('backend/models/download_models.py', 'backend/models/export_unisal.py') }}
 
       - name: Download models (SHA-256 checked)
         run: uv run python backend/models/download_models.py
+
+      # UNISAL has no ONNX release: export it with PyTorch in a throwaway
+      # environment (pinned commit + SHA-256, parity-checked against torch).
+      - name: Export UNISAL saliency model
+        shell: bash
+        run: |
+          if [ ! -f backend/models/unisal_salicon.onnx ]; then
+            uv run --no-project --with "torch>=2.4,<3" --with onnx --with onnxruntime --with numpy \
+              python backend/models/export_unisal.py
+          fi
+          test -f backend/models/unisal_salicon.onnx
 
       - name: Fetch llama.cpp server
         run: uv run python desktop/build-scripts/fetch_llama.py

@@ -74,7 +74,7 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
   - [x] Salienza appresa UNISAL (Apache-2.0, 13 MB, ~10 ms) come opzione `learned`, facoltativa nel bundle; esportazione con `backend/models/export_unisal.py` (commit e SHA-256 fissati, verifica contro PyTorch). Sul set annotato non migliora la composizione (forte bias centrale da eye-tracking) → il predefinito resta `spectral`
 - [ ] Limiti noti: sguardo solo da posa della testa (dipinti di tre quarti → demand); prospettive forti o facciate curve → angolo verticale "eye level"; composizione basata sulla salienza grezza
 - [ ] Prossimo: composizione basata sugli elementi (partecipanti + regioni salienti) invece che sulla salienza grezza; più immagini annotate e una seconda codifica umana (κ/α insieme al modulo di affidabilità)
-- [ ] Esportazione UNISAL in CI: da decidere (esegue codice scaricato a commit fissato, con PyTorch in un ambiente usa e getta)
+- [x] Esportazione UNISAL in CI (step dedicato, cache con chiave sullo script)
 - [ ] Rinomine 3ª ed. (validity, oppositional, event) insieme alla UI in F4
 
 ### F4 — Frontend e UX
