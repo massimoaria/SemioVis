@@ -1,24 +1,41 @@
 """Image loading, resizing, and normalisation utilities."""
 
 import base64
-from io import BytesIO
+import re
+import time
 from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
 
-UPLOAD_DIR = Path("/tmp/semiovis_uploads")
+from config import settings
+
+UPLOAD_DIR = settings.upload_dir
+
+# Image IDs are server-generated UUID4 hex strings with dashes.
+_IMAGE_ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+class InvalidImageId(ValueError):
+    """Raised when an image_id is not a well-formed server-issued UUID."""
+
+
+def validate_image_id(image_id: str) -> str:
+    """Return image_id unchanged if it is a well-formed UUID, else raise.
+
+    Prevents glob wildcards and path segments from reaching the filesystem.
+    """
+    if not isinstance(image_id, str) or not _IMAGE_ID_RE.fullmatch(image_id):
+        raise InvalidImageId(f"Invalid image_id: {image_id!r}")
+    return image_id
 
 
 def load_image(image_id: str) -> np.ndarray:
     """Load an uploaded image by ID, return as RGB numpy array."""
-    matches = list(UPLOAD_DIR.glob(f"{image_id}.*"))
-    if not matches:
-        raise FileNotFoundError(f"Image not found: {image_id}")
-    img = cv2.imread(str(matches[0]))
+    path = get_image_path(image_id)
+    img = cv2.imread(str(path))
     if img is None:
-        raise ValueError(f"Failed to read image: {matches[0]}")
+        raise ValueError(f"Failed to read image: {image_id}")
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
 
@@ -46,7 +63,24 @@ def image_to_base64(img_rgb: np.ndarray, quality: int = 85) -> str:
 
 def get_image_path(image_id: str) -> Path:
     """Resolve the file path for an uploaded image."""
+    validate_image_id(image_id)
     matches = list(UPLOAD_DIR.glob(f"{image_id}.*"))
     if not matches:
         raise FileNotFoundError(f"Image not found: {image_id}")
     return matches[0]
+
+
+def purge_old_files(directory: Path, max_age_hours: float) -> int:
+    """Delete regular files in directory older than max_age_hours. Returns count."""
+    if not directory.is_dir():
+        return 0
+    cutoff = time.time() - max_age_hours * 3600
+    removed = 0
+    for f in directory.iterdir():
+        try:
+            if f.is_file() and f.stat().st_mtime < cutoff:
+                f.unlink()
+                removed += 1
+        except OSError:
+            pass
+    return removed

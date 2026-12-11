@@ -12,6 +12,8 @@ import numpy as np
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel
 
+from api.models.common import ApiBackend, CodingOrientation, ImageDescription, ImageId
+
 from api.models.interactive import (
     InteractiveResult,
     FaceAnalysis,
@@ -24,10 +26,10 @@ router = APIRouter()
 
 
 class InteractiveRequest(BaseModel):
-    image_id: str
-    api_backend: str = "local"
-    coding_orientation: str = "naturalistic"
-    image_description: str = ""
+    image_id: ImageId
+    api_backend: ApiBackend = "local"
+    coding_orientation: CodingOrientation = "naturalistic"
+    image_description: ImageDescription = ""
 
 
 def _get_cpp_core(request: Request):

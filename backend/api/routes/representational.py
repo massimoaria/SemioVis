@@ -13,6 +13,8 @@ import numpy as np
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel
 
+from api.models.common import ApiBackend, ImageDescription, ImageId
+
 from api.models.representational import (
     RepresentationalResult,
     Vector,
@@ -25,9 +27,9 @@ router = APIRouter()
 
 
 class RepresentationalRequest(BaseModel):
-    image_id: str
-    api_backend: str = "local"
-    image_description: str = ""
+    image_id: ImageId
+    api_backend: ApiBackend = "local"
+    image_description: ImageDescription = ""
 
 
 def _get_cpp_core(request: Request):

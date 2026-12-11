@@ -9,5 +9,4 @@ class ImageUploadResponse(BaseModel):
     width: int
     height: int
     format: str
-    file_path: str
     thumbnail_base64: str

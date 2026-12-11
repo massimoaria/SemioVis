@@ -4,10 +4,15 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+import hmac
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from api.routes import upload, representational, interactive, compositional, dashboard, report
+from config import settings
+from core.image_utils import InvalidImageId, purge_old_files
 
 # Add C++ build directory to Python path ONLY if USE_CPP_CORE env is set
 # (disabled by default to avoid OpenCV library conflicts with pip packages)
@@ -22,6 +27,10 @@ if os.environ.get("USE_CPP_CORE", "").lower() in ("1", "true", "yes"):
 async def lifespan(app: FastAPI):
     """Start serving immediately; load C++ core and ML models in background."""
     import threading
+
+    # Remove uploads and reports left over from earlier sessions.
+    for d in (settings.upload_dir, settings.report_dir):
+        purge_old_files(d, settings.retention_hours)
 
     # Initialise state — everything loads in background so uvicorn binds ASAP
     app.state.cpp_core = None
@@ -69,13 +78,50 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def guard_api(request: Request, call_next):
+    """Authenticate API calls and refuse analyses until the engines are loaded.
+
+    - When the desktop shell sets SEMIOVIS_TOKEN, every /api request must carry
+      it in X-SemioVis-Token, so other local processes and web pages cannot
+      drive the API (or overwrite the user's API keys).
+    - /api/analyse/* answers 503 while the core and models are still loading,
+      instead of silently returning empty detections.
+    """
+    path = request.url.path
+    if path.startswith("/api") and request.method != "OPTIONS":
+        token = settings.semiovis_token
+        if token and not hmac.compare_digest(
+            request.headers.get("x-semiovis-token", ""), token
+        ):
+            return JSONResponse({"detail": "Unauthorized"}, status_code=401)
+        if path.startswith("/api/analyse") and (
+            getattr(request.app.state, "core_loading", True)
+            or getattr(request.app.state, "models_loading", True)
+        ):
+            return JSONResponse(
+                {"detail": "Analysis engines are still loading, retry shortly"},
+                status_code=503,
+                headers={"Retry-After": "2"},
+            )
+    return await call_next(request)
+
+
+# Added after guard_api so it wraps it: CORS headers are present on 401/503 too.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=settings.allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-SemioVis-Token"],
 )
+
+
+@app.exception_handler(InvalidImageId)
+async def invalid_image_id_handler(request: Request, exc: InvalidImageId):
+    return JSONResponse({"detail": str(exc)}, status_code=422)
+
 
 @app.get("/health")
 async def health():
@@ -111,7 +157,9 @@ async def update_api_keys(payload: _ApiKeysPayload):
 
 
 if __name__ == "__main__":
+    import multiprocessing
+
     import uvicorn
-    port = int(os.environ.get("API_PORT", "8000"))
-    host = os.environ.get("API_HOST", "0.0.0.0")
-    uvicorn.run(app, host=host, port=port, log_level="info")
+
+    multiprocessing.freeze_support()  # required for frozen (PyInstaller) builds on Windows
+    uvicorn.run(app, host=settings.api_host, port=settings.api_port, log_level="info")

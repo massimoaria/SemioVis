@@ -6,6 +6,7 @@ Design (2nd ed.). Routledge.
 """
 
 import base64
+import html
 import io
 import logging
 import uuid
@@ -34,7 +35,9 @@ from reportlab.platypus import (
 
 logger = logging.getLogger(__name__)
 
-REPORT_DIR = Path("/tmp/semiovis_reports")
+from config import settings
+
+REPORT_DIR = settings.report_dir
 
 # ---------------------------------------------------------------------------
 # Colour constants
@@ -356,9 +359,26 @@ def _body_page_decorator(canvas, doc):
 # PDF builder
 # ---------------------------------------------------------------------------
 
+def _escape_tree(value: Any) -> Any:
+    """Recursively XML-escape every string in a results structure.
+
+    reportlab's Paragraph parses its text as markup, so untrusted strings
+    (LLM output, user descriptions, labels) must be escaped before they are
+    interpolated, or a stray '<' or '&' aborts the build.
+    """
+    if isinstance(value, str):
+        return html.escape(value, quote=False)
+    if isinstance(value, dict):
+        return {k: _escape_tree(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(_escape_tree(v) for v in value)
+    return value
+
+
 def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
     """Build a multi-page PDF report using reportlab."""
     styles = _build_styles()
+    results = _escape_tree(results)
 
     # Configure document with two page templates: title page and body pages
     title_frame = Frame(
@@ -1198,7 +1218,7 @@ def _build_html(image_id: str, results: dict, output_path: Path) -> Path:
     """Build an HTML report using Jinja2."""
     from jinja2 import Environment
 
-    env = Environment(autoescape=False)
+    env = Environment(autoescape=True)
     template = env.from_string(_HTML_TEMPLATE)
 
     html_content = template.render(
@@ -1241,7 +1261,7 @@ async def generate_report(
         format: Output format — "pdf", "docx", or "html".
 
     Returns:
-        Path to the generated report file in /tmp/semiovis_reports/.
+        Path to the generated report file in the report directory.
 
     Raises:
         ValueError: If format is not one of "pdf", "docx", "html".

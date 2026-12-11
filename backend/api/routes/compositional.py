@@ -12,6 +12,8 @@ import numpy as np
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel
 
+from api.models.common import GridSize, ImageDescription, ImageId, ReadingDirection, SaliencyMethod
+
 from api.models.compositional import (
     CompositionalResult,
     SpatialZone,
@@ -27,11 +29,11 @@ router = APIRouter()
 
 
 class CompositionalRequest(BaseModel):
-    image_id: str
-    saliency_method: str = "spectral"
-    grid_size: str = "3x3"
-    reading_direction: str = "ltr"
-    image_description: str = ""
+    image_id: ImageId
+    saliency_method: SaliencyMethod = "spectral"
+    grid_size: GridSize = "3x3"
+    reading_direction: ReadingDirection = "ltr"
+    image_description: ImageDescription = ""
 
 
 def _get_cpp_core(request: Request):

@@ -14,7 +14,6 @@ export interface ImageMeta {
   width: number
   height: number
   format: string
-  file_path: string
   thumbnail_base64: string
   description?: string
 }
