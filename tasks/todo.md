@@ -26,7 +26,7 @@ Decisioni utente (2026-12-11): 1) core C++ eliminato ✔ 2) solo desktop (niente
 
 ## Fasi
 
-### F0 — Messa in sicurezza e bug bloccanti ✅ (commit 69ef8d1, branch v2)
+### F0 — Messa in sicurezza e bug bloccanti ✅ (commit e0ac196, branch v2)
 Nota: il token va ancora generato dal lato Rust e inviato dal frontend (F2).
 - [x] Bind `127.0.0.1`, CORS limitato all'origin Tauri/dev, token per-sessione tra Tauri e backend
 - [x] Validare `image_id` (UUID regex), MIME reale da magic bytes, 4xx invece di 500 su input invalidi (`grid_size`, `coding_orientation`, formati report)
@@ -136,7 +136,8 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [x] README riscritto (v2: offline, revisione, corpus, modelli, sviluppo), `docs/user-guide.md`, `docs/theory.md` (ogni etichetta → regola → pagine 2ª e 3ª ed., soglie non date dal libro marcate come scelte implementative), `.env.example` aggiornato, file LICENSE (MIT)
 - [x] CLAUDE.md riscritto sull'architettura v2 (la specifica v1 resta nella storia git), con le regole del progetto (commit solo a nome del proprietario)
 - [x] Versione 2.0.0 in tauri.conf.json, Cargo.toml, backend e frontend
-- [ ] Release v2.0.0 per mac arm64 e win x64: tag `v2.0.0` → la CI crea una release in bozza; pubblicazione su richiesta del proprietario. Senza firma del codice (decisione F0) e senza updater
+- [x] Release v2.0.0 in bozza: tag `v2.0.0` (8451cae), CI verde, DMG macOS arm64 (336 MB) e setup Windows x64 (253 MB) allegati, note di rilascio scritte. Senza firma del codice e senza updater
+- [ ] Pubblicare la bozza (a cura del proprietario, dopo una prova degli installer)
 
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
