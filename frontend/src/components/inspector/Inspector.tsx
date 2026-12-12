@@ -1,21 +1,22 @@
 import { AlertTriangle, Loader2, RefreshCw, X } from 'lucide-react'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { cancelMeta, isStale, runMeta } from '../../lib/runner'
-import { META_CHAPTER, META_LABEL } from '../../lib/labels'
+import { META_CHAPTER, META_LABEL, metaOf } from '../../lib/labels'
 import type { Meta } from '../../types/analysis'
 import { RepresentationalInspector } from './RepresentationalInspector'
 import { InteractiveInspector } from './InteractiveInspector'
 import { CompositionalInspector } from './CompositionalInspector'
 import { ColourInspector } from './ColourInspector'
+import { MaterialityInspector } from './MaterialityInspector'
 import { AcrossCard } from './AcrossCard'
 
 const EYEBROW: Record<string, string> = {
-  representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', colour: 'text-fg-2',
+  representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', colour: 'text-fg-2', materiality: 'text-fg-2',
 }
 
 export function Inspector({ entry }: { entry: ImageEntry }) {
   const tab = useStore((s) => s.tab)
-  const meta: Meta = tab === 'colour' ? 'compositional' : tab
+  const meta = metaOf(tab)
 
   return (
     <aside aria-label="Inspector" className="w-[380px] shrink-0 border-l border-ink-600 bg-ink-850 p-5 flex flex-col gap-4 overflow-y-auto">
@@ -25,7 +26,8 @@ export function Inspector({ entry }: { entry: ImageEntry }) {
         {tab === 'interactive' && <InteractiveInspector entry={entry} />}
         {tab === 'compositional' && <CompositionalInspector entry={entry} />}
         {tab === 'colour' && <ColourInspector entry={entry} />}
-        {tab !== 'colour' && <AcrossCard entry={entry} />}
+        {tab === 'materiality' && <MaterialityInspector entry={entry} />}
+        {meta === tab && <AcrossCard entry={entry} />}
       </RunGate>
     </aside>
   )

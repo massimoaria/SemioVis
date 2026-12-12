@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { Check, RotateCcw } from 'lucide-react'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { revise } from '../../lib/runner'
-import { fieldMeta, type Option } from '../../lib/review'
+import { fieldMeta, isTextless, type Option } from '../../lib/review'
 import { useBook } from '../../lib/glossary'
 import type { Meta } from '../../types/analysis'
 
@@ -25,10 +25,12 @@ interface Props {
   suffix?: string
   /** Status shown instead of "Automatic", e.g. when the value follows the analyst's edits. */
   autoStatus?: string
+  /** How to name the automatic value once the analyst has changed it. */
+  autoName?: string
 }
 
 /** A classification the analyst can confirm or change. */
-export function ReviewField({ entry, field, label, auto, options, headline, suffix, autoStatus }: Props) {
+export function ReviewField({ entry, field, label, auto, options, headline, suffix, autoStatus, autoName = 'Automatic label' }: Props) {
   const id = useId()
   const setOverride = useStore((s) => s.setOverride)
   const confirm = useStore((s) => s.confirm)
@@ -45,9 +47,9 @@ export function ReviewField({ entry, field, label, auto, options, headline, suff
   const choose = (v: string) => {
     setOverride(imageId, field, v === auto ? null : v)
     setEditing(false)
-    void revise(imageId, meta)
+    if (!isTextless(field)) void revise(imageId, meta)
   }
-  const reset = () => { setOverride(imageId, field, null); void revise(imageId, meta) }
+  const reset = () => { setOverride(imageId, field, null); if (!isTextless(field)) void revise(imageId, meta) }
 
   const gloss = book.gloss(value)
 
@@ -72,7 +74,7 @@ export function ReviewField({ entry, field, label, auto, options, headline, suff
           {labelOf(value)}{suffix && <span className="text-fg-3 font-normal text-[13px] font-sans"> · {suffix}</span>}
         </div>
       )}
-      {changed && <div className="text-[12px] text-fg-3">{autoStatus ? 'Label from your edits' : 'Automatic label'}: {labelOf(auto)}</div>}
+      {changed && <div className="text-[12px] text-fg-3">{autoName}: {labelOf(auto)}</div>}
       {gloss && headline && <p className="m-0 text-fg-2 leading-snug">{gloss}</p>}
       <div className={`flex gap-2 ${headline ? 'mt-1.5' : ''}`}>
         {!changed && !entry.confirmed[field] && (

@@ -38,6 +38,19 @@ const DEF: Record<string, string> = {
   'centred:centre_margin': 'A Centre holds the nucleus of information; the Margins depend on it.',
   'centred:circular': 'Elements are arranged around the Centre on all sides.',
   'centred:triptych': 'A Mediator in the centre bridges two side elements.',
+  // Colour (ch. 7): the distinctive features and their meaning potential.
+  'colour:value': 'From light to dark: the grey scale, on which every culture builds meanings of light and darkness.',
+  'colour:saturation': 'From intense to pale or drained: degrees of emotional intensity, from exuberant to subdued.',
+  'colour:purity': 'From pure to hybrid: “Mondrian” primaries signify modernity, pale mixed tints postmodern hybridity.',
+  'colour:modulation': 'From flat to modulated: flat colour is generic, an essential quality; modulated colour is specific, as actually seen.',
+  'colour:differentiation': 'From monochrome to a varied palette: exuberance and adventurousness, or restraint.',
+  'colour:hue': 'From blue to red: the red end is warmth, energy, foregrounding; the blue end cold, calm, distance.',
+  'colour:transparency': 'From transparent to opaque: transparent colour seems lighter, less material, lying like a film over a surface.',
+  'colour:luminosity': 'Colour that glows from within, as on a screen; lustre, its reflective cousin, makes surfaces “light up”.',
+  // Materiality (ch. 7): production technologies.
+  hand: 'Made by the hand with hand-held tools: brush, pencil, chisel, pen.',
+  recording: 'Recorded by a more or less automated device of the eye: photography, film.',
+  synthesizing: 'Synthesized digitally by modelling what is shown: digital graphics, rendering, generated images.',
   'polarized:given_new': 'Left is Given, the familiar point of departure; right is New, the message.',
   'polarized:ideal_real': 'Top is Ideal, the generalised promise; bottom is Real, specific and practical.',
   'polarized:given_new+ideal_real': 'Both axes at work: Given–New across, Ideal–Real down.',
@@ -74,6 +87,10 @@ const PAGES: Record<Edition, Record<string, string>> = {
     salience: 'p. 202',
     framing: 'pp. 203–204',
     reading_path: 'pp. 204–208',
+    'colour:value': 'p. 233', 'colour:saturation': 'pp. 233–234', 'colour:purity': 'p. 234',
+    'colour:modulation': 'p. 234', 'colour:differentiation': 'pp. 234–235', 'colour:hue': 'p. 235',
+    colour_features: 'pp. 233–235',
+    hand: 'pp. 217–218', recording: 'pp. 217–218', synthesizing: 'pp. 217–218', technology: 'pp. 217–218',
   },
   '3rd': {
     'narrative:transactional': 'pp. 60–61',
@@ -102,6 +119,12 @@ const PAGES: Record<Edition, Record<string, string>> = {
     salience: 'p. 211',
     framing: 'pp. 204–210',
     reading_path: 'pp. 211–215',
+    'colour:value': 'p. 245', 'colour:saturation': 'p. 245', 'colour:purity': 'pp. 245–246',
+    'colour:modulation': 'p. 246', 'colour:transparency': 'p. 246', 'colour:luminosity': 'pp. 246–247',
+    'colour:differentiation': 'p. 247', 'colour:hue': 'p. 247',
+    colour_features: 'pp. 244–247',
+    hand: 'pp. 227–228', recording: 'pp. 227–228', synthesizing: 'pp. 227–228', technology: 'pp. 227–228',
+    surface: 'p. 230',
   },
 }
 

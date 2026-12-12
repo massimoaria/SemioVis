@@ -3,7 +3,7 @@
 /** The three metafunctions (Kress & van Leeuwen, 2006, ch. 2-6). */
 export type Meta = 'representational' | 'interactive' | 'compositional'
 /** Inspector tabs: the metafunctions plus colour, which cuts across them. */
-export type InspectorTab = Meta | 'colour'
+export type InspectorTab = Meta | 'colour' | 'materiality'
 
 export interface ImageMeta {
   image_id: string
@@ -112,6 +112,31 @@ export interface ColorSwatch {
   rgb: [number, number, number]
   proportion: number
   zone_association: string
+  features?: { value: number; saturation: number; hue: number | null; purity: number | null } | null
+}
+
+/** Distinctive features of colour, 0–1 (2nd ed. pp. 233–235; 3rd ed. pp. 245–247). */
+export interface ColourProfile {
+  value: number
+  saturation: number
+  purity: number | null
+  modulation: number
+  differentiation: number
+  hue: number | null
+  luminosity: number
+  chromatic_share: number
+}
+
+export type Technology = 'hand' | 'recording' | 'synthesizing'
+
+/** Suggested production technology (2nd ed. pp. 217–218; 3rd ed. pp. 227–228). */
+export interface Materiality {
+  technology: Technology
+  confidence: 'low' | 'medium'
+  scores: Record<Technology, number>
+  cues: string[]
+  measures: Record<string, number>
+  exif_software?: string | null
 }
 
 export interface FrameLine {
@@ -150,6 +175,8 @@ export interface CompositionalResult {
   framing: FramingAnalysis
   reading_path: ReadingPath
   dominant_structure: string
+  colour_profile?: ColourProfile | null
+  materiality?: Materiality | null
   interpretation: string
 }
 

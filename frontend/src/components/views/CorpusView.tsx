@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Download, Loader2, Play } from 'lucide-react'
 import { useStore } from '../../store/analysisStore'
 import { analyseAll } from '../../lib/runner'
-import { COLUMNS, rowOf, toCsv, type Row } from '../../lib/corpus'
+import {
+  COLUMNS, PARTICIPANT_COLUMNS, ZONE_COLUMNS, corpusJson, participantRows, rowOf, toCsv, zoneRows, type Row,
+} from '../../lib/corpus'
 import { summarise } from '../../lib/summary'
 import { useBook } from '../../lib/glossary'
 import { cap, human, METAS } from '../../lib/labels'
@@ -44,15 +46,18 @@ export function CorpusView() {
   const label = (col: string, v: string) =>
     col === 'review' ? REVIEW[v] ?? v : col === 'composition_type' ? cap(t(cap(v))) : cap(t(human(v)))
 
-  const exportCsv = () => {
-    const url = URL.createObjectURL(new Blob([toCsv(shown.map((s) => s.row))], { type: 'text/csv;charset=utf-8' }))
+  const save = (text: string, kind: string, ext: 'csv' | 'json') => {
+    const url = URL.createObjectURL(new Blob([text], { type: ext === 'csv' ? 'text/csv;charset=utf-8' : 'application/json' }))
     const a = document.createElement('a')
     a.href = url
     const d = new Date()
-    a.download = `semiovis_corpus_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    a.download = `semiovis_${kind}_${day}.${ext}`
     a.click()
     URL.revokeObjectURL(url)
   }
+  const shownEntries = shown.map((s) => s.e)
+  const exportCsv = () => save(toCsv(shown.map((s) => s.row)), 'corpus', 'csv')
 
   if (!entries.length) {
     return <div className="flex-1 flex items-center justify-center text-fg-3">Add images in Analyse to build a corpus.</div>
@@ -77,6 +82,24 @@ export function CorpusView() {
             <button className="btn btn-primary" disabled={!shown.length} onClick={exportCsv}
               title={`One row per image, ${COLUMNS.length} columns, codes as in the book`}>
               <Download className="w-4 h-4" /> Export CSV{shown.length < rows.length ? ` (${shown.length})` : ''}
+            </button>
+          </div>
+          <div className="basis-full flex justify-end items-center gap-2 text-[12px] text-fg-3">
+            Also export the {shown.length < rows.length ? 'filtered ' : ''}images as
+            <button className="btn min-h-[28px] px-2" disabled={!shown.length}
+              title={`One row per participant, ${PARTICIPANT_COLUMNS.length} columns`}
+              onClick={() => save(toCsv(participantRows(shownEntries), PARTICIPANT_COLUMNS), 'participants', 'csv')}>
+              participants CSV
+            </button>
+            <button className="btn min-h-[28px] px-2" disabled={!shown.length}
+              title={`One row per zone of the grid, ${ZONE_COLUMNS.length} columns`}
+              onClick={() => save(toCsv(zoneRows(shownEntries), ZONE_COLUMNS), 'zones', 'csv')}>
+              zones CSV
+            </button>
+            <button className="btn min-h-[28px] px-2" disabled={!shown.length}
+              title="Every result after your review, for scripts"
+              onClick={() => save(corpusJson(shownEntries, ed), 'corpus', 'json')}>
+              JSON
             </button>
           </div>
         </div>

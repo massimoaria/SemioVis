@@ -387,6 +387,8 @@ _REVIEW_FIELDS = {
     "int.horizontal": "Horizontal angle",
     "comp.structure": "Composition",
     "comp.path": "Reading path",
+    "mat.technology": "Production technology",
+    "mat.surface": "Surface",
 }
 
 REVIEW_NOTE = (

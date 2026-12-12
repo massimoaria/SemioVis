@@ -12,9 +12,11 @@
  *   int.horizontal           "frontal" | "oblique"
  *   comp.structure           "centred:centre_margin", "polarized:given_new+ideal_real", ...
  *   comp.path                reading-path shape
+ *   mat.technology           "hand" | "recording" | "synthesizing"
+ *   mat.surface              surface named by the analyst (no automatic value)
  */
 import type {
-  CompositionalResult, Edition, FaceAnalysis, InteractiveResult, RepresentationalResult,
+  CompositionalResult, Edition, FaceAnalysis, InteractiveResult, RepresentationalResult, Technology,
 } from '../types/analysis'
 import { cap, human } from './labels'
 import { term } from './glossary'
@@ -146,6 +148,8 @@ export function applyComp(r: CompositionalResult, o: Overrides): CompositionalRe
       }
     }
   }
+  const tech = o['mat.technology']
+  if (tech && out.materiality) out = { ...out, materiality: { ...out.materiality, technology: tech as Technology } }
   const path = o['comp.path']
   if (path) {
     out = {
@@ -155,6 +159,17 @@ export function applyComp(r: CompositionalResult, o: Overrides): CompositionalRe
   }
   return out
 }
+
+// ---- Materiality (ch. 7) ----
+
+export const TECH_OPTIONS = [opt('hand', 'Hand'), opt('recording', 'Recording'), opt('synthesizing', 'Synthesizing')]
+
+/** Surfaces of production or reception the analyst can record; the book does not fix a list. */
+export const SURFACE_OPTIONS = ['', 'paper', 'canvas', 'wall', 'screen', 'billboard', 'packaging', 'textile', 'other']
+  .map((s) => opt(s, s ? cap(s) : 'Not set'))
+
+/** Materiality fields describe the image but are not part of any interpretation text. */
+export const isTextless = (field: string) => field.startsWith('mat.')
 
 /** Which fields belong to a metafunction (to regenerate only its text). */
 export const fieldMeta = (field: string) =>

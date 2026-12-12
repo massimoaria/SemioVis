@@ -186,6 +186,28 @@ class TestCompositional:
             "linear_lr", "linear_tb", "circular", "spiral", "z_pattern", "irregular"
         )
 
+    def test_compositional_has_colour_profile_and_materiality(self, uploaded_image):
+        data = client.post("/api/analyse/compositional", json={"image_id": uploaded_image}).json()
+        prof = data["colour_profile"]
+        for k in ("value", "saturation", "modulation", "differentiation", "luminosity"):
+            assert 0 <= prof[k] <= 1
+        assert data["materiality"]["technology"] in ("hand", "recording", "synthesizing")
+        assert data["materiality"]["cues"]
+        assert "value" in data["color_palette"][0]["features"]
+
+    @pytest.mark.parametrize("edition,expected", [("2nd", "circular"), ("3rd", "centre_margin")])
+    def test_circular_composition_only_in_second_edition(self, uploaded_image, monkeypatch,
+                                                          edition, expected):
+        from api.routes import compositional as route
+        from config import settings
+        monkeypatch.setattr(settings, "edition", edition)
+        monkeypatch.setattr(route.hc, "classify_composition", lambda *a, **k: {
+            "composition_type": "centred", "centred_subtype": "circular",
+            "polarization_axes": None, "has_triptych": False, "triptych_orientation": None})
+        data = client.post("/api/analyse/compositional", json={"image_id": uploaded_image}).json()
+        assert data["centred_subtype"] == expected
+        assert data["dominant_structure"] == expected
+
     def test_compositional_2x2_grid(self, uploaded_image):
         resp = client.post(
             "/api/analyse/compositional",

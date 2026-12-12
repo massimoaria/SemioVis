@@ -32,13 +32,19 @@ export const META_LABEL: Record<InspectorTab, string> = {
   interactive: 'Interactive',
   compositional: 'Compositional',
   colour: 'Colour',
+  materiality: 'Materiality',
 }
+
+/** The analysis run that feeds a tab: colour and materiality come with the compositional one. */
+export const metaOf = (tab: InspectorTab): Meta =>
+  tab === 'colour' || tab === 'materiality' ? 'compositional' : tab
 
 export const META_CHAPTER: Record<InspectorTab, string> = {
   representational: 'Ch. 2–3',
   interactive: 'Ch. 4–5',
   compositional: 'Ch. 6',
-  colour: 'Ch. 5–6',
+  colour: 'Ch. 5–7',
+  materiality: 'Ch. 7',
 }
 
 /** Tailwind colour token per metafunction (see tailwind.config.ts). */
@@ -47,6 +53,7 @@ export const META_TONE: Record<InspectorTab, 'rep' | 'int' | 'comp' | 'fg'> = {
   interactive: 'int',
   compositional: 'comp',
   colour: 'fg',
+  materiality: 'fg',
 }
 
 export const META_HEX: Record<Meta, string> = {

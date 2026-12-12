@@ -22,8 +22,11 @@ from api.models.compositional import (
 from api.deps import get_models
 from core import vision
 from core.heuristics import compositional as hc
+from core.heuristics import colour as hcol
+from core.heuristics import materiality as hmat
 from core.heuristics import representational as hr
-from core.image_utils import load_image, to_grayscale, image_to_base64
+from core.edition import current as current_edition
+from core.image_utils import get_image_path, load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
 
@@ -179,6 +182,14 @@ def _associate_palette_zones(
     return palette
 
 
+def _original_path(image_id: str):
+    """The uploaded file, for its EXIF; None when the pixels came from elsewhere (tests)."""
+    try:
+        return get_image_path(image_id)
+    except FileNotFoundError:
+        return None
+
+
 def _compute(req: "CompositionalRequest", models) -> dict:
     """CPU-bound part of the analysis; runs in a worker thread."""
     img_rgb = load_image(req.image_id)
@@ -226,6 +237,10 @@ def _compute(req: "CompositionalRequest", models) -> dict:
     frame_lines = vision.detect_framing_lines(img_gray)["lines"]
     comp = hc.classify_composition(saliency_map, raw_zones, frame_lines)
     composition_type = comp["composition_type"]
+    # The 3rd edition no longer has a circular composition, only a circular
+    # reading path (p.215): a circular centred layout is a centre-margin one.
+    if current_edition() == "3rd" and comp["centred_subtype"] == "circular":
+        comp["centred_subtype"] = "centre_margin"
     centred_subtype = comp["centred_subtype"]
     polarization_axes = comp["polarization_axes"]
     has_triptych = comp["has_triptych"]
@@ -267,6 +282,8 @@ def _compute(req: "CompositionalRequest", models) -> dict:
         "reading_path_data": reading_path_data,
         "dominant": dominant,
         "saliency_list": saliency_list,
+        "colour_profile": hcol.colour_profile(img_rgb),
+        "materiality": hmat.classify_technology(img_rgb, _original_path(req.image_id)),
     }
 
 
@@ -347,6 +364,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
             rgb=tuple(p["rgb"]) if isinstance(p["rgb"], list) else p["rgb"],
             proportion=round(p["proportion"], 4),
             zone_association=p.get("zone_association", "global"),
+            features=hcol.swatch_features(tuple(int(v) for v in p["rgb"])),
         )
         for p in palette_with_zones
     ]
@@ -363,5 +381,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
         framing=FramingAnalysis(**framing_data),
         reading_path=ReadingPath(**reading_path_data),
         dominant_structure=dominant,
+        colour_profile=c["colour_profile"],
+        materiality=c["materiality"],
         interpretation=interpretation,
     )

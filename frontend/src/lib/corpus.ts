@@ -19,6 +19,8 @@ export const COLUMNS = [
   'contact', 'faces', 'demand_faces', 'social_distance', 'vertical_angle', 'power', 'horizontal_angle', 'involvement',
   'validity_score', 'coding_orientation',
   'composition_type', 'composition_subtype', 'reading_path', 'framing_disconnection', 'framing_connection',
+  'colour_value', 'colour_saturation', 'colour_purity', 'colour_modulation', 'colour_differentiation', 'colour_hue',
+  'colour_luminosity', 'technology', 'surface',
   'review', 'changed_fields', 'editor_changes', 'context',
 ] as const
 
@@ -27,7 +29,6 @@ export function rowOf(e: ImageEntry): Row {
   const int = effective(e, 'interactive') as InteractiveResult | null
   const comp = effective(e, 'compositional') as CompositionalResult | null
   const autoRep = e.runs.representational.result
-  const r3 = (v: number) => Math.round(v * 1000) / 1000
   return {
     filename: e.meta.filename,
     width: e.meta.width,
@@ -53,6 +54,15 @@ export function rowOf(e: ImageEntry): Row {
     reading_path: comp?.reading_path.path_shape ?? null,
     framing_disconnection: comp ? r3(comp.framing.disconnection_score) : null,
     framing_connection: comp ? r3(comp.framing.connection_score) : null,
+    colour_value: comp?.colour_profile?.value ?? null,
+    colour_saturation: comp?.colour_profile?.saturation ?? null,
+    colour_purity: comp?.colour_profile?.purity ?? null,
+    colour_modulation: comp?.colour_profile?.modulation ?? null,
+    colour_differentiation: comp?.colour_profile?.differentiation ?? null,
+    colour_hue: comp?.colour_profile?.hue ?? null,
+    colour_luminosity: comp?.colour_profile?.luminosity ?? null,
+    technology: comp?.materiality?.technology ?? null,
+    surface: e.overrides['mat.surface'] ?? null,
     review: reviewState(e),
     changed_fields: Object.keys(e.overrides).join(' '),
     editor_changes: e.repEdits && autoRep ? describeEdits(e.repEdits, autoRep) : '',
@@ -61,12 +71,90 @@ export function rowOf(e: ImageEntry): Row {
 }
 
 /** RFC 4180 CSV; cells starting with = + - @ are prefixed so spreadsheets do not run them. */
-export function toCsv(rows: Row[]): string {
+export function toCsv(rows: Row[], columns: readonly string[] = COLUMNS): string {
   const cell = (v: string | number | null) => {
     if (v == null) return ''
     let s = String(v)
     if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
-  return [COLUMNS.join(','), ...rows.map((r) => COLUMNS.map((c) => cell(r[c] ?? null)).join(','))].join('\r\n') + '\r\n'
+  return [columns.join(','), ...rows.map((r) => columns.map((c) => cell(r[c] ?? null)).join(','))].join('\r\n') + '\r\n'
+}
+
+const r3 = (v: number) => Math.round(v * 1000) / 1000
+
+export const PARTICIPANT_COLUMNS = [
+  'filename', 'participant', 'label', 'kind', 'roles', 'confidence', 'x1', 'y1', 'x2', 'y2', 'added_by_analyst',
+] as const
+
+/** One row per participant, after the analyst's edits; boxes normalised 0–1. */
+export function participantRows(entries: ImageEntry[]): Row[] {
+  return entries.flatMap((e) => {
+    const rep = effective(e, 'representational') as RepresentationalResult | null
+    return (rep?.participants ?? []).map((p, i) => ({
+      filename: e.meta.filename,
+      participant: i + 1,
+      label: p.label,
+      kind: p.is_human ? 'human' : p.is_animal ? 'animal' : 'object',
+      roles: (p.roles ?? []).join('+'),
+      confidence: r3(p.confidence),
+      x1: r3(p.bbox[0]), y1: r3(p.bbox[1]), x2: r3(p.bbox[2]), y2: r3(p.bbox[3]),
+      added_by_analyst: p.added ? 1 : 0,
+    }))
+  })
+}
+
+export const ZONE_COLUMNS = [
+  'filename', 'zone', 'position', 'semiotic_label', 'mean_saliency', 'visual_weight', 'information_value',
+  'colour_temperature', 'tonal_contrast', 'colour_contrast', 'sharpness', 'foreground_ratio', 'objects', 'human_figure',
+] as const
+
+/** One row per zone of the semiotic grid. */
+export function zoneRows(entries: ImageEntry[]): Row[] {
+  return entries.flatMap((e) => {
+    const comp = effective(e, 'compositional') as CompositionalResult | null
+    return (comp?.zones ?? []).map((z) => ({
+      filename: e.meta.filename,
+      zone: z.zone_id,
+      position: z.position_label,
+      semiotic_label: z.semiotic_label,
+      mean_saliency: r3(z.mean_saliency),
+      visual_weight: r3(z.visual_weight),
+      information_value: r3(z.information_value_score),
+      colour_temperature: z.color_temperature,
+      tonal_contrast: r3(z.tonal_contrast),
+      colour_contrast: r3(z.colour_contrast),
+      sharpness: r3(z.sharpness),
+      foreground_ratio: r3(z.foreground_ratio),
+      objects: z.object_count,
+      human_figure: z.has_human_figure ? 1 : 0,
+    }))
+  })
+}
+
+/** The whole reading of each image (after review), for scripts; saliency maps left out. */
+export function corpusJson(entries: ImageEntry[], edition: string): string {
+  const strip = (r: object | null) => {
+    if (!r) return null
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { saliency_map, ...rest } = r as Record<string, unknown>
+    return rest
+  }
+  return JSON.stringify({
+    app: 'SemioVis',
+    edition,
+    exported: new Date().toISOString(),
+    images: entries.map((e) => ({
+      filename: e.meta.filename,
+      width: e.meta.width,
+      height: e.meta.height,
+      context: e.meta.description ?? '',
+      review: reviewState(e),
+      changed: e.overrides,
+      confirmed: Object.keys(e.confirmed).filter((k) => e.confirmed[k]),
+      representational: strip(effective(e, 'representational')),
+      interactive: strip(effective(e, 'interactive')),
+      compositional: strip(effective(e, 'compositional')),
+    })),
+  }, null, 2)
 }

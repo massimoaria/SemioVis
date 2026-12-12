@@ -27,6 +27,31 @@ class ColorSwatch(BaseModel):
     rgb: tuple[int, int, int]
     proportion: float
     zone_association: str
+    features: Optional[dict] = None   # value, saturation, hue, purity of this colour
+
+
+class ColourProfile(BaseModel):
+    """Distinctive features of colour, 0-1 (2nd ed. pp.233-235; 3rd ed. pp.245-247)."""
+
+    value: float
+    saturation: float
+    purity: Optional[float] = None
+    modulation: float
+    differentiation: float
+    hue: Optional[float] = None
+    luminosity: float
+    chromatic_share: float
+
+
+class Materiality(BaseModel):
+    """Suggested production technology (2nd ed. pp.217-218; 3rd ed. pp.227-228)."""
+
+    technology: Literal["hand", "recording", "synthesizing"]
+    confidence: Literal["low", "medium"]
+    scores: dict[str, float]
+    cues: list[str]
+    measures: dict[str, float]
+    exif_software: Optional[str] = None
 
 
 class FramingAnalysis(BaseModel):
@@ -66,4 +91,6 @@ class CompositionalResult(BaseModel):
     dominant_structure: Literal[
         "given_new", "ideal_real", "centre_margin", "triptych", "circular", "mixed"
     ]
+    colour_profile: Optional[ColourProfile] = None
+    materiality: Optional[Materiality] = None
     interpretation: str

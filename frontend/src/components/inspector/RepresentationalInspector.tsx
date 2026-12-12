@@ -38,6 +38,7 @@ export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
         entry={entry} field="rep.structure" label="Structure" headline
         auto={repStructure(withEdits(auto, edits))} options={repStructureOptions(ed)}
         autoStatus={edits ? 'From your edits' : undefined}
+        autoName={edits ? 'Label from your edits' : undefined}
       />
 
       {edits ? (

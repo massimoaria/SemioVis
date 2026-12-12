@@ -6,7 +6,7 @@ import axios from 'axios'
 import { apiClient } from '../api/client'
 import { settingsKey, useStore, type ImageEntry } from '../store/analysisStore'
 import type { ImageMeta, Meta } from '../types/analysis'
-import { fieldMeta } from './review'
+import { fieldMeta, isTextless } from './review'
 import { effective } from './effective'
 
 export { effective }
@@ -138,7 +138,7 @@ export async function revise(id: string, meta: Meta): Promise<void> {
   const e = useStore.getState().images[id]
   const data = e && effective(e, meta)
   if (!e || !data) return
-  const changed = Object.keys(e.overrides).some((f) => fieldMeta(f) === meta)
+  const changed = Object.keys(e.overrides).some((f) => fieldMeta(f) === meta && !isTextless(f))
     || (meta === 'representational' && e.repEdits != null)
   if (!changed) {
     useStore.getState().setRevised(id, meta, null)

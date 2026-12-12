@@ -114,6 +114,18 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [ ] **Report** con overlay reali, diagrammi di riferimento (Fig. 4.23, 6.15, 6.21) con posizione dell'immagine evidenziata, citazioni di pagina
 - [ ] (Opzionale) Cap. 8 "The third dimension": limitato a indicatori di profondità/prospettiva
 
+**Prima tranche — colore, materialità, export** ✅ (pagine verificate sui PDF: colore 2ª pp. 233–235, 3ª pp. 245–247; tecnologie 2ª pp. 217–218, 3ª pp. 227–228)
+- [x] Backend `core/heuristics/colour.py`: profilo a scale 0–1 per value, saturation, purity, modulation, differentiation, hue (+ transparency e luminosity solo 3ª ed.), misurati sull'immagine; `colour_profile` nel risultato compositivo
+- [x] Scheda Colour: scale con poli e potenziale di significato in parole del libro (brevi), pagine per edizione
+- [x] Materialità: suggerimento della tecnologia di produzione (mano / registrazione / sintesi) da indizi d'immagine (rumore di sensore, colore piatto, bordi), con confidenza dichiarata bassa e correzione dell'analista; superficie scelta dall'analista
+- [x] 3ª ed.: `circular` non più sottotipo centrato (diventa centre–margin), resta forma del reading path
+- [x] Export: CSV per partecipante e per zona, JSON del corpus, PNG dell'immagine con gli overlay visibili
+- [x] Verifica: pytest, vitest, tsc, build, prova nel browser
+- Risultati: pytest 150, vitest 14, tsc/ruff/build puliti, eval annotato invariato 47/60. Prova nel browser (Pissarro): profilo colore in 2ª e 3ª ed. con pagine giuste, tecnologia suggerita "recording" corretta a mano in Hand + superficie canvas, finita nei quattro export; PNG a piena risoluzione (800×658); in 3ª ed. la composizione circular diventa centre–margin
+- Limiti dichiarati: trasparenza non misurata; un dipinto riprodotto risulta "recording" (va confermato dall'analista); il profilo colore non entra ancora nel testo d'interpretazione né nel report; Excel non aggiunto (il CSV si apre in Excel, nessuna nuova dipendenza)
+
+**Seconda tranche** — progetti SQLite, batch di cartelle, confronto affiancato, report con overlay e diagrammi di riferimento
+
 ### F6 — Rilascio
 - [ ] README/guida utente, `docs/theory.md` (mappa implementazione ↔ capitoli)
 - [ ] CLAUDE.md aggiornato alla nuova architettura

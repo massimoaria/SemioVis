@@ -1,6 +1,17 @@
 import type { ImageEntry } from '../../store/analysisStore'
-import type { CompositionalResult, InteractiveResult } from '../../types/analysis'
+import type { ColourProfile, CompositionalResult, InteractiveResult } from '../../types/analysis'
 import { useBook } from '../../lib/glossary'
+
+const FEATURES = [
+  { key: 'value', label: 'Value', left: 'dark', right: 'light' },
+  { key: 'saturation', label: 'Saturation', left: 'pale, drained', right: 'intense' },
+  { key: 'purity', label: 'Purity', left: 'hybrid', right: 'pure' },
+  { key: 'modulation', label: 'Modulation', left: 'flat', right: 'modulated' },
+  { key: 'differentiation', label: 'Differentiation', left: 'monochrome', right: 'varied palette' },
+  { key: 'hue', label: 'Hue', left: 'blue, cool', right: 'red, warm' },
+  { key: 'transparency', label: 'Transparency', left: 'opaque', right: 'transparent', third: true },
+  { key: 'luminosity', label: 'Luminosity', left: 'matt', right: 'glowing', third: true },
+]
 
 const TEMP = { warm: '#E8915B', neutral: '#9A9CA3', cool: '#6CB6FF' }
 
@@ -11,6 +22,7 @@ export function ColourInspector({ entry }: { entry: ImageEntry }) {
   const int = entry.runs.interactive.result as InteractiveResult | null
   const n = comp.zones.length === 4 ? 2 : 3
   const book = useBook()
+  const prof = comp.colour_profile
 
   return (
     <>
@@ -28,18 +40,31 @@ export function ColourInspector({ entry }: { entry: ImageEntry }) {
           <div key={c.hex} className="flex items-center gap-2.5">
             <span className="w-5 h-5 rounded border border-ink-500" style={{ background: c.hex }} aria-hidden="true" />
             <span className="font-mono text-[12px] w-16">{c.hex}</span>
-            <span className="text-fg-3 flex-1 truncate">{c.zone_association}</span>
+            <span className="text-fg-3 flex-1 truncate" title={c.features ? swatchWords(c.features) : undefined}>
+              {c.features ? swatchWords(c.features) : c.zone_association}
+            </span>
             <span className="tabular-nums">{Math.round(c.proportion * 100)}%</span>
           </div>
         ))}
       </section>
 
-      {int && (
-        <section className="card flex flex-col gap-2.5">
-          <h2 className="m-0 text-[13px] font-semibold">Colour as {book.t('modality')} marker{book.cite('validity_markers')}</h2>
-          <Scale label="Saturation" left="black & white" right="full colour" v={int.modality_profile.colour_saturation} />
-          <Scale label="Differentiation" left="monochrome" right="diverse palette" v={int.modality_profile.colour_differentiation} />
-          <Scale label="Modulation" left="flat" right="fully modulated" v={int.modality_profile.colour_modulation} />
+      {prof && (
+        <section className="card flex flex-col gap-3">
+          <h2 className="m-0 text-[13px] font-semibold">Distinctive features of colour{book.cite('colour_features')}</h2>
+          <p className="m-0 text-fg-3 text-[12px] leading-snug">
+            Each colour is a mix of values on these scales, and so a mix of meaning potentials; what they mean here depends on the context.
+          </p>
+          {FEATURES.filter((f) => book.ed === '3rd' || !f.third).map((f) => (
+            <Scale key={f.key} label={f.label} left={f.left} right={f.right}
+              v={f.key === 'transparency' ? null : prof[f.key as keyof ColourProfile] as number | null}
+              empty={f.key === 'transparency' ? 'not measured: a transparent colour cannot be told from a pale one in the pixels' : 'no colour to measure'}
+              note={book.gloss(`colour:${f.key}`)} />
+          ))}
+          {int && (
+            <div className="text-fg-3 text-[12px]">
+              Saturation, differentiation and modulation are also {book.t('modality')} markers{book.cite('validity_markers')}.
+            </div>
+          )}
         </section>
       )}
 
@@ -61,14 +86,33 @@ export function ColourInspector({ entry }: { entry: ImageEntry }) {
   )
 }
 
-function Scale({ label, left, right, v }: { label: string; left: string; right: string; v: number }) {
+/** A colour of the palette in the book's terms, e.g. "light, intense, warm, pure". */
+function swatchWords(f: NonNullable<CompositionalResult['color_palette'][number]['features']>): string {
+  const w = [f.value > 0.66 ? 'light' : f.value < 0.33 ? 'dark' : 'mid-value',
+    f.saturation > 0.6 ? 'intense' : f.saturation < 0.25 ? 'pale' : 'moderate']
+  if (f.hue != null) w.push(f.hue > 0.66 ? 'warm' : f.hue < 0.33 ? 'cool' : 'mid-hue')
+  if (f.purity != null) w.push(f.purity > 0.66 ? 'pure' : f.purity < 0.33 ? 'hybrid' : 'part-mixed')
+  return w.join(', ')
+}
+
+function Scale({ label, left, right, v, note, empty }: {
+  label: string; left: string; right: string; v: number | null; note?: string; empty?: string
+}) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex justify-between"><span>{label}</span><span className="tabular-nums text-fg-2">{v.toFixed(2)}</span></div>
-      <div className="relative h-1.5 rounded bg-ink-600">
-        <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-int border-2 border-ink-800" style={{ left: `calc(${v * 100}% - 6px)` }} />
-      </div>
-      <div className="flex justify-between text-[11px] text-fg-3"><span>{left}</span><span>{right}</span></div>
+      <div className="flex justify-between"><span>{label}</span>
+        <span className="tabular-nums text-fg-2">{v == null ? '—' : v.toFixed(2)}</span></div>
+      {v == null ? (
+        <div className="text-[11px] text-fg-3 italic">{empty}</div>
+      ) : (
+        <>
+          <div className="relative h-1.5 rounded bg-ink-600">
+            <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-int border-2 border-ink-800" style={{ left: `calc(${v * 100}% - 6px)` }} />
+          </div>
+          <div className="flex justify-between text-[11px] text-fg-3"><span>{left}</span><span>{right}</span></div>
+        </>
+      )}
+      {note && <div className="text-[11px] text-fg-3 leading-snug">{note}</div>}
     </div>
   )
 }

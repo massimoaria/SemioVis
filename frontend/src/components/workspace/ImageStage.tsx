@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Arrow, Circle, Group, Image as KImage, Label, Layer, Line, Rect, Stage, Tag, Text } from 'react-konva'
+import { Download } from 'lucide-react'
 import type Konva from 'konva'
 import { useStore, LAYERS, type ImageEntry, type LayerId } from '../../store/analysisStore'
 import { editRep, effective } from '../../lib/runner'
@@ -83,6 +84,7 @@ export function ImageStage({ entry }: Props) {
   const [draft, setDraft] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   const [view, setView] = useState({ zoom: 1, x: 0, y: 0 })
   const pathRef = useRef<Konva.Line>(null)
+  const stageRef = useRef<Konva.Stage>(null)
 
   useEffect(() => setView({ zoom: 1, x: 0, y: 0 }), [entry.meta.image_id])
   useEffect(() => {
@@ -123,7 +125,22 @@ export function ImageStage({ entry }: Props) {
   const Y = (y: number) => y * dh
 
   const show = (id: LayerId) => layers[id]
-  const dim = (m: Meta) => (tab === 'colour' || tab === m ? 1 : 0.3)
+
+  /** Save the image area with the visible overlays, at the image's own resolution. */
+  const savePng = () => {
+    const stage = stageRef.current
+    if (!stage) return
+    const z = view.zoom
+    const url = stage.toDataURL({
+      x: view.x + ox * z, y: view.y + oy * z, width: dw * z, height: dh * z,
+      pixelRatio: iw / (dw * z), mimeType: 'image/png',
+    })
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${entry.meta.filename.replace(/\.[^.]+$/, '')}_semiovis.png`
+    a.click()
+  }
+  const dim = (m: Meta) => (tab === 'colour' || tab === 'materiality' || tab === m ? 1 : 0.3)
   const layerMeta = (id: LayerId) => LAYERS.find((l) => l.id === id)!.meta
 
   const onWheel = (e: Konva.KonvaEventObject<WheelEvent>) => {
@@ -178,6 +195,7 @@ export function ImageStage({ entry }: Props) {
     <div ref={wrap} className="absolute inset-0" aria-label={`${entry.meta.filename} with semiotic overlays`} role="img">
       {W > 0 && (
         <Stage
+          ref={stageRef}
           width={W} height={H} scaleX={view.zoom} scaleY={view.zoom} x={view.x} y={view.y}
           draggable={view.zoom > 1 && !editing} onWheel={onWheel}
           onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
@@ -354,6 +372,12 @@ export function ImageStage({ entry }: Props) {
         </Stage>
       )}
       {tab === 'representational' && rep && <EditTools />}
+      {img && (
+        <button className="btn absolute top-3 right-3 min-h-[30px] px-2.5 bg-ink-850/90" onClick={savePng}
+          title="The image at full size with the overlays now visible">
+          <Download className="w-4 h-4" /> PNG
+        </button>
+      )}
       {view.zoom > 1 && (
         <div className="absolute bottom-3 right-3 rounded-md bg-ink-850/90 px-2 py-1 text-[11px] text-fg-2">
           {Math.round(view.zoom * 100)}% · double-click to fit

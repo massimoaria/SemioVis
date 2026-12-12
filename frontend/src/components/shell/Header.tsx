@@ -2,14 +2,14 @@ import { Loader2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { apiClient } from '../../api/client'
 import { useStore, useCurrent } from '../../store/analysisStore'
-import { META_LABEL } from '../../lib/labels'
-import type { InspectorTab, Meta } from '../../types/analysis'
+import { META_LABEL, metaOf } from '../../lib/labels'
+import type { InspectorTab } from '../../types/analysis'
 import { Logo } from './Logo'
 
-const TABS: InspectorTab[] = ['representational', 'interactive', 'compositional', 'colour']
+const TABS: InspectorTab[] = ['representational', 'interactive', 'compositional', 'colour', 'materiality']
 const ACTIVE: Record<InspectorTab, string> = {
   representational: 'bg-rep-soft text-rep', interactive: 'bg-int-soft text-int',
-  compositional: 'bg-comp-soft text-comp', colour: 'bg-ink-700 text-fg',
+  compositional: 'bg-comp-soft text-comp', colour: 'bg-ink-700 text-fg', materiality: 'bg-ink-700 text-fg',
 }
 
 interface LlmStatus { state: string; download: { done: number; total: number } | null }
@@ -46,8 +46,7 @@ export function Header() {
       <div role="tablist" aria-label="Metafunction" className="flex flex-wrap gap-1 mx-auto bg-ink-900 border border-ink-600 rounded-[10px] p-1">
         {TABS.map((t) => {
           const selected = view === 'analyse' && tab === t
-          const meta: Meta = t === 'colour' ? 'compositional' : t
-          const run = entry?.runs[meta]
+          const run = entry?.runs[metaOf(t)]
           return (
             <button
               key={t} role="tab" aria-selected={selected} onClick={() => setTab(t)}
