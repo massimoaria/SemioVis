@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import { Plus, X, Loader2, AlertCircle } from 'lucide-react'
+import { Plus, X, Loader2, AlertCircle, FolderPlus } from 'lucide-react'
+import { FolderInput } from './FolderInput'
 import { useStore } from '../../store/analysisStore'
 import { cancelAll, runMissing } from '../../lib/runner'
 import { METAS } from '../../lib/labels'
@@ -12,6 +13,7 @@ export function Filmstrip() {
   const select = useStore((s) => s.select)
   const remove = useStore((s) => s.removeImage)
   const input = useRef<HTMLInputElement>(null)
+  const folder = useRef<HTMLInputElement>(null)
   const { upload, busy, errors, clearErrors } = useUpload()
 
   return (
@@ -52,6 +54,13 @@ export function Filmstrip() {
       >
         {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
       </button>
+      <button
+        aria-label="Add a folder of images" title="Add a folder of images" onClick={() => folder.current?.click()} disabled={busy}
+        className="shrink-0 w-12 h-16 rounded-lg border border-dashed border-ink-500 text-fg-3 hover:text-fg hover:border-fg-3 flex items-center justify-center"
+      >
+        <FolderPlus className="w-5 h-5" />
+      </button>
+      <FolderInput ref={folder} onFiles={(f) => upload(f, true)} />
       {errors.length > 0 && (
         <div role="alert" className="shrink-0 self-center max-w-xs text-[12px] text-bad flex items-start gap-1.5">
           <span>{errors.join(' · ')}</span>

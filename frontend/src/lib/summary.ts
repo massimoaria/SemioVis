@@ -37,6 +37,14 @@ export function summarise(entry: ImageEntry, ed: Edition): Fact[] {
       : `${term('Polarized', ed)} · ${(comp.polarization_axes ?? []).map(human).join(' + ') || 'weak axes'}`,
     'compositional')
     add('path', 'Reading path', cap(human(comp.reading_path.path_shape)), 'compositional')
+    const c = comp.colour_profile
+    if (c) {
+      const w = (v: number | null, lo: string, hi: string) => (v == null ? null : v > 0.66 ? hi : v < 0.33 ? lo : null)
+      const words = [w(c.value, 'dark', 'light'), w(c.saturation, 'pale', 'saturated'), w(c.hue, 'cool', 'warm'),
+        w(c.differentiation, 'restrained palette', 'varied palette')].filter(Boolean)
+      add('colour', 'Colour', words.length ? cap(words.join(', ')) : 'Middling on every scale', 'compositional')
+    }
+    if (comp.materiality) add('technology', 'Production', cap(comp.materiality.technology), 'compositional')
   }
   return facts
 }

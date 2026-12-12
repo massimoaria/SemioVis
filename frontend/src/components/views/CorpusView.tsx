@@ -6,6 +6,8 @@ import {
   COLUMNS, PARTICIPANT_COLUMNS, ZONE_COLUMNS, corpusJson, participantRows, rowOf, toCsv, zoneRows, type Row,
 } from '../../lib/corpus'
 import { summarise } from '../../lib/summary'
+import { CompareCard } from './CompareCard'
+import { ProjectButtons } from './ProjectButtons'
 import { useBook } from '../../lib/glossary'
 import { cap, human, METAS } from '../../lib/labels'
 
@@ -33,6 +35,9 @@ export function CorpusView() {
   const { ed, t } = useBook()
   const [filters, setFilters] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const [pick, setPick] = useState<string[]>([])
+  const togglePick = (id: string) =>
+    setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2)))
 
   const entries = order.map((id) => images[id]).filter(Boolean)
   const rows = entries.map((e) => ({ e, row: rowOf(e) }))
@@ -60,7 +65,12 @@ export function CorpusView() {
   const exportCsv = () => save(toCsv(shown.map((s) => s.row)), 'corpus', 'csv')
 
   if (!entries.length) {
-    return <div className="flex-1 flex items-center justify-center text-fg-3">Add images in Analyse to build a corpus.</div>
+    return (
+      <div className="flex-1 flex flex-col gap-3 items-center justify-center text-fg-3">
+        Add images in Analyse to build a corpus, or open a saved project.
+        <ProjectButtons save={false} />
+      </div>
+    )
   }
 
   return (
@@ -84,7 +94,9 @@ export function CorpusView() {
               <Download className="w-4 h-4" /> Export CSV{shown.length < rows.length ? ` (${shown.length})` : ''}
             </button>
           </div>
-          <div className="basis-full flex justify-end items-center gap-2 text-[12px] text-fg-3">
+          <div className="basis-full flex justify-between items-start gap-2 flex-wrap">
+          <ProjectButtons />
+          <div className="flex justify-end items-center gap-2 text-[12px] text-fg-3">
             Also export the {shown.length < rows.length ? 'filtered ' : ''}images as
             <button className="btn min-h-[28px] px-2" disabled={!shown.length}
               title={`One row per participant, ${PARTICIPANT_COLUMNS.length} columns`}
@@ -101,6 +113,7 @@ export function CorpusView() {
               onClick={() => save(corpusJson(shownEntries, ed), 'corpus', 'json')}>
               JSON
             </button>
+          </div>
           </div>
         </div>
 
@@ -124,9 +137,17 @@ export function CorpusView() {
           )}
         </div>
 
+        {pick.length === 2 && images[pick[0]] && images[pick[1]] && (
+          <CompareCard a={images[pick[0]]} b={images[pick[1]]} onClose={() => setPick([])} />
+        )}
+        {pick.length < 2 && entries.length > 1 && (
+          <p className="m-0 text-fg-3 text-[12px]">Tick two images to compare them side by side.</p>
+        )}
+
         <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="text-left text-fg-3 text-[12px] border-b border-ink-600">
+              <th className="py-2 pr-2 font-medium w-8"><span className="sr-only">Compare</span></th>
               <th className="py-2 pr-3 font-medium">Image</th>
               <th className="py-2 pr-3 font-medium">Structure</th>
               <th className="py-2 pr-3 font-medium">Contact</th>
@@ -149,6 +170,10 @@ export function CorpusView() {
               return (
                 <tr key={e.meta.image_id} className="border-b border-ink-700 hover:bg-ink-850 cursor-pointer"
                   onClick={() => { select(e.meta.image_id); setView('analyse') }}>
+                  <td className="py-2 pr-2" onClick={(ev) => ev.stopPropagation()}>
+                    <input type="checkbox" aria-label={`Compare ${e.meta.filename}`}
+                      checked={pick.includes(e.meta.image_id)} onChange={() => togglePick(e.meta.image_id)} />
+                  </td>
                   <td className="py-2 pr-3">
                     <button className="flex items-center gap-2.5 text-left" onClick={(ev) => { ev.stopPropagation(); select(e.meta.image_id); setView('analyse') }}>
                       <img src={e.url} alt="" className="w-14 h-10 object-cover rounded border border-ink-600" />

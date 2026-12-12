@@ -116,6 +116,8 @@ interface Store {
 
   addImage: (meta: ImageMeta, url: string) => void
   removeImage: (id: string) => void
+  /** Put back a saved reading (results, review, edits) onto an uploaded image. */
+  restore: (id: string, saved: Pick<ImageEntry, 'runs' | 'overrides' | 'confirmed' | 'repEdits' | 'revised'>) => void
   setDescription: (id: string, text: string) => void
   select: (id: string) => void
   setRun: <M extends Meta>(id: string, meta: M, patch: Partial<ImageEntry['runs'][M]>) => void
@@ -161,6 +163,9 @@ export const useStore = create<Store>((set) => ({
       order: s.order.includes(meta.image_id) ? s.order : [...s.order, meta.image_id],
       currentId: s.currentId ?? meta.image_id,
     })),
+
+  restore: (id, saved) =>
+    set((s) => (s.images[id] ? { images: { ...s.images, [id]: { ...s.images[id], ...saved } } } : {})),
 
   removeImage: (id) =>
     set((s) => {

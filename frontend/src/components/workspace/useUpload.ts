@@ -5,12 +5,12 @@ import { uploadFiles } from '../../lib/runner'
 export function useUpload() {
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
-  const upload = async (files: File[]) => {
+  const upload = async (files: File[], folder = false) => {
     if (!files.length) return
     setBusy(true)
     setErrors([])
     try {
-      setErrors(await uploadFiles(files))
+      setErrors(await uploadFiles(files, { folder }))
     } finally {
       setBusy(false)
     }

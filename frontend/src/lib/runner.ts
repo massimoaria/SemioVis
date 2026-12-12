@@ -210,10 +210,16 @@ export function discardEdits(id: string): void {
 }
 
 /** Upload files one by one; analyse the first new image straight away. */
-export async function uploadFiles(files: File[]): Promise<string[]> {
+export async function uploadFiles(files: File[], { folder = false } = {}): Promise<string[]> {
   const errors: string[] = []
   let first: string | null = null
-  for (const file of files) {
+  // From a folder: images only, in name order; other files are skipped quietly and counted.
+  const images = folder
+    ? files.filter((f) => f.type.startsWith('image/')).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    : files
+  if (folder && images.length < files.length) errors.push(`${files.length - images.length} other files in the folder skipped`)
+  if (folder && !images.length) return ['No images in that folder']
+  for (const file of images) {
     if (!file.type.startsWith('image/')) {
       errors.push(`${file.name}: not an image`)
       continue
@@ -232,6 +238,8 @@ export async function uploadFiles(files: File[]): Promise<string[]> {
       errors.push(`${file.name}: ${errorText(e)}`)
     }
   }
+  // A folder is a batch: analyse every image in the background.
+  if (folder && first) void analyseAll()
   return errors
 }
 

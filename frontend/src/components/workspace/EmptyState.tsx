@@ -1,5 +1,7 @@
 import { useRef } from 'react'
-import { ImagePlus, Loader2 } from 'lucide-react'
+import { FolderOpen, ImagePlus, Loader2 } from 'lucide-react'
+import { FolderInput } from './FolderInput'
+import { ProjectButtons } from '../views/ProjectButtons'
 import { useUpload } from './useUpload'
 
 const METAS = [
@@ -10,6 +12,7 @@ const METAS = [
 
 export function EmptyState({ dragging }: { dragging: boolean }) {
   const input = useRef<HTMLInputElement>(null)
+  const folder = useRef<HTMLInputElement>(null)
   const { upload, busy, errors } = useUpload()
 
   return (
@@ -36,9 +39,14 @@ export function EmptyState({ dragging }: { dragging: boolean }) {
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
             Choose images
           </button>
+          <button className="btn min-h-[44px] px-4" onClick={() => folder.current?.click()} disabled={busy}>
+            <FolderOpen className="w-4 h-4" /> A whole folder
+          </button>
+          <ProjectButtons save={false} />
           <span className="text-fg-3">JPEG, PNG, WebP or TIFF · analysed on this computer, nothing is sent online</span>
         </div>
         {errors.length > 0 && <div role="alert" className="text-bad">{errors.join(' · ')}</div>}
+        <FolderInput ref={folder} onFiles={(f) => upload(f, true)} />
         <input
           ref={input} type="file" accept="image/*" multiple hidden
           onChange={(e) => { upload(Array.from(e.target.files ?? [])); e.target.value = '' }}

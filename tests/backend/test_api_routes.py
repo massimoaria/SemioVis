@@ -307,6 +307,50 @@ class TestReport:
         assert "text/html" in resp.headers["content-type"]
 
 
+class TestReportFigures:
+    @pytest.fixture
+    def results(self, uploaded_image):
+        out = {m: client.post(f"/api/analyse/{m}", json={"image_id": uploaded_image}).json()
+               for m in ("representational", "interactive", "compositional")}
+        out["analyst_review"] = {"changed": [{"field": "mat.surface", "value": "paper"}], "confirmed": []}
+        return out
+
+    def test_figures_are_drawn(self, uploaded_image, results):
+        from core.image_utils import load_image
+        from core.report_figures import build_figures
+        figs = build_figures(load_image(uploaded_image), results)
+        assert {"compositional", "composition_diagram", "interactive_diagram", "colour_strip"} <= set(figs)
+        assert figs["composition_diagram"][:4] == b"\x89PNG"
+        assert figs["compositional"][:2] == b"\xff\xd8"
+
+    def test_diagrams_without_the_image(self, results):
+        from core.report_figures import build_figures
+        figs = build_figures(None, results)
+        assert "composition_diagram" in figs and "compositional" not in figs
+
+    @pytest.mark.parametrize("fmt", ["pdf", "docx", "html"])
+    def test_report_has_figures_and_colour_section(self, uploaded_image, results, fmt):
+        resp = client.post("/api/report", json={
+            "image_id": uploaded_image, "analysis_results": results, "format": fmt})
+        assert resp.status_code == 200
+        if fmt == "html":
+            assert resp.text.count("<figure>") >= 3
+            assert "Colour and materiality" in resp.text
+            assert "Surface: paper (set by the analyst)." in resp.text
+            assert "data:image/jpeg;base64," in resp.text
+
+    def test_colour_rows_follow_the_edition(self, monkeypatch):
+        from config import settings
+        from core.report_generator import colour_rows
+        comp = {"colour_profile": {"value": 0.5, "saturation": 0.2, "purity": None, "modulation": 0.1,
+                                   "differentiation": 0.3, "hue": None, "luminosity": 0.0}}
+        monkeypatch.setattr(settings, "edition", "2nd")
+        assert [r[0] for r in colour_rows(comp)][-1] == "Hue"
+        monkeypatch.setattr(settings, "edition", "3rd")
+        rows = colour_rows(comp)
+        assert rows[-1][0] == "Luminosity" and rows[2][1] == "n/a"
+
+
 class TestAnalystReview:
     REVIEW = {
         "representational": {"structure_type": "conceptual", "conceptual_subtype": "analytical"},

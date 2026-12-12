@@ -35,7 +35,11 @@ from reportlab.platypus import (
 logger = logging.getLogger(__name__)
 
 from config import settings
-from core.edition import localise, reference
+from fastapi.concurrency import run_in_threadpool
+
+from core.edition import current as current_edition, localise, reference
+from core.image_utils import load_image
+from core.report_figures import CAPTIONS, build_figures
 
 REPORT_DIR = settings.report_dir
 
@@ -419,7 +423,90 @@ def review_rows(results: dict) -> list[list[str]]:
     return rows
 
 
-def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
+COLOUR_FEATURES = [
+    ("value", "Value", "dark", "light"),
+    ("saturation", "Saturation", "pale", "intense"),
+    ("purity", "Purity", "hybrid", "pure"),
+    ("modulation", "Modulation", "flat", "modulated"),
+    ("differentiation", "Differentiation", "monochrome", "varied"),
+    ("hue", "Hue", "blue, cool", "red, warm"),
+    ("luminosity", "Luminosity", "matt", "glowing"),
+]
+
+
+def colour_rows(comp: dict) -> list[list[str]]:
+    """The distinctive features of colour as table rows (luminosity: 3rd ed. only)."""
+    prof = (comp or {}).get("colour_profile") or {}
+    rows = []
+    for key, name, low, high in COLOUR_FEATURES:
+        if key == "luminosity" and current_edition() != "3rd":
+            continue
+        v = prof.get(key)
+        rows.append([name, "n/a" if v is None else f"{v:.2f}", f"{low} (0) to {high} (1)"])
+    return rows
+
+
+def materiality_lines(results: dict) -> list[str]:
+    """Production technology and surface, as sentences."""
+    m = (results.get("compositional") or {}).get("materiality") or {}
+    if not m:
+        return []
+    changed = {c.get("field"): c.get("value") for c in (results.get("analyst_review") or {}).get("changed", [])}
+    tech = m.get("technology", "")
+    by = ("set by the analyst" if "mat.technology" in changed
+          else f"suggested from the file, {m.get('confidence', 'low')} confidence")
+    out = [f"Production technology: {tech} ({by})."]
+    if m.get("cues") and "mat.technology" not in changed:
+        out.append("Cues: " + "; ".join(m["cues"]) + ".")
+    if changed.get("mat.surface"):
+        out.append(f"Surface: {changed['mat.surface']} (set by the analyst).")
+    return out
+
+
+def _figures_for(image_id: str, results: dict) -> dict:
+    """Overlays and diagrams; diagrams only when the image file is gone."""
+    try:
+        img = load_image(image_id, 1200)
+    except (FileNotFoundError, ValueError):
+        img = None
+    try:
+        return build_figures(img, results)
+    except Exception as exc:  # a figure must never block the report
+        logger.warning("Report figures failed: %s", exc)
+        return {}
+
+
+def _pdf_figure(figs: dict | None, key: str, styles: dict, width: float = 15 * cm) -> list:
+    data = (figs or {}).get(key)
+    if not data:
+        return []
+    from reportlab.lib.utils import ImageReader
+    w, h = ImageReader(io.BytesIO(data)).getSize()
+    img = Image(io.BytesIO(data), width=width, height=width * h / w)
+    return [Spacer(1, 2 * mm), img, Paragraph(f"<i>{html.escape(CAPTIONS[key])}</i>", styles["body"]),
+            Spacer(1, 3 * mm)]
+
+
+def _docx_figure(doc, figs: dict | None, key: str, width_cm: float = 15) -> None:
+    data = (figs or {}).get(key)
+    if not data:
+        return
+    from docx.shared import Cm
+    doc.add_picture(io.BytesIO(data), width=Cm(width_cm))
+    cap = doc.add_paragraph(CAPTIONS[key])
+    if cap.runs:
+        cap.runs[0].italic = True
+
+
+def _b64(figs: dict | None, key: str) -> str:
+    data = (figs or {}).get(key)
+    if not data:
+        return ""
+    mime = "image/jpeg" if data[:2] == b"\xff\xd8" else "image/png"
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+
+def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | None = None) -> Path:
     """Build a multi-page PDF report using reportlab."""
     styles = _build_styles()
     results = _escape_tree(results)
@@ -559,6 +646,8 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
         ))
         story.append(Spacer(1, 3 * mm))
 
+    story.extend(_pdf_figure(figs, "representational", styles))
+
     # Interpretation
     interp_text = _safe_get(rep, "interpretation", default="")
     if interp_text:
@@ -658,6 +747,9 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
                 styles_dict=styles,
             ))
             story.append(Spacer(1, 3 * mm))
+
+    story.extend(_pdf_figure(figs, "interactive", styles))
+    story.extend(_pdf_figure(figs, "interactive_diagram", styles))
 
     # Interactive interpretation
     inter_interp = _safe_get(inter, "interpretation", default="")
@@ -798,11 +890,27 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
             ))
             story.append(Spacer(1, 3 * mm))
 
+    story.extend(_pdf_figure(figs, "compositional", styles))
+    story.extend(_pdf_figure(figs, "composition_diagram", styles, width=12 * cm))
+
     # Compositional interpretation
     comp_interp = _safe_get(comp, "interpretation", default="")
     if comp_interp:
         story.append(Paragraph("Interpretation", styles["heading2"]))
         story.append(Paragraph(comp_interp, styles["interpretation"]))
+
+    m_lines = materiality_lines(results)
+    if comp.get("colour_profile") or m_lines:
+        story.append(Paragraph("Colour and materiality", styles["heading1"]))
+        story.append(_section_separator())
+        story.extend(_pdf_figure(figs, "colour_strip", styles, width=12 * cm))
+        if comp.get("colour_profile"):
+            story.append(Paragraph("Distinctive features of colour (Ch. 7)", styles["heading2"]))
+            story.append(_make_table(["Feature", "Score", "Scale"], colour_rows(comp), styles_dict=styles))
+        if m_lines:
+            story.append(Paragraph("Materiality (Ch. 7)", styles["heading2"]))
+            for line in m_lines:
+                story.append(Paragraph(line, styles["body"]))
 
     # ------------------------------------------------------------------
     # 6. Full Interpretation
@@ -850,7 +958,7 @@ def _build_pdf(image_id: str, results: dict, output_path: Path) -> Path:
 # DOCX builder
 # ---------------------------------------------------------------------------
 
-def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
+def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | None = None) -> Path:
     """Build a DOCX report using python-docx."""
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -927,6 +1035,8 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
             row[2].text = "Yes" if p.get("is_human") else "No"
             row[3].text = "Yes" if p.get("is_animal") else "No"
 
+    _docx_figure(doc, figs, "representational")
+
     interp_text = _safe_get(rep, "interpretation", default="")
     if interp_text:
         doc.add_heading("Interpretation", level=2)
@@ -988,6 +1098,9 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
                 row[1].text = _fmt(val)
                 row[2].text = level
 
+    _docx_figure(doc, figs, "interactive")
+    _docx_figure(doc, figs, "interactive_diagram")
+
     inter_interp = _safe_get(inter, "interpretation", default="")
     if inter_interp:
         doc.add_heading("Interpretation", level=2)
@@ -1034,10 +1147,31 @@ def _build_docx(image_id: str, results: dict, output_path: Path) -> Path:
             f"Waypoints: {len(reading_path.get('waypoints', []))}"
         )
 
+    _docx_figure(doc, figs, "compositional")
+    _docx_figure(doc, figs, "composition_diagram", 12)
+
     comp_interp = _safe_get(comp, "interpretation", default="")
     if comp_interp:
         doc.add_heading("Interpretation", level=2)
         doc.add_paragraph(comp_interp)
+
+    m_lines = materiality_lines(results)
+    if comp.get("colour_profile") or m_lines:
+        doc.add_heading("Colour and materiality", level=1)
+        _docx_figure(doc, figs, "colour_strip", 12)
+        if comp.get("colour_profile"):
+            doc.add_heading("Distinctive features of colour (Ch. 7)", level=2)
+            table = doc.add_table(rows=1, cols=3)
+            table.style = "Light Grid Accent 1"
+            for cell, h in zip(table.rows[0].cells, ("Feature", "Score", "Scale")):
+                cell.text = h
+            for row in colour_rows(comp):
+                for cell, v in zip(table.add_row().cells, row):
+                    cell.text = v
+        if m_lines:
+            doc.add_heading("Materiality (Ch. 7)", level=2)
+            for line in m_lines:
+                doc.add_paragraph(line)
 
     # ------------------------------------------------------------------
     # 6. Full Interpretation
@@ -1104,6 +1238,8 @@ _HTML_TEMPLATE = """\
   .title-block p { color: #666; }
   .thumbnail { text-align: center; margin: 1.5em 0; }
   .thumbnail img { max-width: 400px; border: 1px solid #ddd; border-radius: 4px; }
+  figure { margin: 1.2em 0; } figure img { max-width: 100%; border: 1px solid #ddd; border-radius: 4px; }
+  figcaption { font-style: italic; color: #555; font-size: 0.9em; margin-top: 0.3em; }
   .swatch { display: inline-block; width: 40px; height: 24px; border: 1px solid #999;
              border-radius: 3px; vertical-align: middle; margin-right: 6px; }
   .ref { font-style: italic; margin: 2em 0; }
@@ -1155,6 +1291,7 @@ _HTML_TEMPLATE = """\
 </table>
 {% endif %}
 
+{% if figs.representational %}<figure><img src="{{ figs.representational }}" alt=""><figcaption>{{ captions.representational }}</figcaption></figure>{% endif %}
 {% if rep.get('interpretation') %}
 <h2>Interpretation</h2>
 <div class="interpretation">{{ rep.interpretation }}</div>
@@ -1198,6 +1335,8 @@ _HTML_TEMPLATE = """\
 </table>
 {% endif %}
 
+{% if figs.interactive %}<figure><img src="{{ figs.interactive }}" alt=""><figcaption>{{ captions.interactive }}</figcaption></figure>{% endif %}
+{% if figs.interactive_diagram %}<figure><img src="{{ figs.interactive_diagram }}" alt=""><figcaption>{{ captions.interactive_diagram }}</figcaption></figure>{% endif %}
 {% if inter.get('interpretation') %}
 <h2>Interpretation</h2>
 <div class="interpretation">{{ inter.interpretation }}</div>
@@ -1249,9 +1388,26 @@ _HTML_TEMPLATE = """\
    | <strong>Waypoints:</strong> {{ comp.reading_path.get('waypoints', [])|length }}</p>
 {% endif %}
 
+{% if figs.compositional %}<figure><img src="{{ figs.compositional }}" alt=""><figcaption>{{ captions.compositional }}</figcaption></figure>{% endif %}
+{% if figs.composition_diagram %}<figure><img src="{{ figs.composition_diagram }}" alt=""><figcaption>{{ captions.composition_diagram }}</figcaption></figure>{% endif %}
 {% if comp.get('interpretation') %}
 <h2>Interpretation</h2>
 <div class="interpretation">{{ comp.interpretation }}</div>
+{% endif %}
+{% endif %}
+
+{% if colour_rows or materiality_lines %}
+<h1>Colour and materiality</h1>
+{% if figs.colour_strip %}<figure><img src="{{ figs.colour_strip }}" alt=""><figcaption>{{ captions.colour_strip }}</figcaption></figure>{% endif %}
+{% if colour_rows %}
+<h2>Distinctive features of colour (Ch. 7)</h2>
+<table><tr><th>Feature</th><th>Score</th><th>Scale</th></tr>
+{% for r in colour_rows %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if materiality_lines %}
+<h2>Materiality (Ch. 7)</h2>
+{% for line in materiality_lines %}<p>{{ line }}</p>{% endfor %}
 {% endif %}
 {% endif %}
 
@@ -1279,7 +1435,7 @@ _HTML_TEMPLATE = """\
 """
 
 
-def _build_html(image_id: str, results: dict, output_path: Path) -> Path:
+def _build_html(image_id: str, results: dict, output_path: Path, figs: dict | None = None) -> Path:
     """Build an HTML report using Jinja2."""
     from jinja2 import Environment
 
@@ -1302,6 +1458,11 @@ def _build_html(image_id: str, results: dict, output_path: Path) -> Path:
         modality_word=localise("Modality"),
         comp_type_word=localise(str((results.get("compositional") or {}).get("composition_type", "N/A"))),
         review_note=REVIEW_NOTE,
+        figs={k: _b64(figs, k) for k in CAPTIONS},
+        captions=CAPTIONS,
+        colour_rows=(colour_rows(results.get("compositional") or {})
+                     if (results.get("compositional") or {}).get("colour_profile") else []),
+        materiality_lines=materiality_lines(results),
     )
 
     output_path.write_text(html_content, encoding="utf-8")
@@ -1338,6 +1499,8 @@ async def generate_report(
     """
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
+    figs = await run_in_threadpool(_figures_for, image_id, results)
+
     report_id = uuid.uuid4().hex[:12]
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
@@ -1345,15 +1508,15 @@ async def generate_report(
         case "pdf":
             filename = f"semiovis_report_{timestamp}_{report_id}.pdf"
             output_path = REPORT_DIR / filename
-            return _build_pdf(image_id, results, output_path)
+            return _build_pdf(image_id, results, output_path, figs)
         case "docx":
             filename = f"semiovis_report_{timestamp}_{report_id}.docx"
             output_path = REPORT_DIR / filename
-            return _build_docx(image_id, results, output_path)
+            return _build_docx(image_id, results, output_path, figs)
         case "html":
             filename = f"semiovis_report_{timestamp}_{report_id}.html"
             output_path = REPORT_DIR / filename
-            return _build_html(image_id, results, output_path)
+            return _build_html(image_id, results, output_path, figs)
         case _:
             raise ValueError(
                 f"Unsupported report format: {format!r}. "

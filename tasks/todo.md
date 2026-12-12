@@ -124,7 +124,13 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - Risultati: pytest 150, vitest 14, tsc/ruff/build puliti, eval annotato invariato 47/60. Prova nel browser (Pissarro): profilo colore in 2ª e 3ª ed. con pagine giuste, tecnologia suggerita "recording" corretta a mano in Hand + superficie canvas, finita nei quattro export; PNG a piena risoluzione (800×658); in 3ª ed. la composizione circular diventa centre–margin
 - Limiti dichiarati: trasparenza non misurata; un dipinto riprodotto risulta "recording" (va confermato dall'analista); il profilo colore non entra ancora nel testo d'interpretazione né nel report; Excel non aggiunto (il CSV si apre in Excel, nessuna nuova dipendenza)
 
-**Seconda tranche** — progetti SQLite, batch di cartelle, confronto affiancato, report con overlay e diagrammi di riferimento
+**Seconda tranche — report, cartelle, confronto, progetti** ✅
+- [x] Report PDF/DOCX/HTML: immagine con gli overlay di ogni metafunzione (disegnati dal backend, JPEG), diagramma delle scelte interattive e dello spazio visivo disegnati da SemioVis (non riproduzioni delle figure del libro) con la posizione dell'immagine evidenziata, sezione "Colour and materiality"
+- [x] Aggiunta di una cartella intera (immagini in ordine di nome, altri file ignorati) con analisi in lotto in background
+- [x] Confronto affiancato di due immagini nella vista Corpus (etichette diverse in grassetto); colore e produzione anche nella scheda "Across"
+- [x] Progetto in un file `.semiovis.json` (immagini in base64, risultati, revisione, modifiche, testi riscritti; mai le chiavi) da salvare e riaprire: sostituisce SQLite (più semplice, condivisibile con un secondo codificatore, nessuna dipendenza)
+- Risultati: pytest 156, vitest 16, tsc/ruff/build puliti, eval 47/60. Prova nel browser: cartella con 2 immagini + un .txt (ordine numerico, lotto analizzato), confronto (4 di 9 etichette diverse), salva/riapri progetto (risultati ripristinati senza rianalisi, nessuna chiave nel file), report HTML con 5 figure e sezione colore/materialità
+- Limiti: aprire un progetto aggiunge le immagini alla sessione (non la sostituisce) e ne adotta le impostazioni d'analisi; il messaggio "altri file ignorati" non resta visibile dopo l'aggiunta dalla schermata iniziale; non provati nell'app desktop
 
 ### F6 — Rilascio
 - [ ] README/guida utente, `docs/theory.md` (mappa implementazione ↔ capitoli)
