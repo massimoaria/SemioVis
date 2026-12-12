@@ -133,9 +133,10 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - Limiti: aprire un progetto aggiunge le immagini alla sessione (non la sostituisce) e ne adotta le impostazioni d'analisi; il messaggio "altri file ignorati" non resta visibile dopo l'aggiunta dalla schermata iniziale; non provati nell'app desktop
 
 ### F6 — Rilascio
-- [ ] README/guida utente, `docs/theory.md` (mappa implementazione ↔ capitoli)
-- [ ] CLAUDE.md aggiornato alla nuova architettura
-- [ ] Release v2.0.0 firmata per mac arm64 e win x64
+- [x] README riscritto (v2: offline, revisione, corpus, modelli, sviluppo), `docs/user-guide.md`, `docs/theory.md` (ogni etichetta → regola → pagine 2ª e 3ª ed., soglie non date dal libro marcate come scelte implementative), `.env.example` aggiornato, file LICENSE (MIT)
+- [x] CLAUDE.md riscritto sull'architettura v2 (la specifica v1 resta nella storia git), con le regole del progetto (commit solo a nome del proprietario)
+- [x] Versione 2.0.0 in tauri.conf.json, Cargo.toml, backend e frontend
+- [ ] Release v2.0.0 per mac arm64 e win x64: tag `v2.0.0` → la CI crea una release in bozza; pubblicazione su richiesta del proprietario. Senza firma del codice (decisione F0) e senza updater
 
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione

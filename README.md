@@ -1,231 +1,142 @@
 # SemioVis
 
-**Visual Social Semiotics Analysis Tool**
+**Visual social semiotics on your desktop.** SemioVis reads an image with the
+visual grammar of Kress & van Leeuwen's *Reading Images*, proposes a coding of
+its representational, interactive and compositional meanings, its colour and
+its materiality, and lets you confirm or correct every label before exporting
+a report or a dataset.
 
-SemioVis is a cross-platform application that performs automated semiotic analysis of images based on the analytical framework from:
+> Kress, G., & van Leeuwen, T. (2021). *Reading Images: The Grammar of Visual Design* (3rd ed.). Routledge.
+> The 2nd edition (2006) is also supported: choose it in Settings.
 
-> Kress, G., & van Leeuwen, T. (2006). *Reading Images: The Grammar of Visual Design* (2nd ed.). Routledge.
+- **Offline**: all analysis runs on your computer. No account, no internet,
+  no API key needed.
+- **Analyst in the loop**: every automatic label can be confirmed or changed;
+  participants, vectors and eyelines can be drawn on the image; reports show
+  which labels you set.
+- **Corpus work**: add whole folders, analyse in batch, compare images, export
+  CSV/JSON for R or Python, save projects to share with a second coder.
+- **Transparent rules**: each label follows a stated rule with page references
+  for both editions ([docs/theory.md](docs/theory.md)).
 
-It extracts visual features using computer vision and machine learning, then interprets them through the three fundamental dimensions of visual grammar: **Representational**, **Interactive**, and **Compositional** meaning.
+## Download
 
----
+From the [Releases](../../releases) page:
 
-## Who is SemioVis for?
-
-- **Researchers** in visual communication, media studies, multimodal discourse analysis, and social semiotics who need reproducible, data-driven image analysis
-- **Students and educators** in communication, journalism, cultural studies, and linguistics who want to learn and teach Kress & van Leeuwen's framework with hands-on tools
-- **Media analysts and content strategists** who evaluate how images construct meaning in advertising, news, branding, and public communication
-- **Digital humanities scholars** working with large visual corpora who need scalable, consistent analytical workflows
-
----
-
-## Analytical Framework
-
-SemioVis implements the three metafunctions of visual grammar as described in *Reading Images* (2006):
-
-### Representational Analysis (Ch. 2--3)
-
-Identifies **what is being depicted** and the relationships between visual participants.
-
-| Feature | Description | Reference |
-|---|---|---|
-| Narrative vs Conceptual | Classifies whether the image tells a story (vectors, action) or presents concepts (taxonomy, symbolism) | Ch. 2--3 |
-| Narrative subtypes | Transactional, non-transactional, bidirectional, reactional, mental, verbal, conversion | pp. 66--75 |
-| Conceptual subtypes | Classificational, analytical, symbolic | pp. 79--105 |
-| Vector detection | Hough line detection to identify action vectors connecting participants | p. 74 |
-| Participant identification | Object and person detection with role assignment (Actor, Goal, Reacter, Phenomenon) | pp. 74--75 |
-
-### Interactive Analysis (Ch. 4--5)
-
-Analyses **the relationship between the image and its viewer**.
-
-| Feature | Description | Reference |
-|---|---|---|
-| Contact (Demand/Offer) | Gaze direction of represented participants: direct gaze = Demand, averted = Offer | p. 117 |
-| Social distance | Body-based framing mapped to Hall's proxemics: intimate, personal, social, public | pp. 124--128 |
-| Attitude (Involvement) | Horizontal angle: frontal = involvement, oblique = detachment | p. 136 |
-| Power (Vertical angle) | High angle = viewer power, eye level = equality, low angle = subject power | p. 140 |
-| Modality profile | 8 independent scales: colour saturation, colour differentiation, colour modulation, contextualization, representation detail, depth, illumination, brightness | pp. 160--163 |
-| Coding orientation | Interpretation of modality relative to naturalistic, sensory, technological, or abstract standards | pp. 165--166 |
-| Emotion recognition | 7 basic emotions per detected face (neutral, happiness, surprise, sadness, anger, disgust, fear, contempt) | -- |
-
-### Compositional Analysis (Ch. 6)
-
-Examines **how visual elements are arranged** to create coherent meaning.
-
-| Feature | Description | Reference |
-|---|---|---|
-| Information value | Given/New (left--right), Ideal/Real (top--bottom), Centre/Margin zones | pp. 179--197 |
-| Composition type | Centred (circular, triptych, centre-margin) vs Polarized (given-new, ideal-real axes) | pp. 194--210 |
-| Salience | Saliency map computation (spectral residual or Itti-Koch) with per-zone visual weight | p. 202 |
-| Framing | Connection vs disconnection analysis: frame lines, empty space, colour discontinuities, visual rhymes | pp. 203--204 |
-| Reading path | Predicted visual scanning order based on salience peaks (linear, circular, Z-pattern, spiral) | pp. 204--208 |
-| Colour palette | Dominant colours via k-means clustering with zone associations and temperature classification | Ch. 5--6 |
-| RTL support | Given/New axis reversal for right-to-left reading cultures (Arabic, Hebrew) | p. 181 |
-
----
-
-## Features
-
-### Offline-first architecture
-All core analysis runs locally with no internet connection and no API keys required. The app bundles permissively licensed ONNX models (~180 MB total; see `backend/models/README.md`):
-
-| Model | Size | Purpose | Licence |
-|---|---|---|---|
-| YOLOX-s | 36 MB | Object detection (80 COCO classes) | Apache-2.0 |
-| RTMO-s | 40 MB | Persons and body keypoints for social distance | Apache-2.0 |
-| YuNet | 0.2 MB | Faces and landmarks, head pose | MIT |
-| FER+ | 35 MB | Facial expression recognition | MIT |
-| MiDaS v2.1 small | 67 MB | Monocular depth estimation | MIT |
-
-### Optional LLM interpretation
-When API keys are provided, SemioVis generates rich academic prose contextualising the extracted features. The interpretation cascade tries each backend in order until one succeeds:
-
-1. **OpenAI GPT-4o** -- best quality (paid)
-2. **Google Gemini 2.0 Flash** -- excellent quality, free tier (15 RPM, 1M tokens/day)
-3. **Mistral Pixtral** -- good quality, free tier available
-4. **Rule-based local** -- always available, deterministic, academically correct
-
-### Interactive visualisations
-- **Vector overlay** -- detected action vectors colour-coded by direction (horizontal, vertical, diagonal)
-- **Gaze overlay** -- face bounding boxes with Demand (red) / Offer (grey) classification
-- **8-axis modality radar** -- Plotly.js radar chart showing the full modality profile, not a single score
-- **Semiotic grid** -- colour-coded spatial zones with information value labels (Given, New, Ideal, Real, Centre, Margin)
-- **Saliency heatmap** -- toggleable semi-transparent overlay with blue-to-red colour scale
-- **Reading path** -- animated polyline connecting salience waypoints in predicted scanning order
-- **Colour palette** -- extracted dominant colours with proportions and zone associations
-
-### Report generation
-Export complete analysis as **PDF** or **DOCX** including annotated images, charts, quantitative tables, semiotic interpretation, and bibliographic reference.
-
-### Cross-platform deployment
-- **Desktop** (macOS, Windows, Linux) -- native app via Tauri v2, bundles the backend as a sidecar process
-- **SaaS / Web** -- Docker Compose deployment with Celery + Redis for async task processing
-
----
-
-## Installation
-
-### Desktop app
-
-Download the latest release for your platform from the [Releases](../../releases) page:
-
-| Platform | Format |
+| Platform | File |
 |---|---|
-| macOS (Apple Silicon) | `.dmg` |
-| macOS (Intel) | `.dmg` |
-| Linux | `.AppImage`, `.deb` |
-| Windows | `.msi`, `.exe` |
+| macOS, Apple Silicon (macOS 14+) | `SemioVis_<version>_aarch64.dmg` |
+| Windows x64 | `SemioVis_<version>_x64-setup.exe` |
 
-**macOS: first launch setup**
+The app is not code-signed yet. On macOS, double-click **Install
+SemioVis.command** in the DMG (or run `xattr -cr /Applications/SemioVis.app`);
+on Windows, choose **More info → Run anyway** if SmartScreen warns.
 
-Since SemioVis is not signed with an Apple Developer certificate, macOS will block it by default. After copying SemioVis.app to your Applications folder:
+How to use it: **[docs/user-guide.md](docs/user-guide.md)**.
 
-**Option A** -- Double-click the `Install SemioVis.command` script included in the DMG. It removes the quarantine flag automatically.
+## What it analyses
 
-**Option B** -- Run this command in Terminal:
+| Metafunction | Labels | Chapter |
+|---|---|---|
+| Representational | Narrative (transactional, non-transactional, bidirectional, reactional, event) or conceptual (classificational, analytical, symbolic) structure; vectors; participant roles | Ch. 2–3 |
+| Interactive | Demand / offer; social distance from body framing; vertical and horizontal angle; modality (validity) profile on 8 markers under four coding orientations | Ch. 4–5 |
+| Compositional | Centred (centre–margin, triptych, circular in the 2nd ed.) or polarized (Given–New, Ideal–Real); salience; framing; reading path; right-to-left reading | Ch. 6 |
+| Colour | Value, saturation, purity, modulation, differentiation, hue (and luminosity, 3rd ed.) for the image and each palette colour | Ch. 7 |
+| Materiality | Suggested production technology (hand, recording, synthesizing); surface recorded by the analyst | Ch. 7 |
+
+Mental, speech/verbal and conversion processes are set by the analyst. Ch. 8
+(*The third dimension*) and image–text relations are not covered.
+
+## Exports
+
+- Reports in **PDF**, **Word** and **HTML**, with the image and its overlays,
+  reference diagrams drawn by SemioVis, interpretation and the analyst's
+  review.
+- **CSV** per image, per participant and per zone; **JSON** of the corpus;
+  **PNG** of the image with the visible overlays.
+- **Project files** (`.semiovis.json`): images, results and review in one file.
+
+## Interpretation text
+
+Each analysis comes with a short academic text, written by the first
+available of: a local language model (Qwen3.5 4B or 2B, Apache-2.0, optional
+download inside the app); a cloud model with your own key (Claude, OpenAI,
+Gemini, Mistral); built-in rules (always available). Keys are kept in the
+system credential store.
+
+## Models
+
+All bundled weights are Apache-2.0 or MIT (details and sources in
+[backend/models/README.md](backend/models/README.md)):
+
+| Model | Purpose | Licence |
+|---|---|---|
+| YOLOX-s | Participants (80 COCO classes) | Apache-2.0 |
+| RTMO-s | Bodies and keypoints (social distance, angles, arm vectors) | Apache-2.0 |
+| YuNet | Faces and landmarks (gaze, head pose) | MIT |
+| FER+ | Facial expression | MIT |
+| MiDaS v2.1 small | Depth | MIT |
+| UNISAL *(optional)* | Learned saliency | Apache-2.0 |
+
+## Accuracy
+
+On an annotated set of 18 public-domain images, 78% of automatic labels
+(47 of 60 fields) match an acceptable value (`tests/annotated_eval.py`). The
+set has a single coder. Treat automatic labels as a first coding.
+
+## Development
+
+Requirements: Python 3.12, Node.js 20, Rust (stable), [uv](https://docs.astral.sh/uv/).
+
 ```bash
-xattr -cr /Applications/SemioVis.app
-```
-
-**Option C** -- Right-click SemioVis.app, select "Open", then click "Open" again in the dialog. macOS will remember your choice for future launches.
-
-### Development setup
-
-**Prerequisites:** Python 3.11+, Node.js 20+, Rust (for Tauri), CMake, OpenCV, Eigen3
-
-```bash
-# Clone
 git clone https://github.com/massimoaria/SemioVis.git
 cd SemioVis
 
 # Backend
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python models/download_models.py          # download ML models (~55 MB)
-uvicorn main:app --reload --port 8000 &
+uv venv --python 3.12 .venv312
+uv pip install --python .venv312/bin/python -r backend/requirements.txt pytest
+.venv312/bin/python backend/models/download_models.py   # ~180 MB, SHA-256 checked
+cd backend && ../.venv312/bin/python -m uvicorn main:app --port 8000 &
 
-# Frontend
-cd ../frontend
-npm install
-npm run dev                               # opens at http://localhost:5173
-
-# (Optional) Build C++ core for faster analysis
-cd ../backend/cpp
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc || sysctl -n hw.ncpu)
+# Frontend (http://localhost:5173)
+cd ../frontend && npm install && npx vite
 ```
 
-### Docker (SaaS)
+Tests:
 
 ```bash
-docker-compose up --build
-# Frontend: http://localhost:3000
-# API docs: http://localhost:8000/docs
+cd backend && ../.venv312/bin/python -m pytest ../tests -q
+cd ../frontend && npx tsc --noEmit && npx vitest run
+.venv312/bin/python tests/annotated_eval.py
 ```
 
----
+Desktop build: `desktop/build-scripts/build.sh` (macOS) mirrors the CI
+workflow `.github/workflows/build-desktop.yml`, which builds macOS arm64 and
+Windows x64 on every `v*` tag and attaches them to a draft release.
 
-## Configuration
-
-All API keys are **optional**. Copy `.env.example` to `.env` and fill in only what you need:
-
-```bash
-# LLM interpretation (pick one or none for rule-based output)
-GEMINI_API_KEY=...       # FREE: Google AI Studio
-OPENAI_API_KEY=...       # Paid: OpenAI
-MISTRAL_API_KEY=...      # Free tier: Mistral
-
-# Vision detection (default is local YOLO + MediaPipe)
-GOOGLE_VISION_KEY=...    # Google Cloud Vision
-AWS_ACCESS_KEY_ID=...    # AWS Rekognition
-AWS_SECRET_ACCESS_KEY=...
-```
-
-Settings can also be configured from the in-app Settings panel, which persists API keys and analysis preferences (saliency method, grid size, coding orientation, reading direction) in the browser.
-
----
-
-## API
-
-The FastAPI backend auto-generates interactive documentation at `/docs` (Swagger UI) and `/redoc`.
-
-Key endpoints:
+### Architecture
 
 ```
-POST /api/upload                      Upload an image
-POST /api/analyse/representational    Narrative/conceptual structure
-POST /api/analyse/interactive         Contact, distance, attitude, modality
-POST /api/analyse/compositional       Information value, salience, framing
-POST /api/analyse/full                All three analyses combined
-POST /api/report                      Generate PDF/DOCX report
+desktop/src-tauri   Tauri v2 shell (Rust): starts the backend with a per-launch token
+backend/            FastAPI (Python 3.12), frozen with PyInstaller
+  core/vision.py      image measures (saliency, lines, colour, zones)
+  core/heuristics/    the book's rules, as pure functions with tests
+  core/local_models.py  ONNX models via onnxruntime
+  core/interpretation.py  local LLM -> cloud keys -> rules
+  core/report_*.py    PDF / DOCX / HTML reports and figures
+frontend/           React 18 + TypeScript + Vite + Tailwind + zustand + Konva
+docs/               user guide and theory map
+tests/              pytest, annotated evaluation set
 ```
 
----
+The API listens on 127.0.0.1 only. Interactive API docs at
+`http://localhost:8000/docs` in development.
 
-## Technology stack
+## Citation
 
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 18, TypeScript, Vite, TailwindCSS, shadcn/ui, Zustand, Plotly.js, Konva.js |
-| **Backend** | Python 3.11, FastAPI, Pydantic v2, OpenCV, NumPy, Pillow |
-| **ML models** | ONNX Runtime: YOLOX, RTMO, YuNet, FER+, MiDaS |
-| **Desktop** | Tauri v2 (Rust), PyInstaller |
-| **Infrastructure** | Docker, Nginx, Redis, Celery |
-
----
-
-## Reference
-
-This application implements the analytical framework from:
-
-Kress, G., & van Leeuwen, T. (2006). *Reading Images: The Grammar of Visual Design* (2nd ed.). Routledge.
-
-All classification rules, thresholds, and terminology in the codebase are annotated with specific page references to this text.
-
----
+If you use SemioVis in research, please cite *Reading Images* for the
+framework, and this repository for the software.
 
 ## License
 
-MIT
+[MIT](LICENSE). Model weights keep their own licences (Apache-2.0 / MIT).
