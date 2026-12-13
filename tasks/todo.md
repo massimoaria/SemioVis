@@ -137,7 +137,7 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [x] CLAUDE.md riscritto sull'architettura v2 (la specifica v1 resta nella storia git), con le regole del progetto (commit solo a nome del proprietario)
 - [x] Versione 2.0.0 in tauri.conf.json, Cargo.toml, backend e frontend
 - [x] Release v2.0.0 in bozza: tag `v2.0.0` (8451cae), CI verde, DMG macOS arm64 (336 MB) e setup Windows x64 (253 MB) allegati, note di rilascio scritte. Senza firma del codice e senza updater
-- [ ] Pubblicare la bozza (a cura del proprietario, dopo una prova degli installer)
+- [x] Release v2.0.0 pubblicata il 13/12/2026 (Latest): https://github.com/massimoaria/SemioVis/releases/tag/v2.0.0
 
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
