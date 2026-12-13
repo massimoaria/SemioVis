@@ -136,6 +136,26 @@ def compositional_overlay(img_rgb: np.ndarray, comp: dict) -> bytes | None:
     return _jpeg(im)
 
 
+def verbal_overlay(img_rgb: np.ndarray, comp: dict) -> bytes | None:
+    """The text blocks found by OCR, numbered in reading order."""
+    v = (comp or {}).get("verbal_text") or {}
+    if not v.get("has_text") or not v.get("blocks"):
+        return None
+    im = _base(img_rgb)
+    d = ImageDraw.Draw(im)
+    W, H = im.size
+    lw, fs = max(2, W // 400), max(11, W // 70)
+    for i, b in enumerate(v["blocks"], 1):
+        pts = [(x * W, y * H) for x, y in b.get("quad") or []]
+        if len(pts) < 3:
+            x1, y1, x2, y2 = b["bbox"]
+            pts = [(x1 * W, y1 * H), (x2 * W, y1 * H), (x2 * W, y2 * H), (x1 * W, y2 * H)]
+        d.line([*pts, pts[0]], fill=(255, 255, 255), width=lw + 2)
+        d.line([*pts, pts[0]], fill=VIOLET, width=lw)
+        _label(d, (pts[0][0], max(0, pts[0][1] - fs - 6)), str(i), VIOLET, fs)
+    return _jpeg(im)
+
+
 # ---------------------------------------------------------------- diagrams
 
 def _option_row(d, x, y, w, title, options, chosen, colour, fs):
@@ -247,6 +267,7 @@ def build_figures(img_rgb: np.ndarray | None, results: dict) -> dict[str, bytes]
         out["representational"] = representational_overlay(img_rgb, rep)
         out["interactive"] = interactive_overlay(img_rgb, inter)
         out["compositional"] = compositional_overlay(img_rgb, comp)
+        out["verbal"] = verbal_overlay(img_rgb, comp)
     return {k: v for k, v in out.items() if v}
 
 
@@ -257,5 +278,6 @@ CAPTIONS = {
     "interactive_diagram": "Interactive meanings: the options of each system, with this image's choice filled (drawn by SemioVis after Ch. 4).",
     "composition_diagram": "Dimensions of visual space, with this image's structure filled (drawn by SemioVis after Ch. 6).",
     "colour_strip": "Dominant colours in proportion.",
+    "verbal": "Blocks of verbal text found by OCR, numbered in reading order.",
 }
 

@@ -203,4 +203,34 @@ def _interpret_compositional(data: dict) -> str:
         }.get(shape, f"a {shape.replace('_', ' ')}")
         parts.append(f"The predicted reading path follows {described} pattern.")
 
+    parts.extend(_verbal_sentences(data.get("verbal_text")))
     return " ".join(parts)
+
+
+def _verbal_sentences(v: dict | None) -> list[str]:
+    """Verbal text as an element of the composition (Ch. 6); nothing when there is none."""
+    if not v:
+        return []
+    out = [f"The image contains verbal text (about {round(v['text_share'] * 100)}% of its area)."]
+    ir = v.get("ideal_real")
+    if ir == "image_ideal_text_real":
+        out.append("The picture sits above the text: the visual is the Ideal and the text, as Real, "
+                   "elaborates it, as in many adverts.")
+    elif ir == "text_ideal_image_real":
+        out.append("The text sits above the picture: the verbal plays the lead role as Ideal and the "
+                   "picture gives the Real.")
+    gn = v.get("given_new")
+    if gn == "image_given_text_new":
+        out.append("The picture is on the left and the text on the right: the picture is Given, the text New.")
+    elif gn == "text_given_image_new":
+        out.append("The text is on the left and the picture on the right: the text is Given, the picture New.")
+    fr = v.get("framing")
+    if fr:
+        out.append({
+            "segregated": "A line separates text and picture (segregation).",
+            "separated": "Empty space separates text and picture.",
+            "integrated": "The text is set over the picture: the two are integrated in one space.",
+        }[fr])
+    if v.get("most_salient") == "text":
+        out.append("The most salient element is verbal.")
+    return out

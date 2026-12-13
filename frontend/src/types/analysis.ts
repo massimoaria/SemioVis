@@ -3,7 +3,7 @@
 /** The three metafunctions (Kress & van Leeuwen, 2006, ch. 2-6). */
 export type Meta = 'representational' | 'interactive' | 'compositional'
 /** Inspector tabs: the metafunctions plus colour, which cuts across them. */
-export type InspectorTab = Meta | 'colour' | 'materiality'
+export type InspectorTab = Meta | 'colour' | 'materiality' | 'text'
 
 export interface ImageMeta {
   image_id: string
@@ -163,6 +163,28 @@ export interface ReadingPath {
   is_linear: boolean
 }
 
+/** A block of verbal text found by OCR (normalised coordinates). */
+export interface TextBlock {
+  bbox: [number, number, number, number]
+  quad: [number, number][]
+  text: string
+  confidence: number
+  det_score: number
+}
+
+/** Verbal text as an element of composition (ch. 6). */
+export interface VerbalText {
+  /** False when the OCR model is not installed. */
+  available: boolean
+  has_text: boolean
+  blocks: TextBlock[]
+  text_share: number
+  ideal_real?: 'image_ideal_text_real' | 'text_ideal_image_real' | 'none' | null
+  given_new?: 'image_given_text_new' | 'text_given_image_new' | 'none' | null
+  framing?: 'segregated' | 'separated' | 'integrated' | null
+  salience?: 'text' | 'image' | null
+}
+
 export interface CompositionalResult {
   composition_type: 'centred' | 'polarized'
   centred_subtype?: string | null
@@ -177,6 +199,7 @@ export interface CompositionalResult {
   dominant_structure: string
   colour_profile?: ColourProfile | null
   materiality?: Materiality | null
+  verbal_text?: VerbalText | null
   interpretation: string
 }
 

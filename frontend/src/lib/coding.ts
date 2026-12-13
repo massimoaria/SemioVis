@@ -15,7 +15,7 @@ export type Level = 'nominal' | 'ordinal'
 export interface FieldDef {
   id: string
   label: string
-  meta: Meta | 'materiality'
+  meta: Meta | 'materiality' | 'text'
   level: Level
   /** Scale order of an ordinal field. */
   order?: string[]
@@ -40,7 +40,17 @@ export const FIELDS: FieldDef[] = [
   { id: 'comp.path', label: 'Reading path', meta: 'compositional', level: 'nominal', auto: true },
   { id: 'mat.technology', label: 'Production technology', meta: 'materiality', level: 'nominal', auto: true },
   { id: 'mat.surface', label: 'Surface', meta: 'materiality', level: 'nominal', auto: false },
+  { id: 'txt.ideal_real', label: 'Text and picture: Ideal–Real', meta: 'text', level: 'nominal', auto: true },
+  { id: 'txt.given_new', label: 'Text and picture: Given–New', meta: 'text', level: 'nominal', auto: true },
+  { id: 'txt.framing', label: 'Text and picture: framing', meta: 'text', level: 'nominal', auto: true },
+  { id: 'txt.salience', label: 'Most salient: text or picture', meta: 'text', level: 'nominal', auto: true },
+  { id: 'txt.status', label: 'Image–text status', meta: 'text', level: 'nominal', auto: false },
+  { id: 'txt.logic', label: 'Image–text relation', meta: 'text', level: 'nominal', auto: false },
+  { id: 'txt.barthes', label: 'Anchorage or relay', meta: 'text', level: 'nominal', auto: false },
 ]
+
+/** Fields only analysts code (the app gives no value). */
+const ANALYST_ONLY = FIELDS.filter((f) => !f.auto).map((f) => f.id)
 
 /** Secondary units: the gaze of each face, matched across coders by box overlap. */
 export const GAZE_FIELD: FieldDef = {
@@ -74,6 +84,8 @@ function codesOf(e: Reviewable): Codes {
   const int = effective(e, 'interactive') as InteractiveResult | null
   const comp = effective(e, 'compositional') as CompositionalResult | null
   const surface = e.overrides['mat.surface']
+  const vt = comp?.verbal_text?.has_text ? comp.verbal_text : null
+  const rel = (k: string) => e.overrides[k] || null
   return {
     'rep.structure': rep ? repStructure(rep) : null,
     'int.contact': int ? contactOf(int.faces) : null,
@@ -84,6 +96,13 @@ function codesOf(e: Reviewable): Codes {
     'comp.path': comp?.reading_path?.path_shape ?? null,
     'mat.technology': comp?.materiality?.technology ?? null,
     'mat.surface': surface ? surface : null,
+    'txt.ideal_real': vt?.ideal_real ?? null,
+    'txt.given_new': vt?.given_new ?? null,
+    'txt.framing': vt?.framing ?? null,
+    'txt.salience': vt?.salience ?? null,
+    'txt.status': rel('txt.status'),
+    'txt.logic': rel('txt.logic'),
+    'txt.barthes': rel('txt.barthes'),
   }
 }
 
@@ -93,7 +112,7 @@ function codesOf(e: Reviewable): Codes {
  */
 export function codeImage(e: Reviewable & { confirmed: Record<string, boolean> }): ImageCoding {
   const auto = codesOf({ runs: e.runs, overrides: {}, repEdits: null })
-  auto['mat.surface'] = null
+  for (const f of ANALYST_ONLY) auto[f] = null
   const coded = codesOf(e)
   const autoInt = e.runs.interactive?.result as InteractiveResult | undefined
   const faceIds = (autoInt?.faces ?? []).map((f) => `int.face.${f.face_id}.gaze`)

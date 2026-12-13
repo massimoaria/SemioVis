@@ -195,6 +195,14 @@ class TestCompositional:
         assert data["materiality"]["cues"]
         assert "value" in data["color_palette"][0]["features"]
 
+    def test_compositional_has_verbal_text(self, uploaded_image):
+        v = client.post("/api/analyse/compositional", json={"image_id": uploaded_image}).json()["verbal_text"]
+        assert set(v) >= {"available", "has_text", "blocks", "text_share", "ideal_real", "framing"}
+        if not v["has_text"]:
+            assert v["ideal_real"] is None and v["framing"] is None
+        for b in v["blocks"]:
+            assert all(0.0 <= x <= 1.0 for x in b["bbox"]) and b["text"]
+
     @pytest.mark.parametrize("edition,expected", [("2nd", "circular"), ("3rd", "centre_margin")])
     def test_circular_composition_only_in_second_edition(self, uploaded_image, monkeypatch,
                                                           edition, expected):
@@ -338,6 +346,35 @@ class TestReportFigures:
             assert "Colour and materiality" in resp.text
             assert "Surface: paper (set by the analyst)." in resp.text
             assert "data:image/jpeg;base64," in resp.text
+
+    @pytest.mark.parametrize("fmt", ["pdf", "docx", "html"])
+    def test_report_has_verbal_text_section(self, uploaded_image, results, fmt):
+        results = {**results, "compositional": {**results["compositional"], "verbal_text": {
+            "available": True, "has_text": True, "text_share": 0.08,
+            "blocks": [{"bbox": [0.1, 0.7, 0.5, 0.8], "quad": [[0.1, 0.7], [0.5, 0.7], [0.5, 0.8], [0.1, 0.8]],
+                        "text": "Città di <Napoli>", "confidence": 0.99, "det_score": 0.9}],
+            "ideal_real": "image_ideal_text_real", "given_new": "none", "framing": "integrated", "salience": "image"}},
+            "analyst_review": {"changed": [{"field": "txt.framing", "value": "integrated"},
+                                           {"field": "txt.status", "value": "equal_complementary"},
+                                           {"field": "txt.suggested_by", "value": "local_llm"}],
+                               "confirmed": ["txt.ideal_real"]}}
+        resp = client.post("/api/report", json={
+            "image_id": uploaded_image, "analysis_results": results, "format": fmt})
+        assert resp.status_code == 200
+        if fmt == "html":
+            assert "Verbal text and image" in resp.text
+            assert "Città di &lt;Napoli&gt;" in resp.text
+            assert "Ideal–Real: the picture is Ideal (top), the text Real (bottom) (confirmed by the analyst)." in resp.text
+            assert "integrated, the text set over the picture (set by the analyst)" in resp.text
+            assert "Status: equal, complementary." in resp.text
+            assert "Suggested by the local model and accepted by the analyst." in resp.text
+            assert "Martinec, R., &amp; Salway, A. (2005)" in resp.text
+
+    def test_verbal_lines_empty_without_text_or_coding(self, results):
+        from core.report_generator import verbal_lines
+        none = {**results, "compositional": {**results["compositional"], "verbal_text": {
+            "available": True, "has_text": False, "blocks": [], "text_share": 0.0}}}
+        assert verbal_lines(none) == ([], [])
 
     def test_colour_rows_follow_the_edition(self, monkeypatch):
         from config import settings

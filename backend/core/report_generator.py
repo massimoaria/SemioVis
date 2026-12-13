@@ -393,6 +393,14 @@ _REVIEW_FIELDS = {
     "comp.path": "Reading path",
     "mat.technology": "Production technology",
     "mat.surface": "Surface",
+    "txt.ideal_real": "Text and picture: Ideal–Real",
+    "txt.given_new": "Text and picture: Given–New",
+    "txt.framing": "Text and picture: framing",
+    "txt.salience": "Most salient element",
+    "txt.status": "Image–text status",
+    "txt.logic": "Image–text relation",
+    "txt.barthes": "Anchorage or relay",
+    "txt.suggested_by": "Relation suggested by",
 }
 
 REVIEW_NOTE = (
@@ -461,6 +469,75 @@ def materiality_lines(results: dict) -> list[str]:
     if changed.get("mat.surface"):
         out.append(f"Surface: {changed['mat.surface']} (set by the analyst).")
     return out
+
+
+_VERBAL_VALUES = {
+    "image_ideal_text_real": "the picture is Ideal (top), the text Real (bottom)",
+    "text_ideal_image_real": "the text is Ideal (top), the picture Real (bottom)",
+    "image_given_text_new": "the picture is Given (left), the text New (right)",
+    "text_given_image_new": "the text is Given (left), the picture New (right)",
+    "segregated": "segregated, a line divides them",
+    "separated": "separated by empty space",
+    "integrated": "integrated, the text set over the picture",
+    "text": "the text", "image": "the picture",
+}
+_RELATION_VALUES = {
+    "equal_independent": "equal, independent", "equal_complementary": "equal, complementary",
+    "image_subordinate": "unequal, the picture subordinate to the text",
+    "text_subordinate": "unequal, the text subordinate to the picture",
+    "exposition": "elaboration (exposition)", "exemplification": "elaboration (exemplification)",
+    "extension": "extension", "enhancement_time": "enhancement (time)", "enhancement_place": "enhancement (place)",
+    "enhancement_reason": "enhancement (reason or purpose)", "projection_locution": "projection (locution)",
+    "projection_idea": "projection (idea)", "anchorage": "anchorage", "relay": "relay",
+}
+_ENGINES = {"local_llm": "the local model", "anthropic": "Claude", "openai": "OpenAI",
+            "gemini": "Gemini", "mistral": "Mistral"}
+MARTINEC_SALWAY = ("Martinec, R., & Salway, A. (2005). A system for image–text relations in new "
+                   "(and old) media. Visual Communication, 4(3), 337–371. https://doi.org/10.1177/1470357205055928")
+
+
+def verbal_lines(results: dict) -> tuple[list[str], list[str]]:
+    """Verbal text in the composition (Ch. 6) and the image–text relation, as sentences:
+    (composition lines, relation lines). Empty when no text was found and nothing was coded."""
+    v = (results.get("compositional") or {}).get("verbal_text") or {}
+    review = results.get("analyst_review") or {}
+    changed = {c.get("field"): c.get("value") for c in review.get("changed") or []}
+    confirmed = set(review.get("confirmed") or [])
+
+    def who(field: str) -> str:
+        return ("set by the analyst" if field in changed
+                else "confirmed by the analyst" if field in confirmed else "automatic")
+
+    comp_lines: list[str] = []
+    if v.get("has_text"):
+        texts = [b.get("text", "") for b in v.get("blocks") or []]
+        quoted = " / ".join(texts)
+        if len(quoted) > 300:
+            quoted = quoted[:300].rsplit(" ", 1)[0] + " …"
+        comp_lines.append(f"Text found ({len(texts)} blocks, about {round(v.get('text_share', 0) * 100)}% "
+                          f"of the image): \u201c{quoted}\u201d.")
+        for key, name in (("ideal_real", "Ideal–Real"), ("given_new", "Given–New"),
+                          ("framing", "Framing between text and picture"), ("salience", "Most salient element")):
+            val = v.get(key)
+            if val and val != "none":
+                comp_lines.append(f"{name}: {_VERBAL_VALUES.get(val, val)} ({who('txt.' + key)}).")
+            elif val == "none":
+                comp_lines.append(f"{name}: neither text nor picture clearly on one side ({who('txt.' + key)}).")
+
+    rel_lines: list[str] = []
+    for field, name in (("txt.status", "Status"), ("txt.logic", "Logico-semantic relation"),
+                        ("txt.barthes", "Barthes")):
+        if changed.get(field):
+            rel_lines.append(f"{name}: {_RELATION_VALUES.get(changed[field], changed[field])}.")
+    if rel_lines:
+        by = changed.get("txt.suggested_by")
+        rel_lines.append(f"Suggested by {_ENGINES.get(by, by)} and accepted by the analyst." if by
+                         else "Coded by the analyst.")
+    return comp_lines, rel_lines
+
+
+VERBAL_NOTE = ("Status and logico-semantic relation follow Martinec & Salway (2005); they are not "
+               "part of Reading Images. Anchorage and relay are Barthes' terms, discussed in the book.")
 
 
 def _figures_for(image_id: str, results: dict) -> dict:
@@ -912,6 +989,21 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
             for line in m_lines:
                 story.append(Paragraph(line, styles["body"]))
 
+    v_comp, v_rel = verbal_lines(results)
+    if v_comp or v_rel:
+        story.append(Paragraph("Verbal text and image", styles["heading1"]))
+        story.append(_section_separator())
+        story.extend(_pdf_figure(figs, "verbal", styles))
+        if v_comp:
+            story.append(Paragraph("Text in the composition (Ch. 6)", styles["heading2"]))
+            for line in v_comp:
+                story.append(Paragraph(html.escape(line), styles["body"]))
+        if v_rel:
+            story.append(Paragraph("Image–text relation", styles["heading2"]))
+            for line in v_rel:
+                story.append(Paragraph(html.escape(line), styles["body"]))
+            story.append(Paragraph(html.escape(VERBAL_NOTE), styles["body"]))
+
     # ------------------------------------------------------------------
     # 6. Full Interpretation
     # ------------------------------------------------------------------
@@ -936,6 +1028,8 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
     story.append(Paragraph("References", styles["heading1"]))
     story.append(_section_separator())
     story.append(Paragraph(html.escape(reference()), styles["reference"]))
+    if v_rel:
+        story.append(Paragraph(html.escape(MARTINEC_SALWAY), styles["reference"]))
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph(
         "Aria, M. (2026). SemioVis: Visual Social Semiotics Analysis Tool. "
@@ -1173,6 +1267,20 @@ def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | No
             for line in m_lines:
                 doc.add_paragraph(line)
 
+    v_comp, v_rel = verbal_lines(results)
+    if v_comp or v_rel:
+        doc.add_heading("Verbal text and image", level=1)
+        _docx_figure(doc, figs, "verbal")
+        if v_comp:
+            doc.add_heading("Text in the composition (Ch. 6)", level=2)
+            for line in v_comp:
+                doc.add_paragraph(line)
+        if v_rel:
+            doc.add_heading("Image–text relation", level=2)
+            for line in v_rel:
+                doc.add_paragraph(line)
+            doc.add_paragraph(VERBAL_NOTE)
+
     # ------------------------------------------------------------------
     # 6. Full Interpretation
     # ------------------------------------------------------------------
@@ -1198,6 +1306,8 @@ def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | No
     # ------------------------------------------------------------------
     doc.add_heading("References", level=1)
     doc.add_paragraph(reference())
+    if v_rel:
+        doc.add_paragraph(MARTINEC_SALWAY)
     doc.add_paragraph(
         "Aria, M. (2026). SemioVis: Visual Social Semiotics Analysis Tool. "
         "https://github.com/massimoaria/SemioVis"
@@ -1411,6 +1521,20 @@ _HTML_TEMPLATE = """\
 {% endif %}
 {% endif %}
 
+{% if verbal_comp or verbal_rel %}
+<h1>Verbal text and image</h1>
+{% if figs.verbal %}<figure><img src="{{ figs.verbal }}" alt=""><figcaption>{{ captions.verbal }}</figcaption></figure>{% endif %}
+{% if verbal_comp %}
+<h2>Text in the composition (Ch. 6)</h2>
+{% for line in verbal_comp %}<p>{{ line }}</p>{% endfor %}
+{% endif %}
+{% if verbal_rel %}
+<h2>Image–text relation</h2>
+{% for line in verbal_rel %}<p>{{ line }}</p>{% endfor %}
+<p>{{ verbal_note }}</p>
+{% endif %}
+{% endif %}
+
 {% if full_interpretation %}
 <h1>5. Integrated Semiotic Interpretation</h1>
 <div class="interpretation">{{ full_interpretation }}</div>
@@ -1426,6 +1550,7 @@ _HTML_TEMPLATE = """\
 
 <h1>References</h1>
 <p class="ref">{{ book_reference }}</p>
+{% if verbal_rel %}<p class="ref">{{ martinec_salway }}</p>{% endif %}
 <p class="ref">Aria, M. (2026). SemioVis: Visual Social Semiotics Analysis Tool.
 <a href="https://github.com/massimoaria/SemioVis">https://github.com/massimoaria/SemioVis</a></p>
 
@@ -1463,6 +1588,10 @@ def _build_html(image_id: str, results: dict, output_path: Path, figs: dict | No
         colour_rows=(colour_rows(results.get("compositional") or {})
                      if (results.get("compositional") or {}).get("colour_profile") else []),
         materiality_lines=materiality_lines(results),
+        verbal_comp=verbal_lines(results)[0],
+        verbal_rel=verbal_lines(results)[1],
+        verbal_note=VERBAL_NOTE,
+        martinec_salway=MARTINEC_SALWAY,
     )
 
     output_path.write_text(html_content, encoding="utf-8")

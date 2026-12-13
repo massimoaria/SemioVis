@@ -27,24 +27,26 @@ runs on your computer: no account, no internet and no API key are needed.
 
 ## The workspace
 
-The left rail switches between six views: **Analyse**, **Corpus**,
-**Report**, **Models**, **Guide** and **Settings**.
+The left rail switches between seven views: **Analyse**, **Corpus**,
+**Reliability**, **Report**, **Models**, **Guide** and **Settings**.
 
 **Analyse** has three columns:
 
 - **Layers** (left): turn the overlays on the image on and off: participants
   and their roles, vectors, faces, grid and zone labels, reading path, frame
-  lines, saliency heatmap, vanishing point.
+  lines, saliency heatmap, vanishing point, verbal text.
 - **Image** (centre): the image with the overlays, and below it the filmstrip
   of all the images in the session. The **PNG** button saves the image with
   the visible overlays at full resolution.
-- **Inspector** (right), with five tabs:
+- **Inspector** (right), with six tabs:
   - **Representational**: narrative or conceptual structure, processes, roles.
   - **Interactive**: contact, social distance, angles, modality/validity.
   - **Compositional**: composition type, information value, salience,
     framing, reading path.
   - **Colour**: palette and the distinctive features of colour.
   - **Materiality**: suggested production technology and surface.
+  - **Text**: the verbal text read in the image and its place in the
+    composition, and the image–text relation (see below).
 
 Colours are fixed throughout the app and the reports: amber for
 representational, blue for interactive, violet for compositional.
@@ -104,6 +106,26 @@ are adopted so that its results stay current.
 
 A project file is also the way to give a corpus to a second coder: they open
 it, review the labels independently, and save their own copy.
+
+## Text and image
+
+The **Text** tab lists the text SemioVis read in the image (OCR, on this
+computer), and the overlay **Verbal text** outlines each block. Four labels
+place the text against the picture, as the book does with writing on a page:
+Ideal–Real, Given–New (2nd edition), framing (segregated by a line, separated
+by empty space, or integrated with the picture) and the most salient element.
+Confirm or change each one as elsewhere.
+
+The **image–text relation** is yours to code: status and logico-semantic
+relation after Martinec & Salway (2005), and Barthes' anchorage or relay.
+These are not part of *Reading Images*. If a local model or a cloud key is
+available, **Suggest** proposes all three with a short reason; **Accept** sets
+them, and the report notes which model suggested them. Change any of them by
+hand and the note goes.
+
+OCR reads printed Latin script best; handwriting, curved lettering and very
+small type are often missed or misread. Correct the labels, not the text: the
+text is shown for reference.
 
 ## Reliability
 
@@ -186,4 +208,6 @@ store (Keychain on macOS, Credential Manager on Windows), not in a file.
   image, are only set by you.
 - A photograph of a painting is detected as a photograph: correct the
   production technology by hand.
-- Accuracy on the annotated test set is 78% of fields (single coder).
+- Accuracy on the annotated test set is 81% of fields (single coder).
+- OCR misses handwriting and decorative lettering; the image–text relation is
+  never set automatically.

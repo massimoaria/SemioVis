@@ -8,10 +8,11 @@ import { InteractiveInspector } from './InteractiveInspector'
 import { CompositionalInspector } from './CompositionalInspector'
 import { ColourInspector } from './ColourInspector'
 import { MaterialityInspector } from './MaterialityInspector'
+import { TextInspector } from './TextInspector'
 import { AcrossCard } from './AcrossCard'
 
 const EYEBROW: Record<string, string> = {
-  representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', colour: 'text-fg-2', materiality: 'text-fg-2',
+  representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', colour: 'text-fg-2', materiality: 'text-fg-2', text: 'text-fg-2',
 }
 
 export function Inspector({ entry }: { entry: ImageEntry }) {
@@ -27,6 +28,7 @@ export function Inspector({ entry }: { entry: ImageEntry }) {
         {tab === 'compositional' && <CompositionalInspector entry={entry} />}
         {tab === 'colour' && <ColourInspector entry={entry} />}
         {tab === 'materiality' && <MaterialityInspector entry={entry} />}
+        {tab === 'text' && <TextInspector entry={entry} />}
         {meta === tab && <AcrossCard entry={entry} />}
       </RunGate>
     </aside>

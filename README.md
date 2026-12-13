@@ -45,9 +45,10 @@ How to use it: **[docs/user-guide.md](docs/user-guide.md)**.
 | Compositional | Centred (centre–margin, triptych, circular in the 2nd ed.) or polarized (Given–New, Ideal–Real); salience; framing; reading path; right-to-left reading | Ch. 6 |
 | Colour | Value, saturation, purity, modulation, differentiation, hue (and luminosity, 3rd ed.) for the image and each palette colour | Ch. 7 |
 | Materiality | Suggested production technology (hand, recording, synthesizing); surface recorded by the analyst | Ch. 7 |
+| Verbal text | Text read by OCR; Ideal–Real, Given–New, framing and salience of text against picture; image–text relation coded by the analyst (Martinec & Salway; Barthes' anchorage/relay), with an optional model suggestion | Ch. 6 |
 
 Mental, speech/verbal and conversion processes are set by the analyst. Ch. 8
-(*The third dimension*) and image–text relations are not covered.
+(*The third dimension*) is not covered.
 
 ## Exports
 
@@ -78,12 +79,13 @@ All bundled weights are Apache-2.0 or MIT (details and sources in
 | YuNet | Faces and landmarks (gaze, head pose) | MIT |
 | FER+ | Facial expression | MIT |
 | MiDaS v2.1 small | Depth | MIT |
+| PP-OCRv6 small | Verbal text (detection and recognition) | Apache-2.0 |
 | UNISAL *(optional)* | Learned saliency | Apache-2.0 |
 
 ## Accuracy
 
-On an annotated set of 18 public-domain images, 78% of automatic labels
-(47 of 60 fields) match an acceptable value (`tests/annotated_eval.py`). The
+On an annotated set of 24 public-domain images, 81% of automatic labels
+(58 of 72 fields) match an acceptable value (`tests/annotated_eval.py`). The
 set has a single coder. Treat automatic labels as a first coding.
 
 ## Development

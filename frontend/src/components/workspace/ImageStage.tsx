@@ -233,6 +233,14 @@ export function ImageStage({ entry }: Props) {
                   })}
                 </Group>
               )}
+              {comp?.verbal_text?.blocks.length && show('text') ? (
+                <Group opacity={dim('compositional')} listening={false}>
+                  {comp.verbal_text.blocks.map((b, i) => (
+                    <Line key={i} closed points={b.quad.flatMap(([x, y]) => [X(x), Y(y)])}
+                      stroke="#ECECEE" strokeWidth={1.5} dash={[4, 3]} strokeScaleEnabled={false} fill="rgba(236,236,238,0.08)" />
+                  ))}
+                </Group>
+              ) : null}
               {comp && show('frames') && (
                 <Group opacity={dim('compositional')} listening={false}>
                   {comp.framing.frame_lines.map((f, i) => (

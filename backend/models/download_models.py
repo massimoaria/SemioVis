@@ -46,6 +46,18 @@ MODELS: dict[str, tuple[str, str, str | None]] = {
         "2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58",
         None,
     ),
+    # PP-OCRv6 small (PaddlePaddle, Apache-2.0) as packaged by RapidOCR v3.10.0:
+    # the recognition file carries its character set in the ONNX metadata.
+    "ppocrv6_det_small.onnx": (
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx",
+        "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+        None,
+    ),
+    "ppocrv6_rec_small.onnx": (
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx",
+        "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+        None,
+    ),
 }
 
 

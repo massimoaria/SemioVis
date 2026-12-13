@@ -77,6 +77,27 @@ class ReadingPath(BaseModel):
     is_linear: bool
 
 
+class TextBlock(BaseModel):
+    """A block of verbal text found by OCR; coordinates normalised to [0, 1]."""
+    bbox: list[float]
+    quad: list[list[float]]
+    text: str
+    confidence: float
+    det_score: float
+
+
+class VerbalText(BaseModel):
+    """Verbal text as an element of composition (Ch. 6); see core/heuristics/verbal.py."""
+    available: bool                  # False when the OCR model is not installed
+    has_text: bool
+    blocks: list[TextBlock]
+    text_share: float
+    ideal_real: Optional[Literal["image_ideal_text_real", "text_ideal_image_real", "none"]] = None
+    given_new: Optional[Literal["image_given_text_new", "text_given_image_new", "none"]] = None
+    framing: Optional[Literal["segregated", "separated", "integrated"]] = None
+    salience: Optional[Literal["text", "image"]] = None
+
+
 class CompositionalResult(BaseModel):
     composition_type: Literal["centred", "polarized"]
     centred_subtype: Optional[Literal["circular", "triptych", "centre_margin"]] = None
@@ -93,4 +114,5 @@ class CompositionalResult(BaseModel):
     ]
     colour_profile: Optional[ColourProfile] = None
     materiality: Optional[Materiality] = None
+    verbal_text: Optional[VerbalText] = None
     interpretation: str

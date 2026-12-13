@@ -24,6 +24,7 @@ from core import vision
 from core.heuristics import compositional as hc
 from core.heuristics import colour as hcol
 from core.heuristics import materiality as hmat
+from core.heuristics import verbal as hv
 from core.heuristics import representational as hr
 from core.edition import current as current_edition
 from core.image_utils import get_image_path, load_image, to_grayscale, image_to_base64
@@ -284,6 +285,24 @@ def _compute(req: "CompositionalRequest", models) -> dict:
         "saliency_list": saliency_list,
         "colour_profile": hcol.colour_profile(img_rgb),
         "materiality": hmat.classify_technology(img_rgb, _original_path(req.image_id)),
+        "verbal_text": hv.analyse_verbal(
+            models.read_text(img_rgb) if models is not None else None,
+            saliency_map, img_rgb, frame_lines, req.reading_direction),
+    }
+
+
+def _verbal_summary(v: dict) -> dict | None:
+    """What the interpreter needs about verbal text: the strings (capped) and the labels."""
+    if not v.get("has_text"):
+        return None
+    texts = [b["text"] for b in v["blocks"]][:12]
+    return {
+        "text": " / ".join(texts)[:600],
+        "text_share": v["text_share"],
+        "ideal_real": v["ideal_real"],
+        "given_new": v["given_new"],
+        "framing": v["framing"],
+        "most_salient": v["salience"],
     }
 
 
@@ -322,6 +341,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
             "n_waypoints": len(reading_path_data["waypoints"]),
         },
         "n_zones": len(raw_zones),
+        "verbal_text": _verbal_summary(c["verbal_text"]),
         "zone_summaries": [
             {
                 "label": z["semiotic_label"],
@@ -383,5 +403,6 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
         dominant_structure=dominant,
         colour_profile=c["colour_profile"],
         materiality=c["materiality"],
+        verbal_text=c["verbal_text"],
         interpretation=interpretation,
     )

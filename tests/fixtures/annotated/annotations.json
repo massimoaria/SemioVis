@@ -1,6 +1,6 @@
 {
  "coder": "single coder (Claude, from Kress & van Leeuwen's definitions); to be reviewed by a human coder",
- "labels": "each field lists the acceptable values; a missing field means the case is ambiguous and not scored",
+ "labels": "each field lists the acceptable values; a missing field means the case is ambiguous and not scored; text_* fields (verbal text, ch. 6) are scored on posters with lettering",
  "images": {
   "portrait_watkins.jpg": {
    "source": "https://commons.wikimedia.org/wiki/File:Jessica_Watkins_Astronaut_portrait_(cropped).jpg",
@@ -316,6 +316,85 @@
     ],
     "composition_type": [
      "centred"
+    ]
+   }
+  },
+  "poster_uncle_sam.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:J._M._Flagg,_I_Want_You_for_U.S._Army_poster_(1917).jpg",
+   "license": "Public domain",
+   "author": "James Montgomery Flagg",
+   "expected": {
+    "text_ideal_real": [
+     "image_ideal_text_real"
+    ],
+    "text_salience": [
+     "image"
+    ]
+   }
+  },
+  "poster_grand_canyon.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_National_Park,_a_free_government_service_LCCN2007676131.jpg",
+   "license": "Public domain",
+   "author": "Federal Art Project WPA",
+   "expected": {
+    "text_ideal_real": [
+     "image_ideal_text_real"
+    ],
+    "text_framing": [
+     "separated",
+     "segregated"
+    ],
+    "text_salience": [
+     "image"
+    ]
+   }
+  },
+  "poster_see_america.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:See_America,_WPA_poster,_ca._1937.jpg",
+   "license": "Public domain",
+   "author": "Federal Art Project WPA",
+   "expected": {
+    "text_ideal_real": [
+     "image_ideal_text_real"
+    ]
+   }
+  },
+  "poster_we_can_do_it.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:We_Can_Do_It!.jpg",
+   "license": "Public domain",
+   "author": "J. Howard Miller",
+   "expected": {
+    "text_ideal_real": [
+     "text_ideal_image_real"
+    ],
+    "text_salience": [
+     "image"
+    ]
+   }
+  },
+  "poster_keep_calm.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Keep-calm-and-carry-on-scan.jpg",
+   "license": "Public domain",
+   "author": "UK Government (Ministry of Information)",
+   "expected": {
+    "text_framing": [
+     "separated"
+    ],
+    "text_salience": [
+     "text"
+    ]
+   }
+  },
+  "poster_puerto_rico.jpg": {
+   "source": "https://commons.wikimedia.org/wiki/File:Discover_Puerto_Rico_U.S.A.,_WPA_poster_-_park.jpg",
+   "license": "Public domain",
+   "author": "NYC Art Project WPA",
+   "expected": {
+    "text_ideal_real": [
+     "image_ideal_text_real"
+    ],
+    "text_framing": [
+     "integrated"
     ]
    }
   }

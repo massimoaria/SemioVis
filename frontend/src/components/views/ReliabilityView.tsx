@@ -14,7 +14,7 @@ import { useBook } from '../../lib/glossary'
 import { cap, human } from '../../lib/labels'
 
 const TONE: Record<FieldDef['meta'], string> = {
-  representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', materiality: 'text-comp',
+  representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', materiality: 'text-comp', text: 'text-comp',
 }
 const num = (v: number | null, d = 3) => (v == null ? 'n/d' : v.toFixed(d))
 const pct = (v: number | null) => (v == null ? 'n/d' : `${Math.round(v * 100)}%`)

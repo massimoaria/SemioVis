@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.routes import (compositional, dashboard, interactive, interpret, llm, report,
-                        representational, upload)
+                        representational, text, upload)
 from config import settings
 from core.image_utils import InvalidImageId, purge_old_files
 
@@ -126,6 +126,7 @@ app.include_router(dashboard.router, prefix="/api/analyse")
 app.include_router(report.router, prefix="/api")
 app.include_router(llm.router, prefix="/api")
 app.include_router(interpret.router, prefix="/api")
+app.include_router(text.router, prefix="/api/text")
 
 
 # --- Settings endpoint: receive API keys from frontend ---

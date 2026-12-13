@@ -201,6 +201,70 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 2. Vista dedicata nel Rail (proposta) o scheda dentro Corpus?
 3. Basta l'export o serve già una sezione nel report?
 
+### F8 — Testo verbale e relazioni immagine–testo — approvato il 13/12/2026 (OCR small; Martinec & Salway + Barthes; pulsante Suggest)
+
+**Obiettivo.** Trovare il testo verbale nell'immagine (OCR) e leggerlo con la grammatica del libro come elemento della composizione; poi far codificare all'analista la relazione tra testo e immagine, con un suggerimento facoltativo del modello. Due parti con statuto diverso: la **A** viene dal libro (Cap. 6), la **B** no (Martinec & Salway 2005) e lo dice nell'interfaccia e in `docs/theory.md`.
+
+**Cosa dice il libro** (pagine verificate sui PDF locali, 2ª / 3ª ed.)
+- La pagina è un testo unico; la scrittura è "uno degli elementi" integrati da valore informativo, salienza e framing: 2ª pp. 177–178 / 3ª pp. 182–184. Sezione "Composition and the multimodal text": 2ª p. 175 / 3ª p. 179.
+- Ideal/Real negli annunci: immagine in alto (Ideal), testo in basso (Real) che la elabora; testo in alto = ruolo guida del verbale: 2ª pp. 186–187 / 3ª pp. 190–191.
+- Given/New con immagine e testo (immagine a sinistra = Given, testo a destra = New, e viceversa): 2ª p. 183; nella 3ª non trovata → regola solo 2ª ed., nella 3ª l'etichetta resta ma senza pagina specifica (sezione Given/New 3ª p. 185).
+- Framing tra fotografia e scrittura (linea netta che separa): 2ª p. 178 / 3ª p. 183; i mezzi del framing 3ª pp. 204–208, rima e contrasto tipografico 3ª p. 219.
+- Salienza e percorso di lettura: titolo, foto, testo; percorso "dal titolo alla foto": 2ª p. 205 / 3ª pp. 211–215.
+- Barthes, ancoraggio e ricambio: 2ª p. 18 / 3ª pp. 20–21 (la 2ª afferma l'indipendenza del visivo dal verbale, la 3ª parla di relazioni "radicalmente nuove").
+- Nessuna tassonomia di status o di relazioni logico-semantiche (Martinec & Salway assenti).
+
+**A — Testo verbale come elemento della composizione (automatico, da rivedere)**
+- OCR **PP-OCRv6 small** (rilevamento 9,9 MB + riconoscimento 21,2 MB, Apache-2.0, 50 lingue tra cui italiano e inglese), eseguito con onnxruntime e una pipeline nostra in numpy/cv2 (~300 righe: post-processing DB, ritaglio prospettico, decodifica CTC). **Nessuna nuova dipendenza**: RapidOCR scartato perché tira dentro Shapely/GEOS (LGPL) e ~8 pacchetti. Modelli scaricati al **build** da `download_models.py` con SHA-256 (mai a runtime), facoltativi come UNISAL: senza i file la parte A si spegne e i test girano in entrambi i casi. Tassellatura per testo piccolo su immagini da 1600 px (scelta implementativa).
+- Calcolato nella route compositiva (come colore e materialità): `CompositionalResult.verbal_text` con blocchi (riquadro normalizzato, testo, confidenza, zona, salienza media), quota d'area del testo, e le etichette:
+  - `txt.ideal_real`: immagine Ideal / testo Real, testo Ideal / immagine Real, nessuna polarità (2ª pp. 186–187 / 3ª pp. 190–191)
+  - `txt.given_new`: immagine Given / testo New, testo Given / immagine New, nessuna (2ª p. 183)
+  - `txt.framing`: testo separato da una linea (segregazione), da spazio vuoto (separazione), sovrapposto all'immagine (integrazione) (2ª p. 178, 3ª pp. 204–208)
+  - `txt.salience`: l'elemento più saliente è il testo o l'immagine (2ª p. 205 / 3ª pp. 211–215)
+  - Le soglie (quota minima di testo, confidenza OCR, distanza per la "separazione") sono scelte implementative, dichiarate.
+- Nuova scheda **Text** (dopo Materiality; `metaOf('text') = compositional`), livello **Verbal text** sullo stage con i riquadri, elenco dei blocchi con il testo letto, ogni etichetta con Conferma / Cambia (overrides `txt.*`). Il testo letto entra nel prompt dell'interpretazione compositiva.
+
+**B — Relazione immagine–testo (codificata dall'analista, fuori dal libro)**
+- Campi `txt.status` e `txt.logic` secondo Martinec & Salway (2005, *Visual Communication* 4(3)): status uguale-indipendente / uguale-complementare / immagine subordinata al testo / testo subordinato all'immagine; relazione logico-semantica elaborazione (esposizione, esemplificazione) / estensione / potenziamento (tempo, luogo, causa-scopo) / proiezione (locuzione, idea). Più `txt.barthes` (ancoraggio / ricambio), che è nel libro.
+- Nessun valore automatico da regole (come la superficie). Pulsante **Suggest** facoltativo: chiede al modello disponibile (LLM locale, poi chiave cloud) una risposta JSON a insieme chiuso con breve motivazione; il suggerimento va confermato dall'analista e il report dice chi l'ha scelto. Senza modello il pulsante non c'è.
+- Citazioni di Martinec & Salway da verificare prima che entrino nei testi dell'app. Verificata: *Visual Communication* 4(3), 337–371, doi 10.1177/1470357205055928.
+
+**Trasversale**
+- Affidabilità: i campi `txt.*` entrano nella vista Reliability (A con valore automatico; B solo analisti).
+- Corpus: colonne CSV (presenza di testo, quota, le etichette `txt.*`, il testo letto) e JSON; progetto: nulla da cambiare (overrides generici).
+- Report PDF/DOCX/HTML: sezione "Verbal text" con overlay dei blocchi e le etichette (chi le ha scelte).
+- Edizione: termini e pagine per 2ª e 3ª; Given/New immagine–testo citato solo per la 2ª.
+- `docs/theory.md` (togliere "image–text relations" dai non implementati), guida utente, README.
+
+**Passi**
+- [x] `backend/core/ocr.py` + voci in `download_models.py` / `models/README.md` (URL, SHA-256, licenza); test con immagini sintetiche (testo renderizzato con Pillow: rilevato e letto) e con il file assente
+- [x] `core/heuristics/verbal.py`: funzioni pure per le quattro etichette, con test su layout sintetici (testo in basso / in alto / a destra / sovrapposto / separato da linea)
+- [x] Route compositiva e modelli Pydantic; velocità misurata (obiettivo: < 1,5 s in più per immagine su Mac)
+- [x] Engine: chiamata di classificazione JSON a insieme chiuso nella cascata (locale → cloud), endpoint `POST /api/text/relations`, validazione Pydantic, test con risposte finte
+- [x] Frontend: scheda Text, livello sullo stage, ReviewField per `txt.*`, pulsante Suggest; `review.ts`, `glossary.ts`, `coding.ts` (affidabilità), `corpus.ts`
+- [x] Report: sezione e figura dei blocchi
+- [x] Fixture: 4–6 immagini con testo (manifesti/annunci in pubblico dominio o CC0, fonti e licenze nel README dei test) annotate per le etichette di A; regressione dell'eval invariata (≥ 75%)
+- [ ] Verifica: pytest, vitest, tsc, ruff, build; prova nel browser (dev); build desktop via CI per controllare che i modelli OCR siano nel bundle (macOS e Windows)
+- [x] Documentazione, note Obsidian, commit su `v2`
+
+**Fuori da questa fase**
+- Correzione manuale dei riquadri del testo (aggiungere/togliere blocchi): dopo, se serve.
+- Fumetti e didascalie come processi verbali/mentali (Cap. 2): restano impostati dall'analista.
+- Tipografia come modo visivo (Cap. 7: font, colore del testo): da valutare dopo.
+
+**Da decidere con il proprietario**
+1. Modello OCR *small* (31 MB, più accurato, proposto) o *tiny* (6 MB)?
+2. Per la parte B: Martinec & Salway (status + relazione) più Barthes (proposto), o solo uno dei due?
+3. Suggerimento del modello per la parte B (proposto) o solo codifica dell'analista?
+
+**Risultati (13/12/2026)**
+- OCR PP-OCRv6 small con pipeline nostra (DB + CTC, senza RapidOCR né Shapely): 70–230 ms per immagine su Mac M-series, ben sotto l'obiettivo di 1,5 s. Facoltativo a runtime (se manca, la scheda lo dice), obbligatorio nella build (`REQUIRED_MODELS`).
+- Regole del Cap. 6 in `heuristics/verbal.py`. Tarate su manifesti reali: la cornice usa la quota di "fondo uniforme" attorno a ogni blocco (mediana pesata), non la deviazione standard (un bordo o una figura vicina la falsavano); la salienza conta anche la massa (testo ≥ 50% della salienza → testo), perché "Keep Calm" risultava "immagine".
+- Parte B: tre select (status, relazione, Barthes) + Suggest (cascata locale → cloud, JSON a insieme chiuso, validato); "Suggested by X, accepted by you"; cambiare a mano toglie la nota.
+- Affidabilità (7 campi `txt.*`), CSV del corpus (11 colonne), report PDF/DOCX/HTML con figura dei blocchi, sezione e riferimento Martinec & Salway quando la relazione è codificata.
+- Fixture: 6 manifesti in pubblico dominio (Wikimedia Commons; fonti nel JSON). Eval 58/72 = 81% (campi precedenti invariati 47/60; testo 11/12; l'unico errore è la salienza di Uncle Sam, caso ambiguo).
+- Test: pytest 178 (173 + 5 saltati senza OCR), vitest 46, tsc, ruff, build OK. Browser: scheda Text, overlay, select e report PDF verificati; Suggest non provato dal vivo (nessun motore configurato nel dev), coperto dai test con risposte finte.
+
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
 - Colori fissi: ambra = rappresentazionale, azzurro = interattiva, viola = compositiva (livelli, chip, report)

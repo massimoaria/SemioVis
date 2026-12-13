@@ -6,10 +6,11 @@ import { META_LABEL, metaOf } from '../../lib/labels'
 import type { InspectorTab } from '../../types/analysis'
 import { Logo } from './Logo'
 
-const TABS: InspectorTab[] = ['representational', 'interactive', 'compositional', 'colour', 'materiality']
+const TABS: InspectorTab[] = ['representational', 'interactive', 'compositional', 'colour', 'materiality', 'text']
 const ACTIVE: Record<InspectorTab, string> = {
   representational: 'bg-rep-soft text-rep', interactive: 'bg-int-soft text-int',
   compositional: 'bg-comp-soft text-comp', colour: 'bg-ink-700 text-fg', materiality: 'bg-ink-700 text-fg',
+  text: 'bg-ink-700 text-fg',
 }
 
 interface LlmStatus { state: string; download: { done: number; total: number } | null }

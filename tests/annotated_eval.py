@@ -48,6 +48,10 @@ def predict(img_rgb, models, saliency: str = "spectral") -> dict:
         "triptych_orientation": co["triptych_orientation"],
         "polarization_axes_has": co["polarization_axes"] or [],
     }
+    v = co.get("verbal_text") or {}
+    if v.get("has_text"):
+        for k in ("ideal_real", "given_new", "framing", "salience"):
+            out[f"text_{k}"] = v.get(k)
     if faces:
         demand = sum(f.gaze_type == "demand" for f in faces)
         out["gaze"] = "demand" if demand > len(faces) / 2 else "offer"

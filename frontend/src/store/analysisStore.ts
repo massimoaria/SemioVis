@@ -40,7 +40,7 @@ export type Tool = 'look' | 'box' | 'action' | 'eyeline'
 
 export type LayerId =
   | 'participants' | 'vectors' | 'lines' | 'gaze' | 'vanishing'
-  | 'grid' | 'path' | 'frames' | 'saliency'
+  | 'grid' | 'path' | 'frames' | 'saliency' | 'text'
 
 export const LAYERS: { id: LayerId; label: string; meta: Meta }[] = [
   { id: 'participants', label: 'Participants', meta: 'representational' },
@@ -52,6 +52,7 @@ export const LAYERS: { id: LayerId; label: string; meta: Meta }[] = [
   { id: 'path', label: 'Reading path', meta: 'compositional' },
   { id: 'frames', label: 'Frame lines', meta: 'compositional' },
   { id: 'saliency', label: 'Saliency heatmap', meta: 'compositional' },
+  { id: 'text', label: 'Verbal text', meta: 'compositional' },
 ]
 
 /**
@@ -144,7 +145,7 @@ export const useStore = create<Store>((set) => ({
   settingsOpen: false,
   layers: {
     participants: true, vectors: true, lines: false, gaze: true, vanishing: false,
-    grid: true, path: true, frames: false, saliency: false,
+    grid: true, path: true, frames: false, saliency: false, text: true,
   },
   opacity: 0.6,
   hover: null,

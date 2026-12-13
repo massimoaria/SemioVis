@@ -54,6 +54,9 @@ const DEF: Record<string, string> = {
   'polarized:given_new': 'Left is Given, the familiar point of departure; right is New, the message.',
   'polarized:ideal_real': 'Top is Ideal, the generalised promise; bottom is Real, specific and practical.',
   'polarized:given_new+ideal_real': 'Both axes at work: Given–New across, Ideal–Real down.',
+  // Verbal text and image (Barthes, discussed in ch. 1)
+  anchorage: 'The text fixes which of the picture’s possible meanings is meant.',
+  relay: 'Text and picture complement each other, each carrying part of the message.',
 }
 
 const DISTANCE = ['intimate', 'personal', 'social', 'public', 'very_public']
@@ -91,6 +94,10 @@ const PAGES: Record<Edition, Record<string, string>> = {
     'colour:modulation': 'p. 234', 'colour:differentiation': 'pp. 234–235', 'colour:hue': 'p. 235',
     colour_features: 'pp. 233–235',
     hand: 'pp. 217–218', recording: 'pp. 217–218', synthesizing: 'pp. 217–218', technology: 'pp. 217–218',
+    // Verbal text as an element of composition (ch. 6) and Barthes (ch. 1)
+    verbal_composition: 'pp. 177–178', verbal_ideal_real: 'pp. 186–187', verbal_given_new: 'p. 183',
+    verbal_framing: 'p. 178', verbal_salience: 'p. 205', barthes: 'p. 18',
+    anchorage: 'p. 18', relay: 'p. 18',
   },
   '3rd': {
     'narrative:transactional': 'pp. 60–61',
@@ -125,6 +132,10 @@ const PAGES: Record<Edition, Record<string, string>> = {
     colour_features: 'pp. 244–247',
     hand: 'pp. 227–228', recording: 'pp. 227–228', synthesizing: 'pp. 227–228', technology: 'pp. 227–228',
     surface: 'p. 230',
+    // Given/New for picture and text is stated in the 2nd edition only (p. 183).
+    verbal_composition: 'pp. 182–184', verbal_ideal_real: 'pp. 190–191',
+    verbal_framing: 'pp. 183, 204–208', verbal_salience: 'pp. 211–215', barthes: 'pp. 20–21',
+    anchorage: 'pp. 20–21', relay: 'pp. 20–21',
   },
 }
 

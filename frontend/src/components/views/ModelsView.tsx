@@ -20,6 +20,7 @@ const VISION = [
   ['faces', 'Faces and head pose', 'YuNet · MIT'],
   ['emotions', 'Facial expressions', 'FER+ · MIT'],
   ['depth', 'Depth', 'MiDaS v2.1 small · MIT'],
+  ['text', 'Verbal text (OCR)', 'PP-OCRv6 small · Apache-2.0'],
   ['saliency', 'Learned saliency (optional)', 'UNISAL · Apache-2.0'],
 ]
 

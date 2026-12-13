@@ -14,9 +14,17 @@
  *   comp.path                reading-path shape
  *   mat.technology           "hand" | "recording" | "synthesizing"
  *   mat.surface              surface named by the analyst (no automatic value)
+ *   txt.ideal_real           verbal text and picture on the Ideal–Real axis (ch. 6)
+ *   txt.given_new            ... on the Given–New axis
+ *   txt.framing              "segregated" | "separated" | "integrated"
+ *   txt.salience             most salient element: "text" | "image"
+ *   txt.status               Martinec & Salway status (analyst; a model may suggest)
+ *   txt.logic                Martinec & Salway logico-semantic relation (analyst)
+ *   txt.barthes              "anchorage" | "relay" (analyst)
+ *   txt.suggested_by         engine whose suggestion the analyst accepted (bookkeeping)
  */
 import type {
-  CompositionalResult, Edition, FaceAnalysis, InteractiveResult, RepresentationalResult, Technology,
+  CompositionalResult, Edition, FaceAnalysis, InteractiveResult, RepresentationalResult, Technology, VerbalText,
 } from '../types/analysis'
 import { cap, human } from './labels'
 import { term } from './glossary'
@@ -148,6 +156,15 @@ export function applyComp(r: CompositionalResult, o: Overrides): CompositionalRe
       }
     }
   }
+  const vt = out.verbal_text
+  if (vt?.has_text) {
+    const pick = <K extends 'ideal_real' | 'given_new' | 'framing' | 'salience'>(k: K) =>
+      (o[`txt.${k}`] ?? vt[k]) as VerbalText[K]
+    out = {
+      ...out,
+      verbal_text: { ...vt, ideal_real: pick('ideal_real'), given_new: pick('given_new'), framing: pick('framing'), salience: pick('salience') },
+    }
+  }
   const tech = o['mat.technology']
   if (tech && out.materiality) out = { ...out, materiality: { ...out.materiality, technology: tech as Technology } }
   const path = o['comp.path']
@@ -168,8 +185,49 @@ export const TECH_OPTIONS = [opt('hand', 'Hand'), opt('recording', 'Recording'),
 export const SURFACE_OPTIONS = ['', 'paper', 'canvas', 'wall', 'screen', 'billboard', 'packaging', 'textile', 'other']
   .map((s) => opt(s, s ? cap(s) : 'Not set'))
 
-/** Materiality fields describe the image but are not part of any interpretation text. */
-export const isTextless = (field: string) => field.startsWith('mat.')
+// ---- Verbal text (ch. 6) and image–text relations (Martinec & Salway 2005; Barthes) ----
+
+export const TXT_IDEAL_REAL = [
+  opt('image_ideal_text_real', 'Picture Ideal (top), text Real (bottom)'),
+  opt('text_ideal_image_real', 'Text Ideal (top), picture Real (bottom)'),
+  opt('none', 'Neither above the other'),
+]
+export const TXT_GIVEN_NEW = [
+  opt('image_given_text_new', 'Picture Given (left), text New (right)'),
+  opt('text_given_image_new', 'Text Given (left), picture New (right)'),
+  opt('none', 'Neither beside the other'),
+]
+export const TXT_FRAMING = [
+  opt('segregated', 'Segregated: a line divides them'),
+  opt('separated', 'Separated: empty space between them'),
+  opt('integrated', 'Integrated: text set over the picture'),
+]
+export const TXT_SALIENCE = [opt('image', 'The picture'), opt('text', 'The text')]
+
+export const TXT_STATUS = [
+  opt('equal_independent', 'Equal · independent'),
+  opt('equal_complementary', 'Equal · complementary'),
+  opt('image_subordinate', 'Unequal · picture subordinate to text'),
+  opt('text_subordinate', 'Unequal · text subordinate to picture'),
+]
+export const TXT_LOGIC = [
+  opt('exposition', 'Elaboration · exposition'),
+  opt('exemplification', 'Elaboration · exemplification'),
+  opt('extension', 'Extension'),
+  opt('enhancement_time', 'Enhancement · time'),
+  opt('enhancement_place', 'Enhancement · place'),
+  opt('enhancement_reason', 'Enhancement · reason or purpose'),
+  opt('projection_locution', 'Projection · locution (speech)'),
+  opt('projection_idea', 'Projection · idea (thought)'),
+]
+export const TXT_BARTHES = [opt('anchorage', 'Anchorage'), opt('relay', 'Relay')]
+
+/** Image–text relation fields: coded by the analyst, outside every interpretation text. */
+export const RELATION_FIELDS = ['txt.status', 'txt.logic', 'txt.barthes'] as const
+
+/** Fields that describe the image but are not part of any interpretation text. */
+export const isTextless = (field: string) =>
+  field.startsWith('mat.') || (RELATION_FIELDS as readonly string[]).includes(field) || field === 'txt.suggested_by'
 
 /** Which fields belong to a metafunction (to regenerate only its text). */
 export const fieldMeta = (field: string) =>

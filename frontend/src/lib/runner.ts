@@ -248,3 +248,28 @@ export async function pushSettings(): Promise<void> {
   const s = useStore.getState().settings
   await apiClient.post('/settings/keys', { ...s.apiKeys, engine: s.interpretationLLM, edition: s.edition })
 }
+
+/** A model's suggestion for the image–text relation (POST /api/text/relations). */
+export interface RelationSuggestion {
+  status: string
+  logic: string
+  barthes: string
+  reason: string
+  engine: string
+}
+
+/** Model engines that can suggest right now (local server running, or a cloud key set). */
+export async function textEngines(): Promise<string[]> {
+  return (await apiClient.get<{ engines: string[] }>('/text/engines')).data.engines
+}
+
+/** Ask the best available model for the image–text relation of an image. */
+export async function suggestRelations(id: string): Promise<RelationSuggestion> {
+  const e = useStore.getState().images[id]
+  const comp = e?.runs.compositional.result
+  const text = (comp?.verbal_text?.blocks ?? []).map((b) => b.text).join('\n')
+  const { data } = await apiClient.post<RelationSuggestion>('/text/relations', {
+    image_id: id, text, image_description: e?.meta.description ?? '',
+  }, { timeout: 200_000 })
+  return data
+}

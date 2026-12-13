@@ -12,7 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import annotated_eval  # noqa: E402
 
-FLOOR = 0.75   # measured 47/60 = 78% with spectral saliency (2026-12-11)
+FLOOR = 0.75   # measured 58/72 = 81% with spectral saliency, verbal text included (2026-12-13)
 
 
 def test_annotated_accuracy_floor():

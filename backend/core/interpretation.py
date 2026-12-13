@@ -95,20 +95,39 @@ async def generate_interpretation(
         edition_note=prompt_note(),
     )
 
-    if preferred == "auto":
-        order = ["local_llm", *CLOUD_PROVIDERS]
-    elif preferred == "rules":
-        order = []
-    else:
-        order = [preferred]
-
-    for engine in order:
+    for engine in engine_order(preferred):
         text = await _try_engine(engine, prompt, img_base64)
         if text:
             return text
 
     from core.local_interpretation import generate_local_interpretation
     return generate_local_interpretation(analysis_type, data)
+
+
+def engine_order(preferred: str | None = None) -> list[str]:
+    """Model engines to try, in order, for the chosen setting ("rules": none)."""
+    preferred = preferred or settings.interpretation_llm
+    if preferred == "auto":
+        return ["local_llm", *CLOUD_PROVIDERS]
+    if preferred == "rules":
+        return []
+    return [preferred]
+
+
+def available_engines(preferred: str | None = None) -> list[str]:
+    """Engines that can be called now: the local server is running, or a key is set."""
+    return [e for e in engine_order(preferred)
+            if (settings.local_llm_url if e == "local_llm" else e in CLOUD_PROVIDERS and _get_key(e))]
+
+
+async def ask_models(prompt: str, img_base64: str | None = None,
+                     preferred: str | None = None) -> tuple[str, str] | None:
+    """The first model answer and the engine that gave it; None when no model answers."""
+    for engine in engine_order(preferred):
+        text = await _try_engine(engine, prompt, img_base64)
+        if text:
+            return text, engine
+    return None
 
 
 async def _try_engine(engine: str, prompt: str, img_base64: str | None) -> str | None:

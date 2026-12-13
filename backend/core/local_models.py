@@ -12,6 +12,7 @@ Models (see models/README.md for sources and licences):
     emotion-ferplus-8.onnx    8 facial expressions
     midas_v21_small_256.onnx  monocular relative depth
     unisal_salicon.onnx       learned visual saliency (UNISAL, Apache-2.0)
+    ppocrv6_{det,rec}_small   verbal text: boxes and strings (PP-OCRv6, Apache-2.0; core/ocr.py)
 """
 
 from __future__ import annotations
@@ -178,6 +179,7 @@ class LocalModels:
         self._emotion: ort.InferenceSession | None = None
         self._depth: ort.InferenceSession | None = None
         self._saliency: ort.InferenceSession | None = None
+        self._ocr = None
 
     def load(self) -> None:
         """Load every model that is present; log the ones that are missing."""
@@ -194,6 +196,8 @@ class LocalModels:
                                 "midas_v21_small_256.onnx")
         self._saliency = self._try(lambda: _session(d / "unisal_salicon.onnx"),
                                    "unisal_salicon.onnx")
+        from core.ocr import Ocr
+        self._ocr = self._try(lambda: Ocr(d), "PP-OCRv6 (ppocrv6_det_small.onnx, ppocrv6_rec_small.onnx)")
 
     @staticmethod
     def _try(factory, name: str):
@@ -214,6 +218,7 @@ class LocalModels:
             "emotions": self._emotion is not None,
             "depth": self._depth is not None,
             "saliency": self._saliency is not None,
+            "text": self._ocr is not None,
         }
 
     # ----- Objects and persons -----
@@ -292,6 +297,14 @@ class LocalModels:
         probs = np.exp(logits - logits.max())
         probs /= probs.sum()
         return {label: round(float(p), 4) for label, p in zip(EMOTION_LABELS, probs)}
+
+    # ----- Verbal text -----
+
+    def read_text(self, img_rgb: np.ndarray) -> list[dict] | None:
+        """Text blocks found by PP-OCRv6 (see core/ocr.py); None when the model is unavailable."""
+        if self._ocr is None:
+            return None
+        return self._ocr(img_rgb)
 
     # ----- Saliency -----
 

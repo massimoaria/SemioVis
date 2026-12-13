@@ -38,6 +38,7 @@ edition live in `frontend/src/lib/glossary.ts` and `backend/core/edition.py`.
 | Lines | Canny edges + probabilistic Hough transform | OpenCV |
 | Salience | Spectral residual (default), Itti–Koch, or learned UNISAL (optional, Apache-2.0) | `core/vision.py` |
 | Colour | HSV and CIELAB statistics, k-means palette | `core/vision.py`, `heuristics/colour.py` |
+| Verbal text | Text detection (DB) and line recognition (CTC) | PP-OCRv6 small (Apache-2.0), own processing in `core/ocr.py` |
 
 Images are reduced to at most 1600 px on the long side before analysis.
 
@@ -234,6 +235,53 @@ the evidence is strong.
 
 ---
 
+## Verbal text and image (Ch. 6)
+
+The book treats writing as one of the elements of a page or layout, read with
+the same three systems as the rest of the composition (*Composition and the
+multimodal text*, 2nd ed. p. 175 / 3rd ed. p. 179; writing as an element of the
+page, 2nd ed. pp. 177–178 / 3rd ed. pp. 182–184). SemioVis reads the text with
+OCR, then places it against the picture. Source:
+`backend/core/heuristics/verbal.py`.
+
+**Text present.** At least 0.3% of the image covered by text blocks with a
+recognition confidence of 0.5 or more, and at least 3 characters
+(*implementation choices*). Blocks are numbered in reading order.
+
+**Masses.** The text's centre of mass is the mean of the text area; the
+picture's is the centre of mass of the salience outside the text.
+
+| Label | Rule | Pages |
+|---|---|---|
+| Ideal–Real | Text and picture centres more than 0.15 of the height apart (*implementation choice*): the upper one is Ideal, the lower Real; otherwise none | 2nd pp. 186–187; 3rd pp. 190–191 |
+| Given–New | The same on the horizontal axis; left is Given, right New, mirrored for right-to-left reading | 2nd p. 183 (the passage on picture left / text right is not in the 3rd ed.) |
+| Framing | *Segregated* when a frame line spanning 60% of the image lies between the two centres; else *separated* when the ground around the text is plain; else *integrated* (text set over the picture) | 2nd p. 178; 3rd p. 183; framing 3rd pp. 204–208 |
+| Most salient | *Text* when the peak of the smoothed salience falls on a text block, or when the text holds at least half of all salience; else *picture* | 2nd p. 205; 3rd pp. 211–215 |
+
+*Plain ground* (*implementation choice*): around each block, a ring 2% of the
+image wide (other text excluded); the share of its pixels within an RGB
+distance of 40 from the ring's median colour. The ground is plain when the
+area-weighted median share over blocks is at least 0.6. A thin rule or border
+crossing the ring barely changes it; a picture behind the text does.
+
+**Image–text relation (not in the book).** The analyst can record:
+
+- *status* and *logico-semantic relation* after Martinec, R., & Salway, A.
+  (2005). A system for image–text relations in new (and old) media. *Visual
+  Communication*, 4(3), 337–371. Status: equal (independent or complementary)
+  or unequal (picture subordinate to text, or text subordinate to picture).
+  Relation: elaboration (exposition, exemplification), extension, enhancement
+  (time, place, reason or purpose), projection (locution, idea).
+- *anchorage* or *relay*, Barthes' terms, which the book discusses (2nd ed.
+  p. 18; 3rd ed. pp. 20–21).
+
+No rule sets these. **Suggest** asks the local or cloud language model (the
+same cascade as the interpretation text) with the recognised text and a
+description of the picture; the analyst accepts or dismisses the answer, and
+the report says which model suggested an accepted label.
+
+---
+
 ## Reliability (not in the book)
 
 Kress & van Leeuwen give no reliability procedure or figures; the module is a
@@ -242,7 +290,9 @@ methodological addition for empirical work (see `tasks/todo.md`, F7).
 **Units and fields.** One unit is one image. Fields: representational
 structure, contact (majority gaze over the faces), social distance, vertical
 and horizontal angle, composition, reading path, production technology and
-surface (analysts only: the app gives none). Values are machine codes, the
+surface (analysts only: the app gives none), the four labels of verbal text
+(when text was found) and the image–text status, relation and Barthes' terms
+(analysts only). Values are machine codes, the
 same in both editions. A secondary unit is each face, for its gaze: faces are
 matched across coders by box overlap, IoU ≥ 0.5 (*implementation choice*);
 unmatched faces count as missing.
@@ -280,7 +330,8 @@ undefined.
 ## Not implemented
 
 - **Ch. 8, *The third dimension*** (sculpture, three-dimensional space).
-- **Image–text relations** and multimodal layout with verbal text.
+- Automatic image–text relations: they are coded by the analyst, with an
+  optional suggestion from a language model.
 - Mental, verbal/speech and conversion processes are only set by the analyst.
 
 ---
@@ -288,7 +339,8 @@ undefined.
 ## How accurate is it?
 
 `tests/annotated_eval.py` scores the automatic labels against an annotated set
-of 18 public-domain or CC0 images (Wikimedia Commons, sources and licences in
-the test folder), labelled with every acceptable value per field. Current
-result: 47 of 60 fields (78%). The set has a single coder; a second, independent
+of 24 public-domain or CC0 images (Wikimedia Commons, sources and licences in
+`tests/fixtures/annotated/annotations.json`), labelled with every acceptable
+value per field. Current result: 58 of 72 fields (81%); the four verbal-text
+fields, scored on six posters, get 11 of 12. The set has a single coder; a second, independent
 coding is needed before these numbers can be cited.

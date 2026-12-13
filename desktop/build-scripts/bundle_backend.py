@@ -23,7 +23,8 @@ MODELS = BACKEND / "models"
 DIST = ROOT / "desktop" / "bin"
 WORK = ROOT / "desktop" / "build-scripts" / "build"
 REQUIRED_MODELS = ("yolox_s.onnx", "rtmo_s.onnx", "face_detection_yunet.onnx",
-                   "emotion-ferplus-8.onnx", "midas_v21_small_256.onnx")
+                   "emotion-ferplus-8.onnx", "midas_v21_small_256.onnx",
+                   "ppocrv6_det_small.onnx", "ppocrv6_rec_small.onnx")
 OPTIONAL_MODELS = ("unisal_salicon.onnx",)   # learned saliency, see models/README.md
 
 

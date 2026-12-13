@@ -164,6 +164,16 @@ export function GuideView() {
             moves through the image, based on salience peaks. Common patterns include
             linear (left-right, top-bottom), Z-pattern, circular, and irregular paths.
           </p>
+
+          <h3 className="text-lg font-medium text-fg mt-6 mb-2">Verbal text</h3>
+          <p className="text-fg-2 leading-relaxed mb-3">
+            Writing is one of the elements of a page, read with the same systems: whether the
+            text is Ideal or Real, Given or New against the picture, how it is framed from
+            the picture (segregated by a line, separated by space, integrated over it), and
+            which of the two is more salient. The image–text relation (status and
+            logico-semantic relation after Martinec &amp; Salway 2005; Barthes&rsquo; anchorage
+            and relay) is coded by the analyst; it is not part of the book&rsquo;s grammar.
+          </p>
         </section>
 
         {/* Reference */}

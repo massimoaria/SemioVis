@@ -22,7 +22,7 @@ def img():
     return rng.integers(0, 255, (360, 480, 3), dtype=np.uint8)
 
 
-OPTIONAL = {"saliency"}   # UNISAL ships only when exported (models/README.md)
+OPTIONAL = {"saliency", "text"}   # UNISAL ships only when exported; OCR is optional at run time (the build requires it)
 
 
 def test_all_models_load(models):

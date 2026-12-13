@@ -21,6 +21,8 @@ export const COLUMNS = [
   'composition_type', 'composition_subtype', 'reading_path', 'framing_disconnection', 'framing_connection',
   'colour_value', 'colour_saturation', 'colour_purity', 'colour_modulation', 'colour_differentiation', 'colour_hue',
   'colour_luminosity', 'technology', 'surface',
+  'has_text', 'text_share', 'text_ideal_real', 'text_given_new', 'text_framing', 'text_salience',
+  'text_status', 'text_logic', 'text_barthes', 'text_suggested_by', 'verbal_text',
   'review', 'changed_fields', 'editor_changes', 'context',
 ] as const
 
@@ -63,10 +65,30 @@ export function rowOf(e: ImageEntry): Row {
     colour_luminosity: comp?.colour_profile?.luminosity ?? null,
     technology: comp?.materiality?.technology ?? null,
     surface: e.overrides['mat.surface'] ?? null,
+    ...textColumns(e, comp),
     review: reviewState(e),
     changed_fields: Object.keys(e.overrides).join(' '),
     editor_changes: e.repEdits && autoRep ? describeEdits(e.repEdits, autoRep) : '',
     context: e.meta.description ?? '',
+  }
+}
+
+/** Verbal text (ch. 6) and the image–text relation coded by the analyst. */
+function textColumns(e: ImageEntry, comp: CompositionalResult | null): Row {
+  const v = comp?.verbal_text
+  const present = v?.available ? (v.has_text ? 1 : 0) : null
+  return {
+    has_text: present,
+    text_share: v?.available ? r3(v.text_share) : null,
+    text_ideal_real: v?.has_text ? v.ideal_real ?? null : null,
+    text_given_new: v?.has_text ? v.given_new ?? null : null,
+    text_framing: v?.has_text ? v.framing ?? null : null,
+    text_salience: v?.has_text ? v.salience ?? null : null,
+    text_status: e.overrides['txt.status'] ?? null,
+    text_logic: e.overrides['txt.logic'] ?? null,
+    text_barthes: e.overrides['txt.barthes'] ?? null,
+    text_suggested_by: e.overrides['txt.suggested_by'] ?? null,
+    verbal_text: v?.has_text ? v.blocks.map((b) => b.text).join(' / ') : null,
   }
 }
 

@@ -52,6 +52,27 @@ describe('corpus export', () => {
     expect(row.colour_purity).toBeNull()
   })
 
+  it('leaves verbal-text columns empty for results without text analysis, and exports relations', () => {
+    const row = rowOf(entry({ 'txt.status': 'equal_complementary', 'txt.suggested_by': 'local_llm' }))
+    expect(row.has_text).toBeNull()
+    expect(row.text_framing).toBeNull()
+    expect(row.text_status).toBe('equal_complementary')
+    expect(row.text_suggested_by).toBe('local_llm')
+  })
+
+  it('exports the verbal text with the analyst’s labels', () => {
+    const e = entry({ 'txt.framing': 'integrated' })
+    const comp = e.runs.compositional.result as unknown as Record<string, unknown>
+    comp.verbal_text = {
+      available: true, has_text: true, text_share: 0.08123, ideal_real: 'image_ideal_text_real', given_new: 'none',
+      framing: 'separated', salience: 'image',
+      blocks: [{ text: 'Città', bbox: [0, 0, 1, 1], quad: [], confidence: 1, det_score: 1 }, { text: 'di Napoli', bbox: [0, 0, 1, 1], quad: [], confidence: 1, det_score: 1 }],
+    }
+    expect(rowOf(e)).toMatchObject({
+      has_text: 1, text_share: 0.081, text_ideal_real: 'image_ideal_text_real', text_framing: 'integrated', verbal_text: 'Città / di Napoli',
+    })
+  })
+
   it('writes one row per participant and per zone', () => {
     const [p] = participantRows([entry()])
     expect(p).toMatchObject({ filename: 'a.jpg', participant: 1, kind: 'human', roles: 'Reacter', confidence: 0.912, x2: 0.5 })
