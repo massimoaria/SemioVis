@@ -57,7 +57,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SemioVis API",
     description="Semiotic image analysis based on Kress & van Leeuwen's Reading Images",
-    version="2.1.0",
+    version="2.2.0",
     lifespan=lifespan,
 )
 
