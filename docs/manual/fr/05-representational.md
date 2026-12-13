@@ -97,7 +97,7 @@ Phenomenon des eyelines, Carrier et Possessive Attribute du test
 analytical, et Carrier seul du test symbolic. Dans une image
 non-transactional, l’émetteur est Actor (bras) ou Reacter (eyeline).
 
-### Les processus que vous seul pouvez attribuer {#representational-analyst-only}
+### Les processes que vous seul pouvez attribuer {#representational-analyst-only}
 
 Trois processes narrative ne sont jamais attribués automatiquement, car ils
 dépendent d’éléments que les détecteurs ne voient pas :

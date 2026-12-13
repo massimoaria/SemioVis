@@ -64,7 +64,7 @@ que quelques règles. Les différences qui comptent en pratique :
 |---|---|
 | modality | validity |
 | composition polarized | composition oppositional |
-| processus verbal | processus speech |
+| process verbal | process speech |
 | la composition circular est un type de composition centred (2e éd., p. 209) | circular n’est qu’une forme du reading path (3e éd., p. 215) |
 
 Les résultats calculés dans une édition sont marqués comme périmés lorsque
@@ -78,7 +78,7 @@ tirées du livre, mais les mesures sur lesquelles elles reposent sont des
 approximations : le regard est estimé à partir de l’orientation de la tête,
 non des yeux ; la salience provient d’un modèle de saliency, non d’un
 spectateur. Certaines catégories ne sont jamais attribuées automatiquement :
-les processus mental, speech (verbal) et conversion, la surface de
+les processes mental, speech (verbal) et conversion, la surface de
 l’image et la relation image–texte. Sur le jeu de test annoté fourni avec
 le code source, 81 % des étiquettes automatiques correspondent à une valeur
 acceptable (un seul codeur, 24 images).

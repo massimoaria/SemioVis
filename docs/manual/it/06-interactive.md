@@ -14,13 +14,13 @@ della scheda è **Interactive · Cap. 4–5**.
   grandi, seguito da quanti volti ti guardano («2 volti su 3 guardano verso
   di te») o da *nessun volto*, e dalla definizione con la sua pagina.
 - **Volti**: un blocco per ogni volto, dal più grande. Ognuno inizia con una
-  riga come «Volto 1 · close-up · testa girata di 12° · sembra felice»
+  riga come «Volto 1 · close-up shot · testa girata di 12° · sembra felice»
   (l’espressione compare solo quando il modello delle espressioni è
   abbastanza sicuro), seguita da un campo **Sguardo** da confermare o
   modificare. Passando con il puntatore su un blocco, il volto si evidenzia
   sull’immagine.
-- **Social distance (figura principale)**, **Angolazione verticale** e
-  **Angolazione orizzontale**, ciascuna con **Conferma** e **Modifica…**.
+- **Social distance (figura principale)**, **Vertical angle** e
+  **Horizontal angle**, ciascuna con **Conferma** e **Modifica…**.
   Il vertical angle riporta la sua relazione di power (*viewer power*,
   *equality*, *subject power*), l’horizontal angle il suo involvement
   (*high involvement*, *low involvement*).
@@ -82,9 +82,9 @@ Rivedilo con **Modifica…**: le opzioni sono **Intimate**, **Personal**,
 ## Vertical angle {#interactive-vertical}
 
 Il vertical angle realizza il power (2ª ed., p. 140; 3ª ed.,
-pp. 138–140): l’**High angle** dà potere
+pp. 138–140): l’**High angle** dà power
 all’osservatore, l’**Eye level** esprime equality,
-il **Low angle** dà potere al participant.
+il **Low angle** dà power al participant.
 
 SemioVis cerca il punto in cui convergono le linee quasi verticali. Linee che
 convergono sotto l’immagine indicano che la fotocamera guardava verso il

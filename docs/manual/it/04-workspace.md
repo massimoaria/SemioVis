@@ -56,18 +56,18 @@ schermo e nell’esportazione **PNG**; non cambiano l’analisi.
 | Livello | Metafunction | Attivo all’avvio | Che cosa disegna |
 |---|---|---|---|
 | **Participants** | representational | sì | un riquadro attorno a ogni participant, con il suo nome e i suoi ruoli |
-| **Vectors di process** | representational | sì | i vectors che realizzano un process: azioni, eyelines, linee che uniscono participants |
+| **Process vectors** | representational | sì | i vectors che realizzano un process: azioni, eyelines, linee che uniscono participants |
 | **Linee diagonali** | representational | no | le altre linee marcate trovate nell’immagine, che non collegano participants |
 | **Volti e sguardo** | interactive | sì | un riquadro attorno a ogni volto, con l’etichetta *Demand* o *Offer* e la rotazione della testa in gradi, e una freccia per la direzione della testa |
 | **Punto di fuga** | interactive | no | un mirino sul punto di fuga, quando cade dentro l’immagine |
 | **Griglia semiotica** | compositional | sì | la griglia 3 × 3 o 2 × 2, con l’etichetta di ogni zona (per esempio *Centre*, *Given*, *Ideal*) |
 | **Reading path** | compositional | sì | i punti salienti, numerati a partire dal più saliente |
 | **Linee di cornice** | compositional | no | le linee che dividono l’immagine in regioni separate |
-| **Mappa di salienza** | compositional | no | la mappa di salienza come sovrapposizione a colori |
+| **Mappa di saliency** | compositional | no | la mappa di saliency come sovrapposizione a colori |
 | **Testo verbale** | compositional | sì | un contorno tratteggiato attorno a ogni blocco di testo letto nell’immagine |
 
 Il cursore **Opacità della mappa** sotto l’elenco regola quanto la mappa di
-salienza copre l’immagine (60% all’avvio).
+saliency copre l’immagine (60% all’avvio).
 
 Quando è selezionata la scheda Representational, Interactive o
 Compositional, le sovrapposizioni delle altre due metafunctions vengono
@@ -92,7 +92,7 @@ sovrapposizioni sopra.
 
 Quando è selezionata la scheda Representational, una barra degli strumenti
 in alto a sinistra offre **Osserva**, **Participant**, **Azione** e
-**Sguardo**. **Osserva** è la modalità normale; gli altri tre disegnano
+**Eyeline**. **Osserva** è la modalità normale; gli altri tre disegnano
 sull’immagine per correggere la lettura representational. Vedi
 [L’editor](#editor).
 
@@ -127,10 +127,10 @@ Il blocco **Impostazioni di analisi** nel pannello Livelli mostra le
 impostazioni da cui dipendono i risultati correnti:
 
 - **Lettura**: *Da sinistra a destra* o *Da destra a sinistra*;
-- **Codifica**: il coding orientation (Naturalistic, Sensory,
+- **Coding**: il coding orientation (Naturalistic, Sensory,
   Technological, Abstract);
 - **Griglia**: 3 × 3 o 2 × 2;
-- **Salienza**: il metodo di salienza (Residuo spettrale, Itti–Koch o
+- **Saliency**: il metodo di saliency (Residuo spettrale, Itti–Koch o
   Appresa (UNISAL)).
 
 **Modifica…** apre la finestra delle Impostazioni. L’edizione del libro non
@@ -188,7 +188,7 @@ cui fa riferimento, per esempio *Representational · Cap. 2–3*.
 | Scheda | Capitoli | Contenuti principali |
 |---|---|---|
 | **Representational** | 2–3 | Struttura, Participants, Vectors, Interpretazione |
-| **Interactive** | 4–5 | Contact, i Volti e il loro Sguardo, Social distance, Angolazione verticale e orizzontale, Validity (Modality) con il Coding orientation, Interpretazione |
+| **Interactive** | 4–5 | Contact, i Volti e il loro Sguardo, Social distance, Vertical angle e Horizontal angle, Validity (Modality) con il Coding orientation, Interpretazione |
 | **Compositional** | 6 | Composizione, Information value per zona, Reading path, Framing, Interpretazione |
 | **Colour** | 5–7 | Colori dominanti, Tratti distintivi del colore, Temperatura per zona |
 | **Materiality** | 7 | Production technology, Cosa mostra il file, Surface |

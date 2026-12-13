@@ -119,10 +119,10 @@ confirmaron. La sección se omite cuando no revisaste nada.
 Algunas secciones indican también, en el propio texto, quién fijó una
 etiqueta:
 
-- la production technology está *indicada por el analista* o *sugerida a
-  partir del archivo*, con su confianza;
-- cada etiqueta de texto e imagen está *indicado por el analista*,
-  *confirmado por el analista* o es *automático*;
+- la production technology va seguida de *indicación del analista* o de
+  *estimación a partir del archivo*, con su confianza;
+- cada etiqueta de texto e imagen lleva la mención *indicado por el
+  analista*, *confirmado por el analista* o *automático*;
 - la relación imagen–texto termina con *Codificada por el analista.* o, si
   aceptaste la sugerencia de un modelo, *Sugerida por* el modelo *y aceptada
   por el analista*.

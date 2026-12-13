@@ -6,7 +6,7 @@ li collegano, e quindi se l’immagine è una struttura *narrative* o
 *conceptual* (*Reading Images*, capp. 2–3). L’intestazione della scheda è
 **Representational · Cap. 2–3**.
 
-![La scheda Representational con un’immagine transactional, con i livelli Participants e Vectors di process attivi.](img/05-representational-tab.png)
+![La scheda Representational con un’immagine transactional, con i livelli Participants e Process vectors attivi.](img/05-representational-tab.png)
 
 ## Che cosa mostra la scheda {#representational-tab}
 
@@ -40,7 +40,7 @@ Dall’alto verso il basso:
   distanza, angolazione, composizione e reading path. Fai clic su una
   riga per aprire la sua scheda.
 
-Sull’immagine, i livelli **Participants**, **Vectors di process** e **Linee
+Sull’immagine, i livelli **Participants**, **Process vectors** e **Linee
 diagonali** mostrano gli stessi elementi (vedi [Livelli](#layers)).
 
 ## Come SemioVis arriva all’etichetta {#representational-rules}
@@ -98,9 +98,9 @@ analytical, e il solo Carrier da quello symbolic. In un’immagine
 non-transactional chi emette il vector è Actor (braccio) o Reacter
 (eyeline).
 
-### Processi che solo tu puoi assegnare {#representational-analyst-only}
+### Processes che solo tu puoi assegnare {#representational-analyst-only}
 
-Tre processi narrative non vengono mai assegnati automaticamente, perché
+Tre processes narrative non vengono mai assegnati automaticamente, perché
 dipendono da elementi che i rilevatori non vedono:
 
 - **mental**: un fumetto di pensiero collega un Senser
@@ -132,13 +132,13 @@ Ci sono due modi per correggere questa scheda, e fanno cose diverse.
    dalla tua versione, con le stesse regole dell’analisi automatica.
 
 Usa il primo modo quando gli elementi sono corretti ma la lettura è diversa
-(per esempio, un processo mental); usa il secondo quando la macchina ha
+(per esempio, un process mental); usa il secondo quando la macchina ha
 mancato o inventato un participant o un vector.
 
 ### Modificare la rappresentazione {#representational-editing}
 
 Gli strumenti di disegno in alto a sinistra dell’immagine (**Participant**,
-**Azione**, **Sguardo**, e **Osserva** per tornare allo spostamento) sono
+**Azione**, **Eyeline**, e **Osserva** per tornare allo spostamento) sono
 descritti in [L’editor representational](#editor). Nell’Ispettore puoi
 anche:
 
@@ -184,4 +184,4 @@ ricalcolata.
   considerate classificational anche quando interagiscono. Guarda i vectors
   prima di confermare.
 - **Fumetti e didascalie.** I fumetti di dialogo e di pensiero non vengono
-  riconosciuti. Imposta tu il processo mental o verbal/speech.
+  riconosciuti. Imposta tu il process mental o verbal/speech.

@@ -87,7 +87,7 @@ activés dans l’espace de travail.
   plus élevé.
 - **Surcouche du texte verbal** : les blocs de texte, numérotés dans l’ordre
   de lecture.
-- **Diagramme interactif** : les options de chaque système interactif, avec
+- **Diagramme interactive** : les options de chaque système interactive, avec
   le choix de cette image mis en évidence.
 - **Diagramme de composition** : les dimensions de l’espace visuel, avec la
   structure de cette image mise en évidence.
@@ -123,10 +123,10 @@ confirmées. La section est omise si vous n’avez rien révisé.
 Certaines sections indiquent aussi, dans le texte même, qui a fixé une
 étiquette :
 
-- la production technology est *indiquée par l’analyste* ou *suggérée
-  d’après le fichier*, avec sa confiance ;
-- chaque étiquette texte-image est *indiquée par l’analyste*, *confirmée par
-  l’analyste* ou *automatique* ;
+- la production technology est suivie d’*indication de l’analyste* ou
+  d’*estimation d’après le fichier*, avec sa confiance ;
+- chaque étiquette texte-image porte la mention *indiqué par l’analyste*,
+  *confirmé par l’analyste* ou *automatique* ;
 - la relation image–texte se termine par *Codée par l’analyste* ou, si vous
   avez accepté la suggestion d’un modèle, par *Suggérée par* le modèle *et
   acceptée par l’analyste*.

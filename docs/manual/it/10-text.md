@@ -62,7 +62,7 @@ In sintesi:
   con il testo sovrapposto all’immagine. Che cosa conti come
   linea lunga e come sfondo uniforme è una scelta di SemioVis.
 - **Elemento con più salience**: *il testo* quando il punto più forte della mappa
-  di salienza cade su un blocco di testo, oppure quando il testo raccoglie
+  di saliency cade su un blocco di testo, oppure quando il testo raccoglie
   almeno metà della salience totale; altrimenti *l’immagine*.
 
 Il passo su immagine e testo come Given e New si trova solo nella 2ª

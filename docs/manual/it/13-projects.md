@@ -17,7 +17,7 @@ Un file di progetto contiene, per ogni immagine della sessione:
 - i testi di interpretazione riscritti dopo le tue modifiche.
 
 Registra inoltre le impostazioni di analisi con cui i risultati sono stati
-calcolati: edizione, metodo di salienza, griglia, coding orientation e
+calcolati: edizione, metodo di saliency, griglia, coding orientation e
 direzione di lettura.
 
 Un file di progetto non contiene mai chiavi API né la scelta del motore di

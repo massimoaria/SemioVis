@@ -57,7 +57,7 @@ exportación **PNG**; no cambian el análisis.
 | Capa | Metafunction | Activa al inicio | Qué dibuja |
 |---|---|---|---|
 | **Participants** | representational | sí | un recuadro alrededor de cada participant, con su nombre y sus roles |
-| **Vectors de process** | representational | sí | los vectors que realizan un process: acciones, eyelines, líneas que unen participants |
+| **Process vectors** | representational | sí | los vectors que realizan un process: acciones, eyelines, líneas que unen participants |
 | **Líneas diagonales** | representational | no | las demás líneas marcadas de la imagen, que no unen participants |
 | **Caras y mirada** | interactive | sí | un recuadro alrededor de cada rostro, con la etiqueta *Demand* u *Offer* y el giro de la cabeza en grados, y una flecha que indica la dirección de la cabeza |
 | **Punto de fuga** | interactive | no | una cruz en el punto de fuga, cuando cae dentro de la imagen |

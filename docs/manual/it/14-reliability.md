@@ -31,7 +31,7 @@ corpus di 40 pubblicità e riportare il loro accordo.
    **Conferma** o **Modifica…** (vedi [Confermare e modificare
    un’etichetta](#confirm-change)) e salva il proprio file di progetto.
    Aprire un progetto ne adotta le impostazioni di analisi, quindi B lavora
-   con la stessa edizione, griglia, metodo di salienza, coding
+   con la stessa edizione, griglia, metodo di saliency, coding
    orientation e direzione di lettura. Nel frattempo A revisiona le stesse
    immagini nella sessione.
 4. **A aggiunge il file di B.** In **Affidabilità**, A mantiene selezionate
@@ -62,7 +62,7 @@ file, senza distinguere maiuscole e minuscole. Le immagini codificate da un
 solo codificatore vengono escluse, e una riga indica quante sono.
 
 Se i codificatori hanno usato impostazioni di analisi diverse (edizione,
-metodo di salienza, griglia, coding orientation, direzione di
+metodo di saliency, griglia, coding orientation, direzione di
 lettura), un avviso le elenca: le loro etichette automatiche possono
 differire anche solo per questo motivo.
 

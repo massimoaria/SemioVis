@@ -31,7 +31,7 @@ l’immagine aperta; le altre si aggiornano quando le apri.*
 | **Direzione di lettura** | compositional (e colour, materiality, text) |
 | **Coding orientation** | interactive |
 | **Griglia** | compositional (e colour, materiality, text) |
-| **Salienza** | compositional (e colour, materiality, text) |
+| **Saliency** | compositional (e colour, materiality, text) |
 
 I file di progetto registrano queste cinque impostazioni, e aprire un
 progetto le adotta (vedi [Aprire un progetto](#open-project)).
@@ -60,7 +60,7 @@ L’edizione cambia:
 
 - i termini nell’interfaccia, nei testi di interpretazione e nei report:
   *validity* per *modality*, *oppositional* per *polarized*, *speech*
-  per il processo *verbal*;
+  per il process *verbal*;
 - i riferimenti di pagina indicati accanto alle etichette e nei report;
 - una regola: la 3ª edizione non considera più *circular* un
   tipo di composizione, ma solo una forma del reading path (3ª ed.,
@@ -108,12 +108,12 @@ interactive](#interactive).
 Le zone sono usate per il pannello **Information value per zona**, per il
 livello **Griglia semiotica**, per la temperatura del colore per zona e per
 il CSV delle zone. Il tipo di composizione, invece, viene deciso sui terzi
-della mappa di salienza qualunque griglia tu scelga. Vedi [Il significato
+della mappa di saliency qualunque griglia tu scelga. Vedi [Il significato
 compositional](#compositional).
 
-### Salienza {#saliency}
+### Saliency {#saliency}
 
-**Salienza** sceglie come viene calcolata la mappa di salienza. La mappa
+**Saliency** sceglie come viene calcolata la mappa di saliency. La mappa
 determina la salience, l’information value per zona e il reading
 path.
 
@@ -125,7 +125,7 @@ path.
   addestrata su dati di eye-tracking. È un modello facoltativo: quando non è
   incluso nella tua installazione, SemioVis usa al suo posto il residuo
   spettrale e la scheda **Compositional** lo segnala. **Modelli** mostra se
-  *Salienza appresa (facoltativa)* è caricata.
+  *Saliency appresa (facoltativa)* è caricata.
 
 ## Interpretazione {#settings-interpretation}
 

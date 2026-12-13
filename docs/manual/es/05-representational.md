@@ -7,7 +7,7 @@ por tanto, si la imagen es una estructura *narrative* o
 *conceptual* (*Reading Images*, cap. 2–3). El encabezado de
 la pestaña dice **Representational · Cap. 2–3**.
 
-![La pestaña Representational con una imagen transactional y las capas Participants y Vectors de process activadas.](img/05-representational-tab.png)
+![La pestaña Representational con una imagen transactional y las capas Participants y Process vectors activadas.](img/05-representational-tab.png)
 
 ## Qué muestra la pestaña {#representational-tab}
 
@@ -40,7 +40,7 @@ De arriba abajo:
   distancia, el ángulo, la composición y el reading path. Haz clic
   en una línea para abrir su pestaña.
 
-En la imagen, las capas **Participants**, **Vectors de process** y
+En la imagen, las capas **Participants**, **Process vectors** y
 **Líneas diagonales** muestran las mismas evidencias (consulta
 [Capas](#layers)).
 

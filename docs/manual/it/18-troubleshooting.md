@@ -93,7 +93,7 @@ motivi frequenti:
 
 Hai modificato un’impostazione da cui il risultato dipende (edizione,
 direzione di lettura, coding orientation, griglia o metodo di
-salienza), oppure hai aperto un progetto che le ha modificate. Il vecchio
+saliency), oppure hai aperto un progetto che le ha modificate. Il vecchio
 risultato resta a schermo finché non viene ricalcolato. Fai clic su
 **Aggiorna** nell’Inspector, oppure apri l’immagine dalla striscia delle
 miniature o dalla tabella del Corpus: i risultati non aggiornati di
@@ -131,12 +131,12 @@ nella scheda Interpretazione della scheda Compositional lo fa, purché tu non
 abbia modificato un’etichetta compositional (altrimenti riscrive solo il
 testo).
 
-### Ho scelto la salienza appresa ma non è cambiato nulla {#i-chose-learned-saliency-but-nothing-changed}
+### Ho scelto la saliency appresa ma non è cambiato nulla {#i-chose-learned-saliency-but-nothing-changed}
 
-Il modello di salienza appreso (UNISAL) è facoltativo. Quando non fa parte
+Il modello di saliency appreso (UNISAL) è facoltativo. Quando non fa parte
 della tua installazione, SemioVis usa al suo posto il residuo spettrale, e
 la scheda **Compositional** lo segnala sotto **Information value per
-zona**. **Modelli** elenca *Salienza appresa (facoltativa)* con un pallino
+zona**. **Modelli** elenca *Saliency appresa (facoltativa)* con un pallino
 grigio quando non è caricata.
 
 ## Testo verbale {#trouble-text}

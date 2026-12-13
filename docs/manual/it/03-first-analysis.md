@@ -51,8 +51,8 @@ attenuate.
 7. **Interactive.** **Contact** indica se i participants ti
    guardano (demand) oppure no (offer), con un’etichetta
    **Sguardo** per ogni volto. Seguono **Social distance (figura
-   principale)**, **Angolazione verticale** e
-   **Angolazione orizzontale**, e il profilo di **Validity** (**Modality**
+   principale)**, **Vertical angle** e
+   **Horizontal angle**, e il profilo di **Validity** (**Modality**
    nella 2ª edizione) con il suo punteggio e
    il **Coding orientation**. Vedi [Significato
    interactive](#interactive).

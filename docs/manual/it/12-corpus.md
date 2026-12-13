@@ -126,7 +126,7 @@ sovrapposizioni visibili (vedi [L’immagine](#stage)).
 - I valori sono codici leggibili da una macchina, non le etichette mostrate:
   `non_transactional`, `given_new+ideal_real`, `eye_level`. I codici sono
   gli stessi qualunque edizione tu usi: la composizione *oppositional* della
-  3ª edizione resta scritta `polarized`, il suo processo *speech*
+  3ª edizione resta scritta `polarized`, il suo process *speech*
   `verbal`, e il punteggio di validity si trova in `validity_score` in
   entrambe le edizioni. Il campo `edition` dell’esportazione JSON registra
   l’edizione.
@@ -204,7 +204,7 @@ sovrapposizioni visibili (vedi [L’immagine](#stage)).
 | `zone` | identificatore della zona, come riga e colonna |
 | `position` | posizione della zona nella griglia |
 | `semiotic_label` | etichetta della zona (per esempio Given, New, Ideal, Real, Centre) |
-| `mean_saliency` | salienza media nella zona |
+| `mean_saliency` | saliency media nella zona |
 | `visual_weight` | peso visivo |
 | `information_value` | punteggio di information value |
 | `colour_temperature` | `warm`, `neutral` o `cool` |
@@ -220,7 +220,7 @@ Il file JSON contiene, per ogni immagine, nome del file e dimensioni, il
 contesto, lo stato di revisione, i campi che hai modificato (con i tuoi
 valori), i campi che hai confermato e i risultati representational,
 interactive e compositional completi dopo la tua revisione. Le mappe di
-salienza sono escluse. Usalo quando ti servono misure che i file CSV non
+saliency sono escluse. Usalo quando ti servono misure che i file CSV non
 contengono.
 
 Per riaprire un corpus in SemioVis, usa invece un file di progetto: le

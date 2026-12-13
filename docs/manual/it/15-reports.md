@@ -123,13 +123,13 @@ né confermate. La sezione viene omessa se non hai revisionato nulla.
 Alcune sezioni indicano anche nel testo stesso chi ha impostato
 un’etichetta:
 
-- la production technology è *indicata dall’analista* o *suggerita dal
-  file* con la sua confidenza;
-- ogni etichetta testo e immagine è *indicato dall’analista*, *confermato
-  dall’analista* o *automatico*;
+- la production technology è accompagnata da *indicazione dell’analista*
+  o da *stima dal file* con la sua confidenza;
+- ogni etichetta testo e immagine riporta *indicato dall’analista*,
+  *confermato dall’analista* o *automatico*;
 - la relazione immagine–testo si chiude con *Codificata dall’analista*
-  oppure, se hai accettato il suggerimento di un modello, *Suggerita da* il
-  modello *e accettata dall’analista*.
+  oppure, se hai accettato il suggerimento di un modello, con *Suggerita
+  da:* seguito dal modello e *accettata dall’analista*.
 
 > **Nota.** Il report registra se un’etichetta è stata impostata da te o da
 > SemioVis, ma non il valore automatico che hai sostituito. Per conservarli

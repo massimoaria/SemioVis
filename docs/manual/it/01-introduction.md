@@ -63,7 +63,7 @@ differenze che contano in pratica:
 |---|---|
 | modality | validity |
 | composizione polarized | composizione oppositional |
-| processo verbal | processo speech |
+| process verbal | process speech |
 | circular è un tipo di composizione centred (2ª ed., p. 209) | circular è solo una forma del reading path (3ª ed., p. 215) |
 
 I risultati calcolati con un’edizione vengono segnati come non aggiornati
@@ -75,8 +75,8 @@ dell’altra edizione. Vedi [Edizione](#edition).
 Ogni etichetta prodotta da SemioVis è una proposta. Le regole sono tratte dal
 libro, ma le misure su cui si basano sono approssimazioni: lo sguardo è
 stimato dalla posa della testa, non dagli occhi; la salience viene da un
-modello di salienza, non da un osservatore. Alcune categorie non vengono mai
-assegnate automaticamente: i processi mental, speech (verbal) e
+modello di saliency, non da un osservatore. Alcune categorie non vengono mai
+assegnate automaticamente: i processes mental, speech (verbal) e
 conversion, la surface dell’immagine e la relazione immagine–testo. Sul
 set di test annotato distribuito con il codice sorgente, l’81% delle
 etichette automatiche corrisponde a un valore accettabile (un codificatore,

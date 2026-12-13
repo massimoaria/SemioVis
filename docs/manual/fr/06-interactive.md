@@ -84,8 +84,8 @@ Révisez-le avec **Modifier…** : les options sont **Intimate**,
 ## Vertical angle {#interactive-vertical}
 
 Le vertical angle réalise le power (2e éd., p. 140 ; 3e éd., p. 138–140) :
-le **High angle** donne le pouvoir au spectateur (viewer power), l’**Eye
-level** exprime l’equality, le **Low angle** donne le pouvoir au
+le **High angle** donne le power au spectateur (viewer power), l’**Eye
+level** exprime l’equality, le **Low angle** donne le power au
 participant (subject power).
 
 SemioVis cherche le point où convergent les lignes presque verticales. Des
@@ -148,7 +148,7 @@ norme photographique sont des choix de SemioVis qui suivent la forme des
 échelles du livre ; ce ne sont pas des valeurs tirées du livre (voir [le document des règles](https://github.com/massimoaria/SemioVis/blob/main/docs/theory.md), *Modality /
 validity*).
 
-Changer d’orientation marque les résultats interactifs de l’image comme
+Changer d’orientation marque les résultats interactive de l’image comme
 périmés : l’inspecteur affiche **Les réglages ont changé depuis cette
 analyse.** avec un bouton **Mettre à jour**. L’orientation est un réglage
 d’analyse : elle s’applique donc à toute la session, et non à une seule

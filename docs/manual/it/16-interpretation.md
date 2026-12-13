@@ -217,12 +217,12 @@ inclusi nell’app e girano sul tuo computer.
 | **Espressioni facciali** | FER+ | MIT | L’espressione mostrata da ciascun volto |
 | **Profondità** | MiDaS v2.1 small | MIT | Quota di primo piano nella salience |
 | **Testo verbale (OCR)** | PP-OCRv6 small | Apache-2.0 | La scheda **Text** |
-| **Salienza appresa (facoltativa)** | UNISAL | Apache-2.0 | Il metodo di salienza appreso |
+| **Saliency appresa (facoltativa)** | UNISAL | Apache-2.0 | Il metodo di saliency appreso |
 
 UNISAL è facoltativo e può mancare in una build; gli altri metodi di
-salienza non ne hanno bisogno (vedi [La salience e la mappa di
-salienza](#compositional-salience)). Le linee, il colore e gli altri metodi
-di salienza vengono calcolati direttamente dai pixel, senza un modello.
+saliency non ne hanno bisogno (vedi [La salience e la mappa di
+saliency](#compositional-salience)). Le linee, il colore e gli altri metodi
+di saliency vengono calcolati direttamente dai pixel, senza un modello.
 
 SemioVis stesso è rilasciato con licenza MIT; ogni modello incluso è sotto
 licenza Apache-2.0 o MIT.

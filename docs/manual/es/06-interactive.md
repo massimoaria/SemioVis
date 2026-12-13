@@ -15,7 +15,7 @@ llama *validity* (cap. 5). El encabezado de la pestaña dice
   seguido de cuántos rostros te miran («2 de 3 rostros te miran») o *ningún
   rostro*, y la definición con su página.
 - **Rostros**: un bloque por rostro, empezando por el más grande. Cada uno
-  comienza con una línea como «Rostro 1 · close-up · cabeza girada 12° ·
+  comienza con una línea como «Rostro 1 · close-up shot · cabeza girada 12° ·
   parece feliz» (la expresión solo se muestra cuando el modelo de
   expresiones está bastante seguro), seguida de un campo **Mirada** para
   confirmar o cambiar. Al pasar el puntero por un bloque se resalta el

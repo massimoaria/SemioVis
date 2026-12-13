@@ -8,7 +8,7 @@ calcolati nella stessa analisi e hanno schede proprie (vedi
 [Colour](#colour), [Materiality](#materiality), [Testo verbale e
 immagine](#text)).
 
-![La scheda Compositional con i livelli Griglia semiotica, Reading path e Mappa di salienza attivi.](img/07-compositional-tab.png)
+![La scheda Compositional con i livelli Griglia semiotica, Reading path e Mappa di saliency attivi.](img/07-compositional-tab.png)
 
 ## Che cosa mostra la scheda {#compositional-tab}
 
@@ -29,20 +29,20 @@ immagine](#text)).
 - **Interpretazione** e **Tra le metafunctions**.
 
 I livelli **Griglia semiotica**, **Reading path**, **Linee di
-cornice** e **Mappa di salienza** mostrano gli stessi elementi sull’immagine;
+cornice** e **Mappa di saliency** mostrano gli stessi elementi sull’immagine;
 il cursore **Opacità della mappa** sotto l’elenco dei livelli regola quanto
 la mappa la copre (vedi [Livelli](#layers)).
 
-## La salience e la mappa di salienza {#compositional-salience}
+## La salience e la mappa di saliency {#compositional-salience}
 
-Tutto in questa scheda parte da una *mappa di salienza*: una stima, per ogni
+Tutto in questa scheda parte da una *mappa di saliency*: una stima, per ogni
 punto dell’immagine, di quanto attira lo sguardo. Il libro tratta la
 salience come una questione di dimensione, nitidezza, contrasto tonale e
 cromatico, collocazione in primo piano e presenza di persone (2ª ed.,
-p. 202; 3ª ed., p. 211). Un modello di salienza approssima tutto questo, non
+p. 202; 3ª ed., p. 211). Un modello di saliency approssima tutto questo, non
 la lettura di un particolare osservatore.
 
-Scegli il metodo alla voce **Salienza** nelle [Impostazioni](#settings):
+Scegli il metodo alla voce **Saliency** nelle [Impostazioni](#settings):
 
 - **Residuo spettrale** (predefinito): un metodo veloce che evidenzia ciò
   che si distingue dalla trama regolare dell’immagine.
@@ -54,8 +54,8 @@ Scegli il metodo alla voce **Salienza** nelle [Impostazioni](#settings):
 
 > **Nota.** Se scegli il metodo appreso e UNISAL non è installato, l’analisi
 > usa il residuo spettrale e il riquadro **Information value per zona** lo
-> segnala: *Il modello di salienza appreso non è installato: è stato usato il
-> residuo spettrale.* La riga **Salienza appresa (facoltativa)** nei
+> segnala: *Il modello di saliency appreso non è installato: è stato usato il
+> residuo spettrale.* La riga **Saliency appresa (facoltativa)** nei
 > **Modelli** mostra se è caricato.
 
 Per ogni zona SemioVis calcola anche un *peso visivo* che aggiunge alla
@@ -126,7 +126,7 @@ segna i risultati come non aggiornati.
 ## Reading path {#compositional-path}
 
 Il reading path (2ª ed., pp. 204–208; 3ª ed., pp. 211–215) è previsto
-a partire dalla mappa di salienza: fino a dieci picchi di salience, lontani
+a partire dalla mappa di saliency: fino a dieci picchi di salience, lontani
 dal bordo, visitati dal più al meno saliente. Il livello **Reading path**
 disegna il percorso e numera i primi nove punti.
 
@@ -163,9 +163,9 @@ leggi i due punteggi insieme al livello **Linee di cornice**.
 
 ## Rivedere la scheda {#compositional-review}
 
-1. Attiva **Mappa di salienza** e verifica se le aree calde corrispondono a
+1. Attiva **Mappa di saliency** e verifica se le aree calde corrispondono a
    ciò che attira il tuo sguardo. In caso contrario, prova un altro metodo
-   di salienza prima di rivedere le etichette.
+   di saliency prima di rivedere le etichette.
 2. Rivedi **Composizione**. Usa **Modifica…** per scegliere una delle sei
    opzioni; l’interpretazione viene riscritta in base alla tua scelta. Le
    celle delle zone mantengono le etichette dell’analisi automatica.
@@ -173,7 +173,7 @@ leggi i due punteggi insieme al livello **Linee di cornice**.
 
 ## Errori tipici {#compositional-errors}
 
-- **La salience non è attenzione.** Un modello di salienza reagisce al
+- **La salience non è attenzione.** Un modello di saliency reagisce al
   contrasto e alla trama. Un cielo luminoso, uno sfondo a motivi o un bordo
   bianco possono pesare più della figura che un osservatore guarda per
   prima. Volti e testo attirano lo sguardo più di quanto prevedano questi

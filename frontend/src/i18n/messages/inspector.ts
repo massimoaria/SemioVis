@@ -337,7 +337,7 @@ export const inspector = defineMessages({
     'inspector.int.involvement': '{level} {involvement}',
     'inspector.int.score': 'punteggio',
     'inspector.int.thisImage': 'questa immagine',
-    'inspector.int.highest': '{modality} massima per la coding orientation',
+    'inspector.int.highest': '{modality} massima per il coding orientation',
     'inspector.expr.neutral': 'neutro',
     'inspector.expr.happiness': 'felice',
     'inspector.expr.surprise': 'sorpreso',

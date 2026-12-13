@@ -35,7 +35,7 @@ regula con qué intensidad la cubre el mapa (consulta [Capas](#layers)).
 
 ## La salience y el mapa de saliency {#compositional-salience}
 
-Todo en esta pestaña parte de un *mapa de saliency* (*saliency map*): una
+Todo en esta pestaña parte de un *mapa de saliency*: una
 estimación, para cada punto de la imagen, de con qué fuerza atrae la
 mirada. El libro trata la salience como una cuestión de tamaño, nitidez,
 contraste tonal y de color, posición en primer término y presencia de
@@ -55,7 +55,7 @@ Elige el método en **Saliency**, en [Ajustes](#settings):
 > **Nota.** Si eliges el método aprendido y UNISAL no está instalado, el
 > análisis usa el residuo espectral y la tarjeta **Information value
 > por zona** lo indica: *El modelo de saliency aprendido no está
-> instalado: se ha usado el residuo espectral.* La línea **Prominencia
+> instalado: se ha usado el residuo espectral.* La línea **Saliency
 > aprendida (opcional)** de **Modelos** indica si está cargado.
 
 Para cada zona, SemioVis calcula además un *peso visual* que suma a la

@@ -51,7 +51,7 @@ momento è *Modificato da te*.
 | Scheda | Etichette con Conferma e Modifica… |
 |---|---|
 | **Representational** | **Struttura** |
-| **Interactive** | **Sguardo** di ciascun volto; **Social distance (figura principale)**, quando è stato possibile misurare una distanza; **Angolazione verticale**; **Angolazione orizzontale** |
+| **Interactive** | **Sguardo** di ciascun volto; **Social distance (figura principale)**, quando è stato possibile misurare una distanza; **Vertical angle**; **Horizontal angle** |
 | **Compositional** | **Composizione**; **Reading path** |
 | **Materiality** | **Production technology** |
 | **Text** | **Ideal–Real**; **Given–New**; **Framing tra testo e immagine**; **Elemento con più salience** |
@@ -78,7 +78,7 @@ Alcuni elementi si codificano in modo diverso:
 
 Le categorie che SemioVis non rileva mai si raggiungono tramite
 **Modifica…**. L’elenco **Struttura** contiene tutti i tipi narrative e
-conceptual, compresi i processi mental, speech (verbal nella 2ª
+conceptual, compresi i processes mental, speech (verbal nella 2ª
 edizione) e conversion, che solo tu puoi impostare. Nella 3ª edizione
 l’elenco **Composizione** offre ancora *Centred · circular (2ª ed.)*,
 segnalata come categoria della 2ª edizione.
@@ -145,7 +145,7 @@ dell’immagine compare una barra degli strumenti:
 | **Osserva** | la modalità normale: scorri per ingrandire, trascina per spostarti |
 | **Participant** | trascina un riquadro attorno a un participant sfuggito alla macchina |
 | **Azione** | trascina dall’*Actor* al *Goal*: un braccio, uno strumento, una linea di movimento |
-| **Sguardo** | trascina dagli occhi del *Reacter* a ciò che guarda |
+| **Eyeline** | trascina dagli occhi del *Reacter* a ciò che guarda |
 
 Mentre è attivo uno strumento di disegno, un suggerimento sotto la barra
 ripete che cosa fare. Premi **Esc** per smettere di disegnare e tornare a
@@ -167,7 +167,7 @@ ripete che cosa fare. Premi **Esc** per smettere di disegnare e tornare a
 
 ### Disegnare un’azione o un eyeline {#draw-vector}
 
-1. Seleziona **Azione** o **Sguardo**.
+1. Seleziona **Azione** o **Eyeline**.
 2. Premi sul participant da cui parte il *vector* (l’Actor, o
    gli occhi del Reacter) e trascina fino al participant che raggiunge (il
    Goal, o il *Phenomenon*). Rilascia.
