@@ -13,11 +13,11 @@ Un file di progetto contiene, per ogni immagine della sessione:
 - i risultati completati delle tre analisi (le analisi ancora in corso, o
   non riuscite, non vengono salvate);
 - la tua revisione: le etichette che hai confermato, quelle che hai
-  modificato e i tuoi interventi su partecipanti e vettori;
+  modificato e i tuoi interventi su participants e vectors;
 - i testi di interpretazione riscritti dopo le tue modifiche.
 
 Registra inoltre le impostazioni di analisi con cui i risultati sono stati
-calcolati: edizione, metodo di salienza, griglia, orientamento di codifica e
+calcolati: edizione, metodo di salienza, griglia, coding orientation e
 direzione di lettura.
 
 Un file di progetto non contiene mai chiavi API né la scelta del motore di

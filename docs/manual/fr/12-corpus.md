@@ -54,16 +54,16 @@ Les étiquettes du tableau tiennent compte de vos modifications.
 |---|---|
 | (case à cocher) | cochez pour comparer ; voir [Comparer deux images](#compare) |
 | **Image** | vignette et nom du fichier |
-| **Structure** | narrative (*narrative*) ou conceptuelle (*conceptual*), et le sous-type |
-| **Contact** | demande (*demand*) ou offre (*offer*) |
-| **Distance** | distance sociale (*social distance*) de la figure principale |
-| **Angle** | angle vertical et angle horizontal |
-| **Composition** | centrée (*centred*) ou polarisée (*polarized* ; oppositionnelle, *oppositional*, dans la 3e édition), et le sous-type ou les axes |
-| **Parcours de lecture** | la forme du parcours de lecture (*reading path*) |
+| **Structure** | narrative ou conceptual, et le sous-type |
+| **Contact** | demand ou offer |
+| **Distance** | social distance de la figure principale |
+| **Angle** | vertical angle et horizontal angle |
+| **Composition** | centred ou polarized (oppositional dans la 3e édition), et le sous-type ou les axes |
+| **Reading path** | la forme du reading path |
 | **Révision** | *Automatique*, *Confirmée* ou *Modifiée par vous* ; *Analyse en cours…* ou *Erreur* tant que tel est l’état |
 
 **Révision** résume l’image entière : *Modifiée par vous* si vous avez
-modifié au moins une étiquette ou corrigé les participants et les vecteurs,
+modifié au moins une étiquette ou corrigé les participants et les vectors,
 *Confirmée* si vous avez confirmé des étiquettes sans en modifier aucune,
 *Automatique* dans les autres cas.
 
@@ -72,8 +72,8 @@ Cliquez sur une ligne pour ouvrir cette image dans **Analyse**.
 ### Filtres {#corpus-filters}
 
 Au-dessus du tableau, une liste par facette filtre les lignes :
-**Structure**, **Contact**, **Distance**, **Angle vertical**,
-**Composition**, **Parcours de lecture** et **Révision**. Chaque liste ne
+**Structure**, **Contact**, **Distance**, **Vertical angle**,
+**Composition**, **Reading path** et **Révision**. Chaque liste ne
 propose que les valeurs présentes dans la session, plus **Toutes**. Les
 filtres se combinent : une ligne n’est affichée que si elle les satisfait
 tous. **Effacer les filtres** les réinitialise.
@@ -103,10 +103,10 @@ vignette dans le bandeau d’images) met aussi à jour ses résultats périmés.
 4. Fermez la carte avec la croix en haut à droite.
 
 La comparaison présente la structure, le nombre de participants, le
-contact, la distance sociale, l’angle, la validité (modalité) avec son score
-et l’orientation de codage, la composition, le parcours de lecture, une
-brève description de la couleur (par exemple *Sombre, saturé, chaud*) et la
-technologie de production, le tout après votre révision.
+contact, la social distance, l’angle, la validity (modality) avec son score
+et la coding orientation, la composition, le reading path, une
+brève description de la couleur (par exemple *Sombre, saturé, warm*) et la
+production technology, le tout après votre révision.
 
 ## Exports {#exports}
 
@@ -128,8 +128,8 @@ avec ses surcouches visibles (voir [L’image](#stage)).
 - Les valeurs sont des codes lisibles par la machine, non des libellés
   d’affichage : `non_transactional`, `given_new+ideal_real`, `eye_level`.
   Les codes sont les mêmes quelle que soit l’édition utilisée : l’*oppositional*
-  de la 3e édition s’écrit toujours `polarized`, son processus *speech*
-  `verbal`, et le score de validité figure dans `validity_score` dans les
+  de la 3e édition s’écrit toujours `polarized`, son process *speech*
+  `verbal`, et le score de validity figure dans `validity_score` dans les
   deux éditions. Le champ `edition` de l’export JSON enregistre l’édition.
 - Les étiquettes tiennent compte de votre révision : une étiquette modifiée
   est exportée avec votre valeur.
@@ -151,28 +151,28 @@ avec ses surcouches visibles (voir [L’image](#stage)).
 |---|---|---|
 | Image | `filename` | nom du fichier |
 | | `width`, `height` | dimensions en pixels |
-| Représentationnelle | `structure_type` | `narrative` ou `conceptual` |
+| Representational | `structure_type` | `narrative` ou `conceptual` |
 | | `structure_subtype` | par exemple `transactional`, `reactional`, `event`, `analytical`, `symbolic` |
 | | `participants` | nombre de participants |
 | | `humans` | nombre de participants qui sont des personnes |
-| | `process_vectors` | nombre de vecteurs qui réalisent un processus |
+| | `process_vectors` | nombre de vectors qui réalisent un process |
 | | `roles` | rôles par participant, sous la forme `label: Actor+Goal; label: Phenomenon` |
 | Interactive | `contact` | `demand` ou `offer` |
 | | `faces` | nombre de visages |
-| | `demand_faces` | nombre de visages dont le regard est une demande |
+| | `demand_faces` | nombre de visages dont le regard est une demand |
 | | `social_distance` | `intimate`, `personal`, `social`, `public` ou `very_public` |
 | | `vertical_angle` | `high`, `eye_level` ou `low` |
 | | `power` | `viewer_power`, `equality` ou `subject_power` |
 | | `horizontal_angle` | `frontal` ou `oblique` |
 | | `involvement` | `high` ou `low` |
-| | `validity_score` | score de validité (modalité) |
+| | `validity_score` | score de validity (modality) |
 | | `coding_orientation` | `naturalistic`, `sensory`, `technological` ou `abstract` |
-| Compositionnelle | `composition_type` | `centred` ou `polarized` |
-| | `composition_subtype` | `centre_margin`, `triptych`, `circular`, ou les axes polarisés (`given_new`, `ideal_real`, `given_new+ideal_real`) |
+| Compositional | `composition_type` | `centred` ou `polarized` |
+| | `composition_subtype` | `centre_margin`, `triptych`, `circular`, ou les axes polarized (`given_new`, `ideal_real`, `given_new+ideal_real`) |
 | | `reading_path` | `linear_lr`, `linear_rl`, `linear_tb`, `z_pattern`, `circular`, `spiral` ou `irregular` |
-| | `framing_disconnection`, `framing_connection` | scores d’encadrement |
-| Couleur | `colour_value`, `colour_saturation`, `colour_purity`, `colour_modulation`, `colour_differentiation`, `colour_hue`, `colour_luminosity` | position de l’image sur chaque trait distinctif de la couleur, de 0 à 1 ; `colour_purity` et `colour_hue` peuvent être vides (voir [Couleur](#colour)) |
-| Matérialité | `technology` | `hand`, `recording` ou `synthesizing` |
+| | `framing_disconnection`, `framing_connection` | scores de framing |
+| Colour | `colour_value`, `colour_saturation`, `colour_purity`, `colour_modulation`, `colour_differentiation`, `colour_hue`, `colour_luminosity` | position de l’image sur chaque trait distinctif de la couleur, de 0 à 1 ; `colour_purity` et `colour_hue` peuvent être vides (voir [Colour](#colour)) |
+| Materiality | `technology` | `hand`, `recording` ou `synthesizing` |
 | | `surface` | la surface que vous avez enregistrée, le cas échéant |
 | Texte verbal | `has_text` | 1 si du texte a été trouvé, 0 sinon ; vide si le lecteur de texte n’est pas disponible |
 | | `text_share` | part de l’image couverte par du texte |
@@ -182,7 +182,7 @@ avec ses surcouches visibles (voir [L’image](#stage)).
 | | `verbal_text` | le texte lu, blocs séparés par ` / ` |
 | Révision | `review` | `automatic`, `confirmed` ou `edited` |
 | | `changed_fields` | identifiants des champs que vous avez modifiés, séparés par des espaces (par exemple `rep.structure int.vertical`) |
-| | `editor_changes` | résumé de vos modifications des participants et des vecteurs |
+| | `editor_changes` | résumé de vos modifications des participants et des vectors |
 | | `context` | le texte de **Contexte pour l’interprète** |
 
 ### Colonnes du CSV des participants {#csv-participants}
@@ -206,9 +206,9 @@ avec ses surcouches visibles (voir [L’image](#stage)).
 | `zone` | identifiant de la zone, en ligne et colonne |
 | `position` | position de la zone dans la grille |
 | `semiotic_label` | étiquette de la zone (par exemple Given, New, Ideal, Real, Centre) |
-| `mean_saliency` | saillance moyenne dans la zone |
+| `mean_saliency` | saliency moyenne dans la zone |
 | `visual_weight` | poids visuel |
-| `information_value` | score de valeur informationnelle |
+| `information_value` | score d’information value |
 | `colour_temperature` | `warm`, `neutral` ou `cool` |
 | `tonal_contrast`, `colour_contrast` | mesures de contraste |
 | `sharpness` | netteté |
@@ -221,8 +221,8 @@ avec ses surcouches visibles (voir [L’image](#stage)).
 Le fichier JSON contient, pour chaque image, son nom et sa taille, le
 contexte, l’état de la révision, les champs que vous avez modifiés (avec vos
 valeurs), les champs que vous avez confirmés, et l’ensemble des résultats
-représentationnels, interactifs et compositionnels après votre révision.
-Les cartes de saillance sont exclues. Utilisez-le lorsque vous avez besoin
+representational, interactive et compositional après votre révision.
+Les cartes de saliency sont exclues. Utilisez-le lorsque vous avez besoin
 de mesures que les fichiers CSV ne contiennent pas.
 
 Pour rouvrir un corpus dans SemioVis, utilisez plutôt un fichier de projet :

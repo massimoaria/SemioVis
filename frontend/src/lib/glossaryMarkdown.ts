@@ -7,7 +7,7 @@ import { DEF, NOTE_3RD, PAGES } from './glossaryData'
 import { useStore } from '../store/analysisStore'
 import type { Lang } from '../i18n/core'
 import { t, type MsgKey } from '../i18n'
-import { bookTerm, bookTermEn } from '../i18n/terms'
+import { bookTerm } from '../i18n/terms'
 
 const GROUPS: [MsgKey, string, (k: string) => boolean][] = [
   ['glossary.group.representational', 'glossary-representational', (k) => /^(narrative|conceptual):/.test(k)],
@@ -32,25 +32,16 @@ function codes(key: string): [string, string[]] {
   return [kind, value.split('+').map((v) => (kind === 'colour' ? `colour:${v}` : v))]
 }
 
-/** "{a} and {b}"; Spanish "y" becomes "e" before an i- sound (Ideal–Real). */
-function both(names: string[], lang: Lang): string {
-  if (names.length < 2) return names[0]
-  const s = t('glossary.both', { a: names[0], b: names[1] })
-  return lang === 'es' ? s.replace(/ y (?=[IiÍí]|[Hh][IiÍí])/, ' e ') : s
+/** "{a} and {b}" (Spanish keeps "y" before the English Ideal–Real, read /aɪ/). */
+function both(names: string[]): string {
+  return names.length < 2 ? names[0] : t('glossary.both', { a: names[0], b: names[1] })
 }
 
-function title(key: string, lang: Lang): string {
+function title(key: string): string {
   const [kind, cs] = codes(key)
-  const name = both(cs.map((c) => bookTerm(c)), lang)
+  const name = both(cs.map((c) => bookTerm(c)))
   const word = name.charAt(0).toUpperCase() + name.slice(1)
   return kind && kind !== 'colour' ? `${word} (${bookTerm(kind)})` : word
-}
-
-/** The English original shown after a translated title: "transactional", "Given–New and Ideal–Real". */
-function original(key: string): string {
-  const [, cs] = codes(key)
-  const en = cs.map((c) => bookTermEn(c))
-  return en.length < 2 ? en[0] : `${en[0]} and ${en[1]}`
 }
 
 export function glossaryMarkdown(lang: Lang = 'en'): string {
@@ -68,8 +59,8 @@ export function glossaryMarkdown(lang: Lang = 'en'): string {
       const p3 = PAGES['3rd'][k] || '—'
       const renamed = RENAMED_3RD[k] ? ` ${t('glossary.renamed', { term: RENAMED_3RD[k]() })}` : ''
       const note = note3[k] ? ` ${note3[k]}` : ''
-      const head = lang === 'en' ? `**${title(k, lang)}.**` : `**${title(k, lang)}** (*${original(k)}*).`
-      out.push(`${head} ${def[k]}${renamed}${note} ${t('glossary.pages', { p2, p3 })}`, '')
+      // The term is English in every language (terms.ts), so it is shown once, without a gloss.
+      out.push(`**${title(k)}.** ${def[k]}${renamed}${note} ${t('glossary.pages', { p2, p3 })}`, '')
     }
   }
   return out.join('\n').trimEnd() + '\n'

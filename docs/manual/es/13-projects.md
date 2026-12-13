@@ -13,12 +13,11 @@ Un archivo de proyecto contiene, para cada imagen de la sesión:
 - los resultados terminados de los tres análisis (los análisis todavía en
   curso, o que han fallado, no se guardan);
 - tu revisión: las etiquetas que confirmaste, las que cambiaste y tus
-  ediciones de participantes y vectores;
+  ediciones de participants y vectors;
 - los textos de interpretación reescritos tras tus cambios.
 
 También registra los ajustes de análisis con los que se calcularon los
-resultados: edición, método de prominencia, cuadrícula, orientación de
-codificación y dirección de lectura.
+resultados: edición, método de saliency, cuadrícula, coding orientation y dirección de lectura.
 
 Un archivo de proyecto nunca contiene claves API ni la elección del motor de
 interpretación. Como las imágenes van incrustadas, un archivo de proyecto

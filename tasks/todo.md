@@ -323,7 +323,7 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 
 ### F10 — Interfaccia in italiano, francese e spagnolo — richiesta il 13/12/2026
 
-**Decisioni del proprietario (13/12/2026):** termini tradotti con l'originale inglese nel glossario e nel suggerimento; si traducono interfaccia, testo a regole, report **e manuale**; le tre lingue escono come definitive (niente "beta": le revisioni madrelingua le cura il proprietario prima della release).
+**Decisioni del proprietario (13/12/2026):** ~~termini tradotti con l'originale inglese nel glossario e nel suggerimento~~ → **termini metodologici in inglese in tutte le lingue** (deciso dopo la traduzione: K&vL, Martinec & Salway, nomi delle schede; restano tradotti solo direzioni di lettura e nomi degli oggetti riconosciuti); si traducono interfaccia, testo a regole, report **e manuale**; le tre lingue escono come definitive (niente "beta": le revisioni madrelingua le cura il proprietario prima della release).
 
 **Obiettivo.** L'app si usa in inglese, italiano, francese o spagnolo. La lingua si sceglie in Settings; alla prima apertura si usa la lingua del sistema se è una delle quattro, altrimenti l'inglese.
 

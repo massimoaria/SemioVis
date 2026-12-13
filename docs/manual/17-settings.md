@@ -42,9 +42,9 @@ the interpretation texts and the reports: English, Italiano, Français or
 Español. On first launch SemioVis follows the system language. It is not one
 of the five settings above: it does not change any label, so results are not
 analysed again. Interpretation texts written in another language are
-rewritten in the new one when you open their image. Book terms appear
-translated, with the English original in the glossary and in the tooltips;
-CSV and JSON exports and project files keep the English codes, so files from
+rewritten in the new one when you open their image. The book's
+methodological terms (Given–New, demand, Actor, social distance …) stay in
+English in every language, as researchers cite them; CSV and JSON exports and project files keep the English codes, so files from
 analysts working in different languages can be compared.
 
 ### Edition {#edition}

@@ -30,7 +30,10 @@ Rules:
 3. No text computed at module load (constants of labels): the app re-renders on
    a language change, but a constant keeps the language it was built in. Use functions.
 4. Numbers shown to people go through `num()`; numbers written to files do not.
-5. A translated term shows its English original in the tooltip (`title`) and in the glossary.
+5. Methodological terms are shown in English in every language (owner's decision,
+   13/12/2026): `bookTerm`/`term` return column 0 of the table, except reading
+   directions and detected object names. Write the English term in translated
+   text too, with the grammar of the sentence adjusted around it.
 6. Typography: French puts a non-breaking space before `: ; ? !` and uses `’`;
    Italian and Spanish use `’` too. Spanish ordinals `3.ª`, French `3e`, Italian `3ª`.
 

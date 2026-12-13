@@ -75,13 +75,22 @@ def has_term(code: str) -> bool:
     return code in TERMS or code in BACKEND_TERMS
 
 
+# Owner's decision (13/12/2026): methodological terms stay in English in every
+# language, as researchers cite them; only these plain-language codes (and the
+# detector's object names, object_name) follow the language. Same rule as
+# bookTerm in frontend/src/i18n/terms.ts.
+LOCALISED = {"linear_lr", "linear_rl", "linear_tb"}
+
+
 def term(code: str, lang: str | None = None, edition: str | None = None) -> str:
-    """A book term; unknown codes are spelled out with spaces."""
+    """A book term in the edition's wording (English, see LOCALISED); unknown codes are spelled out."""
     from core.edition import current as current_edition
     lang = resolve(lang)
     ed = edition or current_edition()
     row = (ed == "3rd" and TERMS.get(f"{code}@3rd")) or TERMS.get(code) or BACKEND_TERMS.get(code)
-    return row[_COL[lang]] if row else str(code).replace("_", " ")
+    if not row:
+        return str(code).replace("_", " ")
+    return row[_COL[lang]] if code in LOCALISED else row[0]
 
 
 def object_name(label: str, lang: str | None = None) -> str:

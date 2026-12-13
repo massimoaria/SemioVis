@@ -14,12 +14,12 @@ debajo, y el **Inspector** a la derecha.
 De izquierda a derecha, la cabecera muestra:
 
 - el nombre SemioVis y el nombre de archivo de la imagen en pantalla;
-- seis pestañas, **Representacional**, **Interactiva**, **Composicional**,
-  **Color**, **Materialidad** y **Texto**, que eligen lo que muestra el
+- seis pestañas, **Representational**, **Interactive**, **Compositional**,
+  **Colour**, **Materiality** y **Text**, que eligen lo que muestra el
   [Inspector](#inspector). Al hacer clic en una pestaña desde otra vista
   vuelves a **Análisis**. Un icono giratorio en una pestaña indica que su
-  análisis está en curso; un punto rojo, que ha fallado. Color, Materialidad
-  y Texto los calcula el análisis composicional, así que comparten su
+  análisis está en curso; un punto rojo, que ha fallado. Colour, Materiality
+  y Text los calcula el análisis compositional, así que comparten su
   estado;
 - un botón de estado del motor de interpretación. Muestra **Sin modelo
   local**, **Iniciando el modelo local**, **Descargando el modelo** con un
@@ -51,27 +51,27 @@ una vista aparte.
 
 El panel **Capas** activa y desactiva las superposiciones dibujadas sobre la
 imagen. Cada capa tiene una casilla y un pequeño cuadrado del color de su
-metafunción. Las capas solo cambian lo que ves en pantalla y en la
+metafunction. Las capas solo cambian lo que ves en pantalla y en la
 exportación **PNG**; no cambian el análisis.
 
-| Capa | Metafunción | Activa al inicio | Qué dibuja |
+| Capa | Metafunction | Activa al inicio | Qué dibuja |
 |---|---|---|---|
-| **Participantes** | representacional | sí | un recuadro alrededor de cada participante (*participant*), con su nombre y sus roles |
-| **Vectores de proceso** | representacional | sí | los vectores (*vectors*) que realizan un proceso: acciones, líneas de la mirada (*eyelines*), líneas que unen participantes |
-| **Líneas diagonales** | representacional | no | las demás líneas marcadas de la imagen, que no unen participantes |
-| **Caras y mirada** | interactiva | sí | un recuadro alrededor de cada rostro, con la etiqueta *Demanda* u *Oferta* y el giro de la cabeza en grados, y una flecha que indica la dirección de la cabeza |
-| **Punto de fuga** | interactiva | no | una cruz en el punto de fuga, cuando cae dentro de la imagen |
-| **Cuadrícula semiótica** | composicional | sí | la cuadrícula de 3 × 3 o 2 × 2, con la etiqueta de cada zona (por ejemplo *Centro*, *Dado*, *Ideal*) |
-| **Recorrido de lectura** | composicional | sí | los puntos prominentes, numerados desde el más prominente |
-| **Líneas de marco** | composicional | no | las líneas que dividen la imagen en regiones separadas |
-| **Mapa de prominencia** | composicional | no | el mapa de prominencia como superposición de color |
-| **Texto verbal** | composicional | sí | un contorno discontinuo alrededor de cada bloque de texto leído en la imagen |
+| **Participants** | representational | sí | un recuadro alrededor de cada participant, con su nombre y sus roles |
+| **Vectors de process** | representational | sí | los vectors que realizan un process: acciones, eyelines, líneas que unen participants |
+| **Líneas diagonales** | representational | no | las demás líneas marcadas de la imagen, que no unen participants |
+| **Caras y mirada** | interactive | sí | un recuadro alrededor de cada rostro, con la etiqueta *Demand* u *Offer* y el giro de la cabeza en grados, y una flecha que indica la dirección de la cabeza |
+| **Punto de fuga** | interactive | no | una cruz en el punto de fuga, cuando cae dentro de la imagen |
+| **Cuadrícula semiótica** | compositional | sí | la cuadrícula de 3 × 3 o 2 × 2, con la etiqueta de cada zona (por ejemplo *Centre*, *Given*, *Ideal*) |
+| **Reading path** | compositional | sí | los puntos prominentes, numerados desde el más prominente |
+| **Líneas de marco** | compositional | no | las líneas que dividen la imagen en regiones separadas |
+| **Mapa de saliency** | compositional | no | el mapa de saliency como superposición de color |
+| **Texto verbal** | compositional | sí | un contorno discontinuo alrededor de cada bloque de texto leído en la imagen |
 
 El control deslizante **Opacidad del mapa**, debajo de la lista, regula con
-qué intensidad cubre la imagen el mapa de prominencia (60 % al inicio).
+qué intensidad cubre la imagen el mapa de saliency (60 % al inicio).
 
-Cuando está seleccionada la pestaña Representacional, Interactiva o
-Composicional, las superposiciones de las otras dos metafunciones se
+Cuando está seleccionada la pestaña Representational, Interactive o
+Compositional, las superposiciones de las otras dos metafunctions se
 atenúan, para que destaque la que estás leyendo.
 
 ## La imagen {#stage}
@@ -84,16 +84,16 @@ superposiciones encima.
   *doble clic para ajustar*.
 - **Mover**: con la imagen ampliada, arrástrala para desplazarla.
 - **Ajustar**: haz doble clic en la imagen para volver a la vista completa.
-- **Resaltar**: al señalar un participante, un vector, un rostro o una zona
+- **Resaltar**: al señalar un participant, un vector, un rostro o una zona
   en el Inspector, se resalta en la imagen.
 - **PNG** (arriba a la derecha) guarda la imagen a tamaño completo con las
   superposiciones visibles en ese momento, como `<image name>_semiovis.png`.
   Activa o desactiva antes las capas para elegir lo que muestra la imagen.
 
-Cuando está seleccionada la pestaña Representacional, una barra de
-herramientas arriba a la izquierda ofrece **Observar**, **Participante**,
-**Acción** y **Mirada**. **Observar** es el modo normal; las otras tres
-dibujan sobre la imagen para corregir la lectura representacional. Consulta
+Cuando está seleccionada la pestaña Representational, una barra de
+herramientas arriba a la izquierda ofrece **Observar**, **Participant**,
+**Acción** y **Eyeline**. **Observar** es el modo normal; las otras tres
+dibujan sobre la imagen para corregir la lectura representational. Consulta
 [El editor](#editor).
 
 Puedes soltar archivos de imagen en cualquier punto de la vista Análisis
@@ -129,10 +129,9 @@ El bloque **Ajustes de análisis** del panel Capas muestra los ajustes de los
 que dependen los resultados actuales:
 
 - **Lectura**: *Izquierda → derecha* o *Derecha → izquierda*;
-- **Codificación**: la orientación de codificación (*coding orientation*:
-  Naturalista, Sensorial, Tecnológico, Abstracto);
+- **Coding**: la coding orientation (Naturalistic, Sensory, Technological, Abstract);
 - **Cuadrícula**: 3 × 3 o 2 × 2;
-- **Prominencia**: el método de prominencia (Residuo espectral, Itti–Koch o
+- **Saliency**: el método de saliency (Residuo espectral, Itti–Koch o
   Aprendida (UNISAL)).
 
 **Cambiar…** abre el cuadro de diálogo Ajustes. La edición del libro no
@@ -179,27 +178,27 @@ muestra la misma sección en la vista **Guía**; **Esc** cierra el panel. Cada
 versión publicada en la página de GitHub del proyecto incluye un PDF del
 manual; la vista **Guía** enlaza con él.
 
-![El panel de ayuda abierto desde el botón **?** de la pestaña Texto.](img/04-help.png)
+![El panel de ayuda abierto desde el botón **?** de la pestaña Text.](img/04-help.png)
 
 ## El Inspector {#inspector}
 
 El Inspector, a la derecha, muestra los resultados de la pestaña
 seleccionada en la cabecera. Su primera línea indica la pestaña y los
-capítulos del libro en los que se basa, por ejemplo *Representacional ·
+capítulos del libro en los que se basa, por ejemplo *Representational ·
 Cap. 2–3*.
 
 | Pestaña | Capítulos | Contenido principal |
 |---|---|---|
-| **Representacional** | 2–3 | Estructura, Participantes, Vectores, Interpretación |
-| **Interactiva** | 4–5 | Contacto, Rostros y su Mirada, Distancia social, Ángulo vertical y horizontal, Validez (Modalidad) con la Orientación de codificación, Interpretación |
-| **Composicional** | 6 | Composición, Valor de la información por zona, Recorrido de lectura, Enmarcado, Interpretación |
-| **Color** | 5–7 | Colores dominantes, Rasgos distintivos del color, Temperatura por zona |
-| **Materialidad** | 7 | Tecnología de producción, Lo que muestra el archivo, Superficie |
-| **Texto** | 6 | Texto en la composición, sus cuatro etiquetas de ubicación, Relación imagen–texto |
+| **Representational** | 2–3 | Estructura, Participants, Vectors, Interpretación |
+| **Interactive** | 4–5 | Contact, Rostros y su Mirada, Social distance, Vertical angle, Horizontal angle, Validity (Modality) con la Coding orientation, Interpretación |
+| **Compositional** | 6 | Composición, Information value por zona, Reading path, Framing, Interpretación |
+| **Colour** | 5–7 | Colores dominantes, Rasgos distintivos del color, Temperatura por zona |
+| **Materiality** | 7 | Production technology, Lo que muestra el archivo, Surface |
+| **Text** | 6 | Texto en la composición, sus cuatro etiquetas de ubicación, Relación imagen–texto |
 
 Las tres primeras pestañas terminan además con una tarjeta **Entre
-metafunciones**: una línea para la estructura, el contacto, la distancia, el
-ángulo, la composición y el recorrido de lectura, tras tu revisión. Haz clic
+metafunctions**: una línea para la estructura, el contact, la distancia, el
+ángulo, la composición y el reading path, tras tu revisión. Haz clic
 en una línea para ir a su pestaña.
 
 ### Progreso, errores y resultados desactualizados {#run-states}
@@ -207,7 +206,7 @@ en una línea para ir a su pestaña.
 La parte superior del Inspector informa del estado del análisis que hay
 detrás de la pestaña:
 
-- *Analizando la metafunción …* con **Cancelar** mientras se ejecuta por
+- *Analizando la metafunction …* con **Cancelar** mientras se ejecuta por
   primera vez; *Actualizando…* con **Cancelar** cuando se ejecuta de nuevo
   sobre un resultado anterior.
 - *En espera…* con un botón **Analizar** cuando el análisis no se ha
@@ -223,7 +222,7 @@ consecuencia. Consulta [Revisar y corregir etiquetas](#review).
 
 ### La tarjeta Interpretación {#inspector-interpretation}
 
-La tarjeta **Interpretación** muestra el texto de la metafunción. Una línea
+La tarjeta **Interpretación** muestra el texto de la metafunction. Una línea
 bajo el texto indica qué motor lo redactó: el modelo local, las reglas, un
 proveedor en la nube o *el mejor motor disponible* cuando el motor está
 configurado para elegir por sí mismo. Después de cambiar una etiqueta, la

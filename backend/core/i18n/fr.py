@@ -1,7 +1,9 @@
 """Textes en français : interprétation par règles, rapports, figures, indices, erreurs.
 
-Les termes du livre suivent frontend/src/i18n/terms.ts. Les clés « @3rd »
-sont la terminologie de la 3e édition (validité, oppositionnelle, de parole).
+Les termes méthodologiques restent en anglais, comme les citent les chercheurs
+(frontend/src/i18n/terms.ts) ; le texte autour est écrit pour fonctionner avec
+le terme anglais. Les clés « @3rd » sont la terminologie de la 3e édition
+(validity, oppositional, speech).
 Espace insécable (\u00a0) avant : ; ? ! et %.
 """
 
@@ -13,50 +15,51 @@ MESSAGES: dict[str, str] = {
     "interp.n_participants_identified.other": "{n} participants identifiés",
     "interp.n_participants.one": "{n} participant",
     "interp.n_participants.other": "{n} participants",
-    "interp.n_action_vectors.one": "{n} vecteur d’action",
-    "interp.n_action_vectors.other": "{n} vecteurs d’action",
+    "interp.n_action_vectors.one": "{n} vector d’action",
+    "interp.n_action_vectors.other": "{n} vectors d’action",
     "interp.rep.narrative": "L’image présente une structure narrative avec {participants} et {vectors}.",
-    "interp.rep.transactional": ("La structure est transactionnelle\u00a0: un vecteur net relie un Acteur "
-                                 "à un But et établit une relation où quelqu’un agit sur quelque chose "
-                                 "ou quelqu’un ({cite})."),
-    "interp.rep.reactional": ("La structure est réactionnelle\u00a0: le vecteur principal est formé par une "
-                              "ligne du regard qui relie un Réacteur à un Phénomène ({cite})."),
-    "interp.rep.non_transactional": ("La structure est non transactionnelle\u00a0: l’Acteur émet un vecteur, "
-                                     "mais aucun But n’est identifiable et l’action reste ouverte ({cite})."),
-    "interp.rep.bidirectional": ("La structure est bidirectionnelle\u00a0: deux participants agissent "
+    "interp.rep.transactional": ("La structure est transactional\u00a0: un vector net relie un Actor à un "
+                                 "Goal et établit une relation où quelqu’un agit sur quelque chose ou "
+                                 "quelqu’un ({cite})."),
+    "interp.rep.reactional": ("La structure est reactional\u00a0: le vector principal est formé par un "
+                              "eyeline qui relie un Reacter à un Phenomenon ({cite})."),
+    "interp.rep.non_transactional": ("La structure est non-transactional\u00a0: l’Actor émet un vector, "
+                                     "mais aucun Goal n’est identifiable et l’action reste ouverte "
+                                     "({cite})."),
+    "interp.rep.bidirectional": ("La structure est bidirectional\u00a0: deux participants agissent "
                                  "réciproquement l’un sur l’autre ({cite})."),
-    "interp.rep.event": ("La structure est un événement\u00a0: un vecteur atteint un But, mais aucun Acteur "
-                         "n’est montré\u00a0; ce qui arrive compte davantage que celui qui le fait "
-                         "arriver ({cite})."),
-    "interp.rep.conceptual": ("L’image présente une structure conceptuelle (processus {subtype}) avec {participants} "
-                              "et aucun vecteur d’action marquant."),
+    "interp.rep.event": ("La structure est un event\u00a0: un vector atteint un Goal, mais aucun Actor "
+                         "n’est montré\u00a0; ce qui arrive compte davantage que celui qui le fait arriver "
+                         "({cite})."),
+    "interp.rep.conceptual": ("L’image présente une structure conceptual de type {subtype}, avec "
+                              "{participants} et aucun vector d’action marquant."),
     "interp.rep.roles": "Rôles des participants\u00a0: {cast}.",
     "interp.rep.cast": "{label} comme {roles}",
-    "interp.rep.direction": "La direction dominante des vecteurs est {direction}.",
-    "interp.rep.direction_none": "Aucune direction des vecteurs ne domine.",
+    "interp.rep.direction": "La direction dominante des vectors est {direction}.",
+    "interp.rep.direction_none": "Aucune direction des vectors ne domine.",
     "interp.n_faces.one": "{n} visage détecté",
     "interp.n_faces.other": "{n} visages détectés",
     "interp.int.faces": ("L’image établit le contact à travers {faces}\u00a0: {demands} au regard tourné "
-                         "vers le spectateur (demande) et {offers} au regard détourné (offre)."),
-    "interp.int.demand": ("Le mode dominant est la demande\u00a0: les participants représentés s’adressent "
+                         "vers le spectateur (demand) et {offers} au regard détourné (offer)."),
+    "interp.int.demand": ("Le mode dominant est demand\u00a0: les participants représentés s’adressent "
                           "directement au spectateur et créent une relation sociale imaginaire ({cite})."),
-    "interp.int.offer": ("Le mode dominant est l’offre\u00a0: les participants représentés sont proposés "
+    "interp.int.offer": ("Le mode dominant est offer\u00a0: les participants représentés sont proposés "
                          "comme objets de contemplation ({cite})."),
-    "interp.int.no_faces": ("Aucun visage humain n’est détecté. L’image fonctionne comme une offre et "
+    "interp.int.no_faces": ("Aucun visage humain n’est détecté. L’image fonctionne comme un offer et "
                             "présente son contenu au spectateur de manière impersonnelle."),
-    "interp.int.va.high": ("La prise de vue est en plongée, ce qui suggère un pouvoir du spectateur sur le "
+    "interp.int.va.high": ("Le vertical angle est un high angle, ce qui suggère le viewer power sur le "
                            "participant représenté."),
-    "interp.int.va.eye_level": ("La prise de vue est à hauteur des yeux, ce qui suggère l’égalité entre le "
+    "interp.int.va.eye_level": ("Le vertical angle est eye level, ce qui suggère l’equality entre le "
                                 "spectateur et le participant représenté."),
-    "interp.int.va.low": ("La prise de vue est en contre-plongée, ce qui suggère un pouvoir du participant "
-                          "représenté sur le spectateur."),
-    "interp.int.va.other": ("L’angle vertical est {va}, ce qui suggère l’égalité entre le spectateur et le "
-                            "participant représenté."),
-    "interp.int.ha.frontal": "L’angle horizontal est frontal et traduit l’implication et l’identification.",
-    "interp.int.ha.oblique": "L’angle horizontal est oblique et traduit le détachement et l’altérité.",
-    "interp.int.ha.other": "L’angle horizontal est {ha} et traduit le détachement.",
-    "interp.int.modality": ("Le score de {modality} est de {score} pour l’orientation de codage "
-                            "«\u00a0{orientation}\u00a0» ({cite})."),
+    "interp.int.va.low": ("Le vertical angle est un low angle, ce qui suggère le subject power\u00a0: le "
+                          "participant représenté domine le spectateur."),
+    "interp.int.va.other": ("Le vertical angle est {va}, ce qui suggère l’equality entre le spectateur et "
+                            "le participant représenté."),
+    "interp.int.ha.frontal": "L’horizontal angle est frontal et traduit l’involvement et l’identification.",
+    "interp.int.ha.oblique": "L’horizontal angle est oblique et traduit le détachement et l’altérité.",
+    "interp.int.ha.other": "L’horizontal angle est {ha} et traduit le détachement.",
+    "interp.int.modality": ("En coding orientation {orientation}, le score de {modality} est de {score} "
+                            "({cite})."),
     "interp.comp.type": "La composition est {type}.",
     "interp.comp.centred": ("La structure est de type {sub}\u00a0: un élément central sert de noyau de "
                             "l’information et les éléments marginaux ont un rôle subordonné ({cite})."),
@@ -64,33 +67,34 @@ MESSAGES: dict[str, str] = {
                               "l’information déjà connue, le côté droit le message ({cite})."),
     "interp.comp.ideal_real": ("Un axe {axis} (haut–bas) est présent\u00a0: le haut présente l’essence "
                                "idéalisée, le bas le détail pratique ({cite})."),
-    "interp.comp.framing": "L’analyse de l’encadrement donne un score de déconnexion de {score} ({desc}).",
+    "interp.comp.framing": "L’analyse du framing donne un score de déconnexion de {score} ({desc}).",
     "interp.comp.framing.strong": "forte séparation entre les éléments",
-    "interp.comp.framing.moderate": "encadrement modéré",
-    "interp.comp.framing.weak": "encadrement faible, les éléments étant présentés comme reliés",
-    "interp.comp.path.linear_lr": "Le parcours de lecture prévu est linéaire, de gauche à droite.",
-    "interp.comp.path.linear_rl": "Le parcours de lecture prévu est linéaire, de droite à gauche.",
-    "interp.comp.path.linear_tb": "Le parcours de lecture prévu est linéaire, de haut en bas.",
-    "interp.comp.path.z_pattern": "Le parcours de lecture prévu suit un schéma en Z.",
-    "interp.comp.path.circular": "Le parcours de lecture prévu est circulaire.",
-    "interp.comp.path.spiral": "Le parcours de lecture prévu suit une spirale.",
-    "interp.comp.path.irregular": "Le parcours de lecture prévu est irrégulier.",
-    "interp.comp.path.other": "Le parcours de lecture prévu suit un schéma de type {shape}.",
+    "interp.comp.framing.moderate": "framing modéré",
+    "interp.comp.framing.weak": "framing faible, les éléments étant présentés comme reliés",
+    "interp.comp.path.linear_lr": "Le reading path prévu est linéaire, de gauche à droite.",
+    "interp.comp.path.linear_rl": "Le reading path prévu est linéaire, de droite à gauche.",
+    "interp.comp.path.linear_tb": "Le reading path prévu est linéaire, de haut en bas.",
+    "interp.comp.path.z_pattern": "Le reading path prévu suit un Z pattern.",
+    "interp.comp.path.circular": "Le reading path prévu est circular.",
+    "interp.comp.path.spiral": "Le reading path prévu est spiral.",
+    "interp.comp.path.irregular": "Le reading path prévu est irregular.",
+    "interp.comp.path.other": "Le reading path prévu suit un schéma de type {shape}.",
     "interp.v.share": "L’image contient du texte verbal (environ {pct} de sa surface).",
     "interp.v.image_ideal_text_real": ("L’illustration se trouve au-dessus du texte\u00a0: le visuel est "
-                                       "l’Idéal et le texte, en tant que Réel, le développe, comme dans "
+                                       "l’Ideal et le texte, en tant que Real, le développe, comme dans "
                                        "beaucoup de publicités."),
-    "interp.v.text_ideal_image_real": ("Le texte se trouve au-dessus de l’illustration\u00a0: le verbal joue "
-                                       "le rôle principal en tant qu’Idéal et l’illustration fournit le Réel."),
+    "interp.v.text_ideal_image_real": ("Le texte se trouve au-dessus de l’illustration\u00a0: le verbal "
+                                       "joue le rôle principal en tant qu’Ideal et l’illustration fournit "
+                                       "le Real."),
     "interp.v.image_given_text_new": ("Dans le sens de lecture, l’illustration précède le texte\u00a0: "
-                                      "l’illustration est le Donné, le texte le Nouveau."),
+                                      "l’illustration est le Given, le texte le New."),
     "interp.v.text_given_image_new": ("Dans le sens de lecture, le texte précède l’illustration\u00a0: le "
-                                      "texte est le Donné, l’illustration le Nouveau."),
-    "interp.v.segregated": "Une ligne sépare le texte de l’illustration (ségrégation).",
+                                      "texte est le Given, l’illustration le New."),
+    "interp.v.segregated": "Une ligne sépare le texte de l’illustration (segregated).",
     "interp.v.separated": "Un espace vide sépare le texte de l’illustration.",
-    "interp.v.integrated": ("Le texte est posé sur l’illustration\u00a0: les deux sont intégrés dans un "
+    "interp.v.integrated": ("Le texte est posé sur l’illustration\u00a0: les deux sont integrated dans un "
                             "même espace."),
-    "interp.v.text_salient": "L’élément le plus saillant est verbal.",
+    "interp.v.text_salient": "L’élément de plus forte salience est verbal.",
 
     # --- Valeurs dans les rapports --------------------------------------------
     "dir.horizontal": "horizontale",
@@ -136,9 +140,9 @@ MESSAGES: dict[str, str] = {
     "rep.generated": "Généré le",
     "rep.alt_image": "Image analysée",
     "rep.s1": "1. Métadonnées de l’image",
-    "rep.s2": "2. Analyse représentationnelle",
+    "rep.s2": "2. Analyse representational",
     "rep.s3": "3. Analyse interactive",
-    "rep.s4": "4. Analyse compositionnelle",
+    "rep.s4": "4. Analyse compositional",
     "rep.width": "Largeur",
     "rep.height": "Hauteur",
     "rep.format": "Format",
@@ -146,7 +150,7 @@ MESSAGES: dict[str, str] = {
 
     "rep.structure_type": "Type de structure",
     "rep.subtype": "Sous-type",
-    "rep.vector_count": "Nombre de vecteurs",
+    "rep.vector_count": "Nombre de vectors",
     "rep.dominant_direction": "Direction dominante",
     "rep.participants": "Participants",
     "rep.col.label": "Étiquette",
@@ -155,17 +159,17 @@ MESSAGES: dict[str, str] = {
     "rep.col.animal": "Animal",
     "rep.col.bbox": "Cadre",
 
-    "rep.vertical_angle": "Angle vertical",
-    "rep.horizontal_angle": "Angle horizontal",
-    "rep.power_relation": "Relation de pouvoir",
-    "rep.involvement": "Implication",
-    "rep.coding_orientation": "Orientation de codage",
+    "rep.vertical_angle": "Vertical angle",
+    "rep.horizontal_angle": "Horizontal angle",
+    "rep.power_relation": "Power",
+    "rep.involvement": "Involvement",
+    "rep.coding_orientation": "Coding orientation",
     "rep.modality_score": "Score de {modality}",
     "rep.vanishing_point": "Point de fuite",
     "rep.face_analysis": "Analyse des visages",
     "rep.col.id": "ID",
     "rep.col.gaze": "Regard",
-    "rep.col.distance": "Distance",
+    "rep.col.distance": "Social distance",
     "rep.col.shot": "Plan",
     "rep.col.pan": "Lacet",
     "rep.col.tilt": "Inclinaison",
@@ -178,25 +182,25 @@ MESSAGES: dict[str, str] = {
     "rep.col.level": "Niveau",
 
     "rep.composition_type": "Type de composition",
-    "rep.centred_subtype": "Sous-type centré",
-    "rep.polarization_axes": "Axes de polarisation",
+    "rep.centred_subtype": "Sous-type (centred)",
+    "rep.polarization_axes": "Axes (polarized)",
     "rep.polarization_axes@3rd": "Axes",
-    "rep.triptych": "Triptyque",
+    "rep.triptych": "Triptych",
     "rep.triptych_yes": "Oui ({orientation})",
     "rep.dominant_structure": "Structure dominante",
     "rep.spatial_zones": "Zones spatiales",
     "rep.col.zone": "Zone",
     "rep.col.position": "Position",
     "rep.col.semiotic_label": "Étiquette sémiotique",
-    "rep.col.saliency": "Saillance",
+    "rep.col.saliency": "Salience",
     "rep.col.weight": "Poids",
-    "rep.col.info_value": "Valeur informationnelle",
+    "rep.col.info_value": "Information value",
     "rep.colour_palette": "Palette de couleurs",
     "rep.col.colour": "Couleur",
     "rep.col.hex": "Hexadécimal",
     "rep.col.proportion": "Proportion",
-    "rep.framing_analysis": "Analyse de l’encadrement",
-    "rep.framing": "Encadrement",
+    "rep.framing_analysis": "Analyse du framing",
+    "rep.framing": "Framing",
     "rep.disconnection_score": "Score de déconnexion",
     "rep.connection_score": "Score de connexion",
     "rep.disconnection": "Déconnexion",
@@ -206,15 +210,15 @@ MESSAGES: dict[str, str] = {
     "rep.empty_space": "Régions d’espace vide",
     "rep.colour_discontinuities": "Discontinuités de couleur",
     "rep.colour_continuities": "Continuités de couleur",
-    "rep.visual_vectors": "Vecteurs visuels",
+    "rep.visual_vectors": "Vectors visuels",
     "rep.shape_rhymes": "Rimes de formes",
-    "rep.reading_path": "Parcours de lecture",
-    "rep.path_shape": "Forme du parcours",
+    "rep.reading_path": "Reading path",
+    "rep.path_shape": "Forme du reading path",
     "rep.shape": "Forme",
     "rep.linear": "Linéaire",
     "rep.waypoints": "Points du parcours",
 
-    "rep.colour_materiality": "Couleur et matérialité",
+    "rep.colour_materiality": "Colour et materiality",
     "rep.colour_features": "Traits distinctifs de la couleur (chap. 7)",
     "rep.col.feature": "Trait",
     "rep.col.score": "Score",
@@ -230,16 +234,16 @@ MESSAGES: dict[str, str] = {
     "pole.modulated": "modulée",
     "pole.monochrome": "monochrome",
     "pole.varied": "variée",
-    "pole.cool": "bleue, froide",
-    "pole.warm": "rouge, chaude",
+    "pole.cool": "bleue, cool",
+    "pole.warm": "rouge, warm",
     "pole.matt": "mate",
     "pole.glowing": "lumineuse",
-    "rep.materiality_ch7": "Matérialité (chap. 7)",
-    "rep.mat.technology": "Technologie de production\u00a0: {tech} ({by}).",
-    "rep.mat.set": "indiquée par l’analyste",
-    "rep.mat.suggested": "suggérée d’après le fichier, confiance {confidence}",
+    "rep.materiality_ch7": "Materiality (chap. 7)",
+    "rep.mat.technology": "Production technology\u00a0: {tech} ({by}).",
+    "rep.mat.set": "indication de l’analyste",
+    "rep.mat.suggested": "estimation d’après le fichier, confiance {confidence}",
     "rep.mat.cues": "Indices\u00a0: {cues}.",
-    "rep.mat.surface": "Surface\u00a0: {surface} (indiquée par l’analyste).",
+    "rep.mat.surface": "Surface\u00a0: {surface} (indication de l’analyste).",
 
     "rep.verbal_heading": "Texte verbal et image",
     "rep.text_in_composition": "Le texte dans la composition (chap. 6)",
@@ -247,47 +251,47 @@ MESSAGES: dict[str, str] = {
     "rep.v.blocks.one": "{n} bloc",
     "rep.v.blocks.other": "{n} blocs",
     "rep.v.text_found": "Texte trouvé ({blocks}, environ {pct} de l’image)\u00a0: «\u00a0{quoted}\u00a0».",
-    "rep.v.framing_name": "Encadrement entre texte et illustration",
-    "rep.v.salience_name": "Élément le plus saillant",
+    "rep.v.framing_name": "Framing entre texte et illustration",
+    "rep.v.salience_name": "Élément de plus forte salience",
     "rep.v.line": "{name}\u00a0: {value} ({who}).",
     "rep.v.none": ("{name}\u00a0: ni le texte ni l’illustration ne se trouvent nettement d’un côté "
                    "({who})."),
     "who.set": "indiqué par l’analyste",
     "who.confirmed": "confirmé par l’analyste",
     "who.automatic": "automatique",
-    "vv.image_ideal_text_real": "l’illustration est l’Idéal (en haut), le texte le Réel (en bas)",
-    "vv.text_ideal_image_real": "le texte est l’Idéal (en haut), l’illustration le Réel (en bas)",
-    "vv.image_given_text_new": "l’illustration est le Donné, le texte le Nouveau",
-    "vv.text_given_image_new": "le texte est le Donné, l’illustration le Nouveau",
-    "vv.segregated": "ségrégués, une ligne les sépare",
-    "vv.separated": "séparés par un espace vide",
-    "vv.integrated": "intégrés, le texte posé sur l’illustration",
+    "vv.image_ideal_text_real": "l’illustration est l’Ideal (en haut), le texte le Real (en bas)",
+    "vv.text_ideal_image_real": "le texte est l’Ideal (en haut), l’illustration le Real (en bas)",
+    "vv.image_given_text_new": "l’illustration est le Given, le texte le New",
+    "vv.text_given_image_new": "le texte est le Given, l’illustration le New",
+    "vv.segregated": "segregated, une ligne les sépare",
+    "vv.separated": "separated par un espace vide",
+    "vv.integrated": "integrated, le texte posé sur l’illustration",
     "vv.text": "le texte",
     "vv.image": "l’illustration",
     "rep.rel.status": "Statut",
     "rep.rel.logic": "Relation logico-sémantique",
     "rep.rel.barthes": "Barthes",
     "rep.rel.line": "{name}\u00a0: {value}.",
-    "rv.equal_independent": "égal, indépendant",
-    "rv.equal_complementary": "égal, complémentaire",
-    "rv.image_subordinate": "inégal, l’illustration subordonnée au texte",
-    "rv.text_subordinate": "inégal, le texte subordonné à l’illustration",
-    "rv.exposition": "élaboration (exposition)",
-    "rv.exemplification": "élaboration (exemplification)",
+    "rv.equal_independent": "equal, independent",
+    "rv.equal_complementary": "equal, complementary",
+    "rv.image_subordinate": "unequal, l’illustration subordonnée au texte",
+    "rv.text_subordinate": "unequal, le texte subordonné à l’illustration",
+    "rv.exposition": "elaboration (exposition)",
+    "rv.exemplification": "elaboration (exemplification)",
     "rv.extension": "extension",
-    "rv.enhancement_time": "rehaussement (temps)",
-    "rv.enhancement_place": "rehaussement (lieu)",
-    "rv.enhancement_reason": "rehaussement (cause ou but)",
+    "rv.enhancement_time": "enhancement (temps)",
+    "rv.enhancement_place": "enhancement (lieu)",
+    "rv.enhancement_reason": "enhancement (cause ou but)",
     "rv.projection_locution": "projection (locution)",
-    "rv.projection_idea": "projection (idée)",
-    "rv.anchorage": "ancrage",
-    "rv.relay": "relais",
+    "rv.projection_idea": "projection (idea)",
+    "rv.anchorage": "anchorage",
+    "rv.relay": "relay",
     "rep.rel.suggested": "Suggérée par {engine} et acceptée par l’analyste.",
     "rep.rel.coded": "Codée par l’analyste.",
     "engine.local_llm": "le modèle local",
-    "rep.verbal_note": ("Le statut et la relation logico-sémantique suivent Martinec & Salway (2005)\u00a0; "
-                        "ils ne font pas partie de Reading Images. Ancrage et relais sont des termes de "
-                        "Barthes, discutés dans le livre."),
+    "rep.verbal_note": ("Le statut et la relation logico-sémantique suivent Martinec & Salway "
+                        "(2005)\u00a0; ils ne font pas partie de Reading Images. Anchorage et relay sont "
+                        "des termes de Barthes, discutés dans le livre."),
 
     "rep.review": "Révision de l’analyste",
     "rep.review_note": ("Les étiquettes de ce rapport ont été produites automatiquement, puis révisées par "
@@ -298,22 +302,22 @@ MESSAGES: dict[str, str] = {
     "rep.changed": "modifiée par l’analyste",
     "rep.confirmed": "confirmée par l’analyste",
     "rep.automatic_label": "étiquette automatique",
-    "rf.rep.edits": "Participants et vecteurs",
-    "rf.rep.structure": "Structure représentationnelle",
-    "rf.int.distance": "Distance sociale",
-    "rf.int.vertical": "Angle vertical",
-    "rf.int.horizontal": "Angle horizontal",
+    "rf.rep.edits": "Participants et vectors",
+    "rf.rep.structure": "Structure representational",
+    "rf.int.distance": "Social distance",
+    "rf.int.vertical": "Vertical angle",
+    "rf.int.horizontal": "Horizontal angle",
     "rf.comp.structure": "Composition",
-    "rf.comp.path": "Parcours de lecture",
-    "rf.mat.technology": "Technologie de production",
+    "rf.comp.path": "Reading path",
+    "rf.mat.technology": "Production technology",
     "rf.mat.surface": "Surface",
-    "rf.txt.ideal_real": "Texte et illustration\u00a0: Idéal–Réel",
-    "rf.txt.given_new": "Texte et illustration\u00a0: Donné–Nouveau",
-    "rf.txt.framing": "Texte et illustration\u00a0: encadrement",
-    "rf.txt.salience": "Élément le plus saillant",
+    "rf.txt.ideal_real": "Texte et illustration\u00a0: Ideal–Real",
+    "rf.txt.given_new": "Texte et illustration\u00a0: Given–New",
+    "rf.txt.framing": "Texte et illustration\u00a0: framing",
+    "rf.txt.salience": "Élément de plus forte salience",
     "rf.txt.status": "Statut image–texte",
     "rf.txt.logic": "Relation image–texte",
-    "rf.txt.barthes": "Ancrage ou relais",
+    "rf.txt.barthes": "Anchorage ou relay",
     "rf.txt.suggested_by": "Relation suggérée par",
     "rf.gaze_face": "Regard, visage {n}",
 
@@ -321,25 +325,26 @@ MESSAGES: dict[str, str] = {
     "rep.footer": "Rapport généré par SemioVis — https://github.com/massimoaria/SemioVis",
 
     # --- Figures ------------------------------------------------------------------
-    "cap.representational": "Participants avec leurs rôles, et vecteurs de processus.",
-    "cap.interactive": "Visages\u00a0: demande (bleu) et offre (gris).",
-    "cap.compositional": ("Grille sémiotique avec les étiquettes des zones et le parcours de lecture prévu, "
-                          "numéroté à partir du point le plus saillant."),
-    "cap.interactive_diagram": ("Significations interactives\u00a0: les options de chaque système, avec le "
-                                "choix de cette image mis en évidence (dessin de SemioVis d’après le chap. 4)."),
+    "cap.representational": "Les participants avec leurs rôles, et les process vectors.",
+    "cap.interactive": "Visages\u00a0: demand (bleu) et offer (gris).",
+    "cap.compositional": ("Grille sémiotique avec les étiquettes des zones et le reading path prévu, "
+                          "numéroté à partir du point de plus forte salience."),
+    "cap.interactive_diagram": ("La metafunction interactive\u00a0: les options de chaque système, avec le "
+                                "choix de cette image mis en évidence (dessin de SemioVis d’après le chap. "
+                                "4)."),
     "cap.composition_diagram": ("Dimensions de l’espace visuel, avec la structure de cette image mise en "
                                 "évidence (dessin de SemioVis d’après le chap. 6)."),
     "cap.colour_strip": "Couleurs dominantes en proportion.",
     "cap.verbal": "Blocs de texte verbal trouvés par l’OCR, numérotés dans l’ordre de lecture.",
     "fig.contact": "Contact (regard)",
-    "fig.distance": "Distance sociale (figure principale)",
-    "fig.involvement": "Implication (angle horizontal)",
-    "fig.power": "Pouvoir (angle vertical)",
-    "fig.opt.frontal": "Frontal · implication",
+    "fig.distance": "Social distance (figure principale)",
+    "fig.involvement": "Involvement (horizontal angle)",
+    "fig.power": "Power (vertical angle)",
+    "fig.opt.frontal": "Frontal · involvement",
     "fig.opt.oblique": "Oblique · détachement",
-    "fig.opt.high": "Plongée · pouvoir du spectateur",
-    "fig.opt.eye_level": "À hauteur des yeux · égalité",
-    "fig.opt.low": "Contre-plongée · pouvoir du participant représenté",
+    "fig.opt.high": "High angle · viewer power",
+    "fig.opt.eye_level": "Eye level · equality",
+    "fig.opt.low": "Low angle · subject power",
     "fig.this_image": "Cette image\u00a0: {word}, {detail}",
 
     # --- Indices sur la technologie de production -----------------------------------

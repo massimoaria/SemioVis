@@ -3,16 +3,16 @@
 Muchas imágenes combinan una figura con escritura: carteles, anuncios,
 portadas, infografías, memes. *Reading Images* trata la escritura como uno de
 los elementos de la página, que se lee con los mismos tres sistemas que el
-resto de la composición: el valor de la información (*information value*), la
-prominencia (*salience*) y el enmarcado (*framing*) (*Composition and the
+resto de la composición: el information value, la
+salience y el framing (*Composition and the
 multimodal text*, 2.ª ed., pp. 177–178; 3.ª ed., pp. 182–184). La pestaña
-**Texto** aplica esto a la escritura que SemioVis encuentra en la imagen y
+**Text** aplica esto a la escritura que SemioVis encuentra en la imagen y
 luego te permite codificar la relación entre texto e imagen. El encabezado de
-la pestaña dice **Texto · Cap. 6**.
+la pestaña dice **Text · Cap. 6**.
 
-La pestaña se rellena con el análisis composicional.
+La pestaña se rellena con el análisis compositional.
 
-![La pestaña Texto de un cartel, con la capa Texto verbal activada y la relación imagen–texto codificada.](img/10-text-tab.png)
+![La pestaña Text de un cartel, con la capa Texto verbal activada y la relación imagen–texto codificada.](img/10-text-tab.png)
 
 ## Lectura del texto (OCR) {#text-ocr}
 
@@ -42,37 +42,37 @@ escritura o porque solo se leyeron unos pocos caracteres.
 
 Cada etiqueta tiene **Confirmar** y **Cambiar…**, como en las demás pestañas.
 SemioVis compara el centro del texto con el centro de la imagen, donde el
-centro de la imagen es el centro de la prominencia situada fuera del texto.
+centro de la imagen es el centro de la salience situada fuera del texto.
 
 | Etiqueta | Opciones | Páginas |
 |---|---|---|
 | **Ideal–Real** | **Imagen Ideal (arriba), texto Real (abajo)**; **Texto Ideal (arriba), imagen Real (abajo)**; **Ninguno encima del otro** | 2.ª ed., pp. 186–187; 3.ª ed., pp. 190–191 |
-| **Dado–Nuevo** (*Given–New*) | **Imagen Dado (a la izquierda), texto Nuevo (a la derecha)**; **Texto Dado (a la izquierda), imagen Nuevo (a la derecha)**; **Ninguno junto al otro** | 2.ª ed., p. 183 |
-| **Enmarcado entre texto e imagen** | **Segregados: una línea los divide**; **Separados: espacio vacío entre ellos**; **Integrados: texto sobre la imagen** | 2.ª ed., p. 178; 3.ª ed., pp. 183, 204–208 |
-| **Elemento más prominente** | **La imagen**; **El texto** | 2.ª ed., p. 205; 3.ª ed., pp. 211–215 |
+| **Given–New** | **Imagen Given (a la izquierda), texto New (a la derecha)**; **Texto Given (a la izquierda), imagen New (a la derecha)**; **Ninguno junto al otro** | 2.ª ed., p. 183 |
+| **Framing entre texto e imagen** | **Segregated: una línea los divide**; **Separated: espacio vacío entre ellos**; **Integrated: texto sobre la imagen** | 2.ª ed., p. 178; 3.ª ed., pp. 183, 204–208 |
+| **Elemento con mayor salience** | **La imagen**; **El texto** | 2.ª ed., p. 205; 3.ª ed., pp. 211–215 |
 
 En síntesis:
 
-- **Ideal–Real** y **Dado–Nuevo**: cuando los dos centros están lo bastante
+- **Ideal–Real** y **Given–New**: cuando los dos centros están lo bastante
   alejados en el eje vertical (u horizontal), el superior (o el de la
-  izquierda) es el Ideal (o el Dado). En caso contrario, la respuesta es
+  izquierda) es el Ideal (o el Given). En caso contrario, la respuesta es
   *ninguno*. La distancia es una elección de SemioVis.
-- **Enmarcado**: *segregados* (*segregated*) cuando una línea de marco larga
-  pasa entre el texto y la imagen; si no, *separados* (*separated*) cuando el
-  fondo alrededor del texto es liso; si no, *integrados* (*integrated*), con
+- **Framing**: *segregated* cuando una línea de marco larga
+  pasa entre el texto y la imagen; si no, *separated* cuando el
+  fondo alrededor del texto es liso; si no, *integrated*, con
   el texto sobre la imagen. Qué cuenta como línea larga y como fondo liso es
   una elección de SemioVis.
-- **Elemento más prominente**: *el texto* cuando el punto más fuerte del mapa
-  de prominencia cae sobre un bloque de texto, o cuando el texto concentra al
-  menos la mitad de toda la prominencia; si no, *la imagen*.
+- **Elemento con mayor salience**: *el texto* cuando el punto más fuerte del mapa
+  de saliency cae sobre un bloque de texto, o cuando el texto concentra al
+  menos la mitad de toda la salience; si no, *la imagen*.
 
-El pasaje sobre imagen y texto como Dado y Nuevo solo está en la 2.ª edición.
+El pasaje sobre imagen y texto como Given y New solo está en la 2.ª edición.
 Con la 3.ª edición seleccionada, la etiqueta sigue apareciendo, con la
 referencia *(2.ª ed., p. 183)*.
 
 Con **Dirección de lectura** configurada de derecha a izquierda, la etiqueta
-Dado–Nuevo se invierte: el Dado está a la derecha, y las opciones lo indican,
-por ejemplo **Imagen Dado (a la derecha), texto Nuevo (a la izquierda)**.
+Given–New se invierte: el Given está a la derecha, y las opciones lo indican,
+por ejemplo **Imagen Given (a la derecha), texto New (a la izquierda)**.
 
 ## La relación imagen–texto {#text-relation}
 
@@ -81,19 +81,17 @@ imagen en el plano del significado. Estas categorías **no forman parte de
 *Reading Images***, y ninguna regla de SemioVis las asigna: las codificas tú.
 
 - **Estatus** (*status*), según Martinec & Salway (2005): si texto e imagen
-  son iguales o uno depende del otro. Opciones: **Igual · independiente**,
-  **Igual · complementario**, **Desigual · imagen subordinada al texto**,
-  **Desigual · texto subordinado a la imagen**.
+  son iguales o uno depende del otro. Opciones: **Equal · independent**,
+  **Equal · complementary**, **Unequal · imagen subordinada al texto**,
+  **Unequal · texto subordinado a la imagen**.
 - **Relación lógico-semántica**, según Martinec & Salway (2005): cómo uno
-  desarrolla al otro. Opciones: **Elaboración · exposición**, **Elaboración
-  · ejemplificación**, **Extensión**, **Realce · tiempo**, **Realce ·
-  lugar**, **Realce · causa o finalidad**, **Proyección · locución
-  (habla)**, **Proyección · idea (pensamiento)**. Términos originales:
-  elaboración (*elaboration*), extensión (*extension*), realce
-  (*enhancement*), proyección (*projection*).
-- **Barthes**: **Anclaje** (*anchorage*), cuando el texto fija cuál de los
-  significados posibles de la imagen es el pretendido, o **Relevo**
-  (*relay*), cuando texto e imagen llevan cada uno una parte del mensaje. Son
+  desarrolla al otro. Opciones: **Elaboration · exposition**, **Elaboration
+  · exemplification**, **Extension**, **Enhancement · tiempo**, **Enhancement ·
+  lugar**, **Enhancement · causa o finalidad**, **Projection · locution
+  (habla)**, **Projection · idea (pensamiento)**.
+- **Barthes**: **Anchorage**, cuando el texto fija cuál de los
+  significados posibles de la imagen es el pretendido, o **Relay**,
+  cuando texto e imagen llevan cada uno una parte del mensaje. Son
   términos de Roland Barthes, que el libro comenta (2.ª ed., p. 18; 3.ª ed.,
   pp. 20–21).
 
@@ -157,9 +155,9 @@ ordenador.
 - **Texto repartido por la página.** Cuando hay texto tanto encima como
   debajo de la imagen, los centros pueden coincidir y dar *ninguno* en ambos
   ejes. Codifica tú mismo la disposición dominante.
-- **Enmarcado sobre un fondo cargado.** Un texto sobre un panel liso colocado
-  encima de una fotografía puede leerse como *separados* o como
-  *integrados*; comprueba cuál pretende el diseño.
+- **Framing sobre un fondo cargado.** Un texto sobre un panel liso colocado
+  encima de una fotografía puede leerse como *separated* o como
+  *integrated*; comprueba cuál pretende el diseño.
 - **Sugerencias del modelo.** Un modelo de lenguaje puede interpretar mal la
   relación, sobre todo con la ironía, la metáfora o un texto que remite a algo
   fuera de la imagen. Trata cada sugerencia como un borrador.

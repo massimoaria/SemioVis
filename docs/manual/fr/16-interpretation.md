@@ -1,8 +1,8 @@
 # Texte d’interprétation et modèles {#interpretation}
 
-Chacune des trois métafonctions est accompagnée d’un court texte
+Chacune des trois metafunctions est accompagnée d’un court texte
 d’interprétation, affiché dans la carte **Interprétation** au bas des
-onglets **Représentationnelle**, **Interactive** et **Compositionnelle**. Le
+onglets **Representational**, **Interactive** et **Compositional**. Le
 texte met en mots les étiquettes et les mesures, dans les termes de
 l’édition choisie. C’est un brouillon à lire de manière critique : il est
 rédigé à partir des mêmes indices automatiques que les étiquettes, et un
@@ -16,7 +16,7 @@ que les décrire.
 
 - Le texte lui-même.
 - **Régénérer** : rédige à nouveau le texte. Tant que vous n’avez modifié
-  aucune étiquette, cela relance l’analyse de la métafonction ; après une
+  aucune étiquette, cela relance l’analyse de la metafunction ; après une
   modification, le texte est réécrit à partir de vos étiquettes corrigées.
 - *Réécrit après vos modifications.* apparaît lorsque le texte suit votre
   révision ; *Impossible de réécrire le texte après vos modifications.*
@@ -33,8 +33,8 @@ que les décrire.
   réglage.
 
 Lorsque vous modifiez une étiquette avec **Modifier…**, le texte de cette
-métafonction est réécrit automatiquement (voir [Confirmer ou modifier une
-étiquette](#confirm-change)). Les champs de matérialité et la relation
+metafunction est réécrit automatiquement (voir [Confirmer ou modifier une
+étiquette](#confirm-change)). Les champs de materiality et la relation
 image–texte n’entrent dans aucun texte : les modifier ne réécrit donc rien.
 
 ![La carte Interprétation après la modification d’une étiquette, avec la mention de texte réécrit et la ligne du moteur.](img/16-interpretation-card.png)
@@ -81,7 +81,7 @@ alors. Choisissez **Règles uniquement** lorsque vous avez besoin de textes
 identiques à chaque fois, ou lorsque l’image ne doit être traitée par aucun
 modèle de langage.
 
-Le même réglage de moteur sert au bouton **Suggérer** de l’onglet **Texte**
+Le même réglage de moteur sert au bouton **Suggérer** de l’onglet **Text**
 (voir [Le bouton Suggérer](#text-suggest)). Avec **Règles uniquement**, il
 n’y a pas de suggestion.
 
@@ -89,7 +89,7 @@ n’y a pas de suggestion.
 
 Les règles transforment chaque étiquette en une ou plusieurs phrases dans
 les termes du livre, par exemple la structure et les rôles, le contact et la
-distance, ou la composition et le parcours de lecture, et ajoutent le texte
+distance, ou la composition et le reading path, et ajoutent le texte
 verbal lorsqu’il est présent. Elles sont rédigées dans les termes de la
 2e édition et réécrites pour la 3e édition lorsque celle-ci est
 sélectionnée. Elles ne regardent pas l’image au-delà des mesures et ne
@@ -98,7 +98,7 @@ peuvent rien remarquer de ce que les étiquettes manquent.
 ### Ce que l’on demande à un modèle de langage {#interpretation-prompt}
 
 Les modèles locaux et cloud reçoivent la même requête : les
-caractéristiques mesurées de la métafonction sous forme de données
+caractéristiques mesurées de la metafunction sous forme de données
 structurées, le texte que vous avez saisi dans **Contexte pour
 l’interprète** (voir [Contexte](#context)), une indication sur les termes de
 quelle édition utiliser, et la consigne de rédiger environ 150 à 200 mots
@@ -109,20 +109,20 @@ susceptibles d’être erronés. La requête d’analyse comprend aussi l’imag
 ## Ce qui est envoyé à un fournisseur cloud {#interpretation-sent}
 
 Rien ne quitte votre ordinateur, sauf lorsqu’un moteur cloud rédige le
-texte. Pour chaque métafonction, une requête part vers le fournisseur avec :
+texte. Pour chaque metafunction, une requête part vers le fournisseur avec :
 
 - **lors de l’analyse** : l’image, sous forme de JPEG de la copie que
   SemioVis analyse (au plus 1600 px sur le grand côté), les
-  caractéristiques mesurées de cette métafonction (étiquettes, noms et
-  cadres des participants, nombre de vecteurs, saillance des zones,
-  décomptes d’encadrement ; pour le texte compositionnel, aussi les premiers
+  caractéristiques mesurées de cette metafunction (étiquettes, noms et
+  cadres des participants, nombre de vectors, salience des zones,
+  décomptes de framing ; pour le texte compositional, aussi les premiers
   blocs de texte verbal, jusqu’à 600 caractères), votre texte de contexte et
   les instructions ;
 - **après la modification d’une étiquette** : les caractéristiques
   corrigées, votre texte de contexte et les instructions, sans l’image.
 
 Analyser une image avec un moteur cloud envoie donc l’image jusqu’à trois
-fois, une fois par métafonction. **Suggérer** dans l’onglet **Texte** envoie
+fois, une fois par metafunction. **Suggérer** dans l’onglet **Text** envoie
 une requête supplémentaire (voir [Ce qui est envoyé quand un modèle cloud
 répond](#text-suggest-privacy)).
 
@@ -217,17 +217,17 @@ fournis avec l’application et tournent sur votre ordinateur.
 | Ligne dans Modèles | Modèle | Licence | Utilisé pour |
 |---|---|---|---|
 | **Objets et participants** | YOLOX-s | Apache-2.0 | Participants (80 classes d’objets) |
-| **Personnes et posture du corps** | RTMO-s | Apache-2.0 | Corps et points clés : vecteurs des bras, plans, rotation du torse |
-| **Visages et orientation de la tête** | YuNet | MIT | Visages et orientation de la tête : regard, lignes du regard, angles |
+| **Personnes et posture du corps** | RTMO-s | Apache-2.0 | Corps et points clés : vectors des bras, plans, rotation du torse |
+| **Visages et orientation de la tête** | YuNet | MIT | Visages et orientation de la tête : regard, eyelines, angles |
 | **Expressions faciales** | FER+ | MIT | L’expression affichée pour chaque visage |
-| **Profondeur** | MiDaS v2.1 small | MIT | Part du premier plan dans la saillance |
-| **Texte verbal (OCR)** | PP-OCRv6 small | Apache-2.0 | L’onglet **Texte** |
-| **Saillance apprise (facultative)** | UNISAL | Apache-2.0 | La méthode de saillance apprise |
+| **Profondeur** | MiDaS v2.1 small | MIT | Part du premier plan dans la salience |
+| **Texte verbal (OCR)** | PP-OCRv6 small | Apache-2.0 | L’onglet **Text** |
+| **Saliency apprise (facultative)** | UNISAL | Apache-2.0 | La méthode de saliency apprise |
 
 UNISAL est facultatif et peut manquer dans une version ; les autres
-méthodes de saillance n’en ont pas besoin (voir [La saillance et la carte de
-saillance](#compositional-salience)). Les lignes, la couleur et les autres
-méthodes de saillance sont calculées directement à partir des pixels, sans
+méthodes de saliency n’en ont pas besoin (voir [La salience et la carte de
+saliency](#compositional-salience)). Les lignes, la couleur et les autres
+méthodes de saliency sont calculées directement à partir des pixels, sans
 modèle.
 
 SemioVis lui-même est publié sous licence MIT ; chaque modèle fourni est

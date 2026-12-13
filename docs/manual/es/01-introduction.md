@@ -15,40 +15,37 @@ para imágenes sueltas como para un corpus.
 ## Qué analiza SemioVis {#what-it-analyses}
 
 El libro describe tres clases de significado que toda imagen construye a la
-vez: las *metafunciones* (*metafunctions*). SemioVis analiza cada una por
+vez: las *metafunctions*. SemioVis analiza cada una por
 separado y le asigna siempre el mismo color en la aplicación y en los
-informes: ámbar para la representacional, azul para la interactiva y violeta
-para la composicional.
+informes: ámbar para la representational, azul para la interactive y violeta
+para la compositional.
 
-- **Significado representacional** (*representational meaning*; capítulos
+- **Significado representational** (capítulos
   2–3): quién y qué se muestra, y qué hacen. SemioVis detecta los
-  participantes (*participants*), busca los vectores (*vectors*) que los
+  participants, busca los vectors que los
   conectan (un brazo, una mirada, una diagonal marcada) y decide si la
-  estructura es *narrativa* (*narrative*: los participantes actúan o
-  reaccionan) o *conceptual* (los participantes se muestran
+  estructura es *narrative* (los participants actúan o
+  reaccionan) o *conceptual* (los participants se muestran
   como lo que son: miembros de una clase, partes de un todo, portadores de un
-  símbolo). Consulta [Significado representacional](#representational).
-- **Significado interactivo** (*interactive meaning*; capítulos 4–5): cómo se
+  símbolo). Consulta [Significado representational](#representational).
+- **Significado interactive** (capítulos 4–5): cómo se
   dirige la imagen a quien la mira. La mirada dirigida al espectador
-  (demanda, *demand*) o su ausencia (oferta, *offer*), la distancia social
-  (*social distance*) según el encuadre del cuerpo, el ángulo vertical y
-  horizontal, y la modalidad (*modality*), es decir, el grado en que la
-  imagen pretende ser real. Consulta [Significado interactivo](#interactive).
-- **Significado composicional** (*compositional meaning*; capítulo 6): cómo
-  se disponen los elementos. Composición centrada o polarizada, valor de la
-  información (*information value*) de cada zona, prominencia (*salience*),
-  enmarcado (*framing*) y recorrido de lectura (*reading path*). Consulta
-  [Significado composicional](#compositional).
+  (demand) o su ausencia (offer), la social distance según el encuadre del cuerpo, el vertical angle y el
+  horizontal angle, y la modality, es decir, el grado en que la
+  imagen pretende ser real. Consulta [Significado interactive](#interactive).
+- **Significado compositional** (capítulo 6): cómo
+  se disponen los elementos. Composición centred o polarized, information value de cada zona, salience,
+  framing y reading path. Consulta
+  [Significado compositional](#compositional).
 
-Junto con el análisis composicional se obtienen otros tres:
+Junto con el análisis compositional se obtienen otros tres:
 
-- **Color** (capítulo 7): la paleta y los rasgos distintivos del color
-  (*distinctive features of colour*: valor, saturación, pureza, modulación,
-  diferenciación, tono y, en la 3.ª edición, luminosidad). Consulta
-  [Color](#colour).
-- **Materialidad** (*materiality*; capítulo 7): una tecnología de producción
-  (*production technology*) sugerida (a mano, registro, síntesis) y la
-  superficie, que registras tú. Consulta [Materialidad](#materiality).
+- **Colour** (capítulo 7): la paleta y los rasgos distintivos del color
+  (value, saturation, purity, modulation,
+  differentiation, hue y, en la 3.ª edición, luminosity). Consulta
+  [Colour](#colour).
+- **Materiality** (capítulo 7): una production technology sugerida (hand, recording, synthesizing) y la
+  surface, que registras tú. Consulta [Materiality](#materiality).
 - **Texto verbal** (capítulo 6): la escritura leída en la imagen y su lugar
   en la composición, y la relación entre imagen y texto, que codificas tú.
   Consulta [Texto e imagen](#text).
@@ -62,10 +59,10 @@ de página y algunas reglas. Las diferencias que importan en la práctica:
 
 | 2.ª edición (2006) | 3.ª edición (2021) |
 |---|---|
-| modalidad (*modality*) | validez (*validity*) |
-| composición polarizada (*polarized*) | composición oposicional (*oppositional*) |
-| proceso verbal (*verbal process*) | proceso de habla (*speech process*) |
-| la circular es un tipo de composición centrada (2.ª ed., p. 209) | la circular es solo una forma del recorrido de lectura (3.ª ed., p. 215) |
+| modality | validity |
+| composición polarized | composición oppositional |
+| process verbal | process speech |
+| la circular es un tipo de composición centred (2.ª ed., p. 209) | la circular es solo una forma del reading path (3.ª ed., p. 215) |
 
 Los resultados calculados con una edición se marcan como desactualizados
 cuando cambias a la otra, porque su texto está redactado con los términos de
@@ -76,9 +73,9 @@ la otra edición. Consulta [Edición](#edition).
 Cada etiqueta que produce SemioVis es una propuesta. Las reglas proceden del
 libro, pero las mediciones en que se basan son aproximaciones: la mirada se
 estima a partir de la orientación de la cabeza, no de los ojos; la
-prominencia procede de un modelo de prominencia, no de un espectador real.
-Algunas categorías nunca se asignan automáticamente: los procesos mentales,
-de habla (verbales) y de conversión, la superficie de la imagen y la
+salience procede de un modelo de *saliency*, no de un espectador real.
+Algunas categorías nunca se asignan automáticamente: los processes mental,
+speech (verbal) y conversion, la surface de la imagen y la
 relación imagen–texto. En el conjunto de prueba anotado que acompaña al
 código fuente, el 81 % de las etiquetas automáticas coincide con un valor
 aceptable (un codificador, 24 imágenes).
@@ -117,9 +114,9 @@ Consulta [Texto de interpretación](#interpretation).
   lleva una imagen desde la carga hasta el informe en quince pasos breves.
 - [El espacio de trabajo](#workspace) describe cada panel de la pantalla
   principal.
-- Los capítulos sobre el significado [representacional](#representational),
-  [interactivo](#interactive) y [composicional](#compositional), el
-  [color](#colour), la [materialidad](#materiality) y el [texto
+- Los capítulos sobre el significado [representational](#representational),
+  [interactive](#interactive) y [compositional](#compositional), el
+  [colour](#colour), la [materiality](#materiality) y el [texto
   verbal](#text) explican qué significa cada etiqueta, cómo la calcula
   SemioVis y dónde la trata el libro.
 - [Revisar y corregir etiquetas](#review), [Trabajar con un

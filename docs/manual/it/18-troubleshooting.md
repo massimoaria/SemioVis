@@ -74,7 +74,7 @@ rifiutati uno per uno con il relativo motivo (vedi sopra).
 La finestra si apre prima che i modelli di visione abbiano finito di
 caricarsi. Le analisi avviate in quel lasso di tempo attendono i modelli e
 poi partono da sole; nel frattempo l’Inspector mostra *Analisi della
-metafunzione …*. Le analisi successive richiedono pochi secondi ciascuna.
+metafunction …*. Le analisi successive richiedono pochi secondi ciascuna.
 
 ### Un’analisi non è riuscita {#an-analysis-failed}
 
@@ -92,7 +92,7 @@ motivi frequenti:
 ### I risultati mostrano “Le impostazioni sono cambiate dopo questa analisi” {#results-show-settings-changed-since-this-analysis}
 
 Hai modificato un’impostazione da cui il risultato dipende (edizione,
-direzione di lettura, orientamento di codifica, griglia o metodo di
+direzione di lettura, coding orientation, griglia o metodo di
 salienza), oppure hai aperto un progetto che le ha modificate. Il vecchio
 risultato resta a schermo finché non viene ricalcolato. Fai clic su
 **Aggiorna** nell’Inspector, oppure apri l’immagine dalla striscia delle
@@ -100,12 +100,12 @@ miniature o dalla tabella del Corpus: i risultati non aggiornati di
 un’immagine vengono aggiornati quando la apri. Le tue conferme e modifiche
 vengono conservate. Vedi [Impostazioni di analisi](#settings-analysis).
 
-### Un partecipante, un volto o un vettore non è stato rilevato {#a-participant-a-face-or-a-vector-was-missed}
+### Un participant, un volto o un vector non è stato rilevato {#a-participant-a-face-or-a-vector-was-missed}
 
-Il rilevamento è automatico e può mancare partecipanti piccoli, in parte
-nascosti o insoliti. Nella scheda Rappresentazionale, disegna con l’editor il
-partecipante o il vettore mancante; la struttura viene ricalcolata dal tuo
-disegno. Un volto mancato non può essere disegnato: imposta il **Contatto**
+Il rilevamento è automatico e può mancare participants piccoli, in parte
+nascosti o insoliti. Nella scheda Representational, disegna con l’editor il
+participant o il vector mancante; la struttura viene ricalcolata dal tuo
+disegno. Un volto mancato non può essere disegnato: imposta il **Contact**
 tramite i volti trovati e annota la differenza nei tuoi appunti. Vedi
 [L’editor](#editor).
 
@@ -113,35 +113,35 @@ tramite i volti trovati e annota la differenza nei tuoi appunti. Vedi
 
 Lo sguardo viene stimato dalla posa della testa, non dagli occhi. Una testa
 girata di lato con gli occhi rivolti all’obiettivo viene letta come
-*offerta* (*offer*). Modifica lo **Sguardo** di quel volto. Vedi [Il
-significato interattivo](#interactive).
+*offer*. Modifica lo **Sguardo** di quel volto. Vedi [Il
+significato interactive](#interactive).
 
-### La fotografia di un dipinto è etichettata “registrazione” {#a-photograph-of-a-painting-is-labelled-recording}
+### La fotografia di un dipinto è etichettata “recording” {#a-photograph-of-a-painting-is-labelled-recording}
 
 Come file, un dipinto riprodotto è una fotografia o una scansione. Modifica
-la **Tecnologia di produzione** in *A mano*. Vedi
-[Materialità](#materiality).
+la **Production technology** in *Hand*. Vedi
+[Materiality](#materiality).
 
-### La scheda Materialità o Testo mi chiede di eseguire di nuovo l’analisi {#the-materiality-or-text-tab-asks-me-to-run-the-analysis-again}
+### La scheda Materiality o Text mi chiede di eseguire di nuovo l’analisi {#the-materiality-or-text-tab-asks-me-to-run-the-analysis-again}
 
 Il risultato è stato calcolato da una versione precedente di SemioVis, o
-proviene da un file di progetto precedente, che non misurava la materialità
-o il testo verbale. Esegui di nuovo l’analisi composizionale: **Rigenera**
-nella scheda Interpretazione della scheda Composizionale lo fa, purché tu non
-abbia modificato un’etichetta composizionale (altrimenti riscrive solo il
+proviene da un file di progetto precedente, che non misurava la materiality
+o il testo verbale. Esegui di nuovo l’analisi compositional: **Rigenera**
+nella scheda Interpretazione della scheda Compositional lo fa, purché tu non
+abbia modificato un’etichetta compositional (altrimenti riscrive solo il
 testo).
 
 ### Ho scelto la salienza appresa ma non è cambiato nulla {#i-chose-learned-saliency-but-nothing-changed}
 
 Il modello di salienza appreso (UNISAL) è facoltativo. Quando non fa parte
 della tua installazione, SemioVis usa al suo posto il residuo spettrale, e
-la scheda **Composizionale** lo segnala sotto **Valore informativo per
+la scheda **Compositional** lo segnala sotto **Information value per
 zona**. **Modelli** elenca *Salienza appresa (facoltativa)* con un pallino
 grigio quando non è caricata.
 
 ## Testo verbale {#trouble-text}
 
-### La scheda Testo dice che non è stato trovato testo, ma il testo c’è {#the-text-tab-says-no-text-was-found-but-there-is-text}
+### La scheda Text dice che non è stato trovato testo, ma il testo c’è {#the-text-tab-says-no-text-was-found-but-there-is-text}
 
 Il lettore di testo gestisce meglio la scrittura latina stampata. Scrittura a
 mano, caratteri curvi, stilizzati o decorativi e corpi molto piccoli vengono
@@ -155,10 +155,10 @@ immagine](#text).
 
 Il testo è mostrato solo a titolo di riferimento; non può essere modificato.
 Le righe lette con bassa confidenza appaiono in grigio. Verifica e correggi
-le etichette (**Ideale–Reale**, **Dato–Nuovo**, **Incorniciatura tra testo e
-immagine**, **Elemento più saliente**), non il testo.
+le etichette (**Ideal–Real**, **Given–New**, **Framing tra testo e
+immagine**, **Elemento con più salience**), non il testo.
 
-### La scheda Testo dice che il lettore di testo non è installato {#the-text-tab-says-the-text-reader-is-not-installed}
+### La scheda Text dice che il lettore di testo non è installato {#the-text-tab-says-the-text-reader-is-not-installed}
 
 Il modello OCR è incluso nell’app. Se manca, l’installazione è incompleta:
 reinstalla SemioVis. **Modelli** mostra se *Testo verbale (OCR)* è caricato.
@@ -197,7 +197,7 @@ scelto non ha risposto. Controlla i punti qui sopra, poi fai clic su
 
 ### Il testo non è stato riscritto dopo che ho modificato un’etichetta {#the-text-was-not-rewritten-after-i-changed-a-label}
 
-Le modifiche a **Tecnologia di produzione**, **Superficie** e alla relazione
+Le modifiche a **Production technology**, **Surface** e alla relazione
 immagine–testo non riscrivono mai il testo: non ne fanno parte. Per le altre
 etichette, se la scheda riporta *Impossibile riscrivere il testo dopo le tue
 modifiche.*, fai clic su **Rigenera**. Vedi [L’interpretazione segue le tue

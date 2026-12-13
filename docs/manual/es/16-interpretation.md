@@ -1,8 +1,8 @@
 # Texto de interpretación y modelos {#interpretation}
 
-Cada una de las tres metafunciones viene con un breve texto de
+Cada una de las tres metafunctions viene con un breve texto de
 interpretación, que se muestra en la tarjeta **Interpretación** al pie de
-las pestañas **Representacional**, **Interactiva** y **Composicional**. El
+las pestañas **Representational**, **Interactive** y **Compositional**. El
 texto pone en palabras las etiquetas y las mediciones, en los términos de la
 edición que elegiste. Es un borrador que hay que leer con espíritu crítico:
 está escrito a partir de los mismos indicios automáticos que las etiquetas,
@@ -15,7 +15,7 @@ sus propias reglas y modelos de visión; el texto solo las describe.
 
 - El texto en sí.
 - **Regenerar**: vuelve a escribir el texto. Antes de que hayas cambiado
-  ninguna etiqueta, vuelve a ejecutar el análisis de la metafunción; después
+  ninguna etiqueta, vuelve a ejecutar el análisis de la metafunction; después
   de un cambio, reescribe el texto a partir de tus etiquetas corregidas.
 - *Reescrito tras tus cambios.* aparece cuando el texto sigue tu revisión;
   *No se pudo reescribir el texto tras tus cambios.*, cuando la reescritura
@@ -30,9 +30,9 @@ sus propias reglas y modelos de visión; el texto solo las describe.
   de proyectos guardados con SemioVis 2.1 o anterior no registran el motor:
   para ellos, la línea describe el ajuste.
 
-Cuando cambias una etiqueta con **Cambiar…**, el texto de esa metafunción se
+Cuando cambias una etiqueta con **Cambiar…**, el texto de esa metafunction se
 reescribe automáticamente (consulta [Confirmar o cambiar una
-etiqueta](#confirm-change)). Los campos de materialidad y la relación
+etiqueta](#confirm-change)). Los campos de materiality y la relación
 imagen–texto no entran en ningún texto, así que cambiarlos no reescribe
 nada.
 
@@ -80,14 +80,14 @@ indica. Elige **Solo reglas** cuando necesites textos idénticos cada vez, o
 cuando la imagen no deba ser procesada por ningún modelo de lenguaje.
 
 El mismo ajuste de motor sirve para el botón **Sugerir** de la pestaña
-**Texto** (consulta [El botón Sugerir](#text-suggest)). Con **Solo reglas**
+**Text** (consulta [El botón Sugerir](#text-suggest)). Con **Solo reglas**
 no hay sugerencia.
 
 ### El texto basado en reglas {#interpretation-rules}
 
 Las reglas convierten cada etiqueta en una o varias frases en los términos
-del libro, por ejemplo la estructura y los roles, el contacto (*contact*) y
-la distancia, o la composición y el recorrido de lectura (*reading path*), y
+del libro, por ejemplo la estructura y los roles, el contact y
+la distancia, o la composición y el reading path, y
 añaden el texto verbal cuando lo hay. Están escritas en los términos de la
 2.ª edición y se reescriben para la 3.ª edición cuando esta está
 seleccionada. No miran la imagen más allá de las mediciones y no pueden
@@ -96,7 +96,7 @@ advertir nada que las etiquetas pasen por alto.
 ### Qué se le pide a un modelo de lenguaje {#interpretation-prompt}
 
 Los modelos locales y en la nube reciben la misma solicitud: las
-características medidas de la metafunción como datos estructurados, el
+características medidas de la metafunction como datos estructurados, el
 texto que escribiste en **Contexto para el intérprete** (consulta
 [Contexto](#context)), una nota sobre qué términos de edición usar, e
 instrucciones para escribir entre 150 y 200 palabras de prosa académica en el idioma de la interfaz (consulta
@@ -107,20 +107,20 @@ solicitud del análisis incluye también la imagen.
 ## Qué se envía a un proveedor en la nube {#interpretation-sent}
 
 Solo cuando un motor en la nube escribe el texto sale algo de tu ordenador.
-Para cada metafunción, se envía al proveedor una solicitud con:
+Para cada metafunction, se envía al proveedor una solicitud con:
 
 - **durante el análisis**: la imagen, como JPEG de la copia que analiza
   SemioVis (como máximo 1600 px en el lado largo), las características
-  medidas de esa metafunción (etiquetas, nombres y recuadros de los
-  participantes, recuentos de vectores, prominencia de las zonas, recuentos
-  de enmarcado; para el texto composicional también los primeros bloques de
+  medidas de esa metafunction (etiquetas, nombres y recuadros de los
+  participants, recuentos de vectors, salience de las zonas, recuentos
+  de framing; para el texto compositional también los primeros bloques de
   texto verbal, hasta 600 caracteres), tu texto de contexto y las
   instrucciones;
 - **después de que cambies una etiqueta**: las características corregidas,
   tu texto de contexto y las instrucciones, sin la imagen.
 
 Por tanto, analizar una imagen con un motor en la nube envía la imagen hasta
-tres veces, una por metafunción. **Sugerir** en la pestaña **Texto** envía
+tres veces, una por metafunction. **Sugerir** en la pestaña **Text** envía
 una solicitud más (consulta [Qué se envía cuando responde un modelo en la
 nube](#text-suggest-privacy)).
 
@@ -210,18 +210,18 @@ con la aplicación y se ejecutan en tu ordenador.
 
 | Línea en Modelos | Modelo | Licencia | Se usa para |
 |---|---|---|---|
-| **Objetos y participantes** | YOLOX-s | Apache-2.0 | Participantes (80 clases de objetos) |
-| **Personas y postura corporal** | RTMO-s | Apache-2.0 | Cuerpos y puntos clave: vectores de los brazos, planos, rotación del torso |
-| **Rostros y orientación de la cabeza** | YuNet | MIT | Rostros y orientación de la cabeza: mirada, líneas de la mirada, ángulos |
+| **Objetos y participants** | YOLOX-s | Apache-2.0 | Participants (80 clases de objetos) |
+| **Personas y postura corporal** | RTMO-s | Apache-2.0 | Cuerpos y puntos clave: vectors de los brazos, planos, rotación del torso |
+| **Rostros y orientación de la cabeza** | YuNet | MIT | Rostros y orientación de la cabeza: mirada, eyelines, ángulos |
 | **Expresiones faciales** | FER+ | MIT | La expresión mostrada para cada rostro |
-| **Profundidad** | MiDaS v2.1 small | MIT | Proporción de primer plano en la prominencia |
-| **Texto verbal (OCR)** | PP-OCRv6 small | Apache-2.0 | La pestaña **Texto** |
-| **Prominencia aprendida (opcional)** | UNISAL | Apache-2.0 | El método de prominencia aprendida |
+| **Profundidad** | MiDaS v2.1 small | MIT | Proporción de primer plano en la salience |
+| **Texto verbal (OCR)** | PP-OCRv6 small | Apache-2.0 | La pestaña **Text** |
+| **Saliency aprendida (opcional)** | UNISAL | Apache-2.0 | El método de saliency aprendida |
 
 UNISAL es opcional y puede faltar en una compilación; los demás métodos de
-prominencia no lo necesitan (consulta [La prominencia y el mapa de
-prominencia](#compositional-salience)). Las líneas, el color y los demás
-métodos de prominencia se calculan directamente a partir de los píxeles, sin
+saliency no lo necesitan (consulta [La salience y el mapa de
+saliency](#compositional-salience)). Las líneas, el color y los demás
+métodos de saliency se calculan directamente a partir de los píxeles, sin
 ningún modelo.
 
 SemioVis se publica con la licencia MIT; todos los modelos incluidos tienen

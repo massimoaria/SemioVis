@@ -19,9 +19,10 @@ from core.local_interpretation import generate_local_interpretation
 ROOT = Path(__file__).resolve().parents[2]
 OTHER = ("it", "fr", "es")
 
-# English fixed phrases that must not survive in another language.
+# English fixed phrases that must not survive in another language (the book's terms,
+# e.g. "reading path", stay English by design; these are the sentences around them).
 ENGLISH_PHRASES = ("The image", "The structure", "The composition", "The dominant", "The vertical angle",
-                   "Framing analysis", "reading path", "Participant roles", "No human faces",
+                   "Framing analysis", "Participant roles", "No human faces",
                    "Interpretation", "Analyst review", "References", "Colour and materiality",
                    "Representational Analysis", "set by the analyst", "confirmed by the analyst",
                    "Generated:", "Page ")
@@ -93,9 +94,11 @@ def test_number_and_plural_formats():
 
 
 def test_terms_follow_the_edition():
-    assert term("modality", "it", "3rd") == "validità" and term("modality", "it", "2nd") == "modalità"
-    assert term("polarized", "fr", "3rd") == "oppositionnelle"
-    assert term("verbal", "es", "3rd") == "de habla"
+    # Methodological terms stay English in every language; reading directions follow the language.
+    assert term("modality", "it", "3rd") == "validity" and term("modality", "it", "2nd") == "modality"
+    assert term("polarized", "fr", "3rd") == "oppositional"
+    assert term("verbal", "es", "3rd") == "speech"
+    assert term("linear_lr", "it") == "sinistra → destra"
     assert term("unknown_code", "it") == "unknown code"
 
 
@@ -137,6 +140,35 @@ def test_rule_based_uses_the_book_terms(monkeypatch, lang):
     assert term("polarized", lang, "2nd") in comp2
 
 
+# Hand-written translations of the book's terms that must not come back (owner's decision,
+# 13/12/2026: the methodological terms stay English in every language).
+TRANSLATED_TERMS = {
+    "it": ("Attore", "Meta", "Reagente", "Fenomeno", "Dato", "Nuovo", "Ideale", "Reale", "salienza",
+           "incorniciatura", "percorso di lettura", "domanda", "offerta", "vettor", "partecipant"),
+    "fr": ("Acteur", "But", "Réacteur", "Phénomène", "Donné", "Nouveau", "Idéal", "Réel", "saillance",
+           "encadrement", "parcours de lecture", "demande", "offre", "vecteur"),
+    "es": ("Meta", "Reactor", "Fenómeno", "Dado", "Nuevo", "prominencia", "prominente", "enmarcado",
+           "recorrido de lectura", "demanda", "oferta", "vectores", "participantes"),
+}
+
+
+@pytest.mark.parametrize("edition", ["2nd", "3rd"])
+@pytest.mark.parametrize("lang", OTHER)
+def test_rule_based_keeps_the_terms_english(monkeypatch, lang, edition):
+    monkeypatch.setattr(settings, "edition", edition)
+    reactional = {**DATA["representational"], "narrative_subtype": "reactional"}
+    texts = [generate_local_interpretation("full", DATA, lang),
+             generate_local_interpretation("representational", reactional, lang),
+             generate_local_interpretation("interactive", {"faces": []}, lang)]
+    for text in texts:
+        for word in TRANSLATED_TERMS[lang]:
+            assert not re.search(rf"\b{word}", text), (lang, word, text)
+    full = texts[0]
+    for en in ("Actor", "Goal", "demand", "Given–New", "reading path", "framing", "salience",
+               term("modality", lang, edition)):
+        assert en in full, (lang, en)
+
+
 def test_english_is_the_default(monkeypatch):
     monkeypatch.setattr(settings, "language", "en")
     text = generate_local_interpretation("compositional", DATA["compositional"])
@@ -159,10 +191,11 @@ def test_prompt_asks_for_the_language_and_gives_terms(monkeypatch):
     asyncio.run(interpretation.interpret_with_engine("interactive", {"a": 1}, preferred_llm="anthropic",
                                                      language="it"))
     assert "Write in academic Italian" in seen[-1] and "Write the whole answer in Italian" in seen[-1]
-    assert "validity = validità" in seen[-1] and "demand = domanda" in seen[-1]
+    assert "keep the book's methodological terms in English" in seen[-1]
+    assert "validity" in seen[-1] and "demand" in seen[-1] and "domanda" not in seen[-1]
     asyncio.run(interpretation.interpret_with_engine("interactive", {"a": 1}, preferred_llm="anthropic",
                                                      language="en"))
-    assert "Write in academic English" in seen[-1] and "equivalents" not in seen[-1]
+    assert "Write in academic English" in seen[-1] and "methodological terms" not in seen[-1]
 
 
 def test_rules_fallback_is_in_the_language(monkeypatch):
@@ -268,11 +301,11 @@ def test_reports_in_each_language(monkeypatch, tmp_path, fmt, lang):
     monkeypatch.setattr(settings, "local_llm_url", "")
     text = _report_text(fmt, lang, tmp_path, monkeypatch)
     if fmt == "pdf":
-        assert {"it": "Analisi interattiva", "fr": "Analyse interactive", "es": "lisis interactivo"}[lang] in text
+        assert {"it": "Analisi interactive", "fr": "Analyse interactive", "es": "lisis interactive"}[lang] in text
         assert "Interactive Analysis" not in text and "Analyst review" not in text
         return
     _no_leftovers(text)
-    for phrase in ENGLISH_PHRASES + ("Yes", "Social distance", "Most salient element", "the picture",
+    for phrase in ENGLISH_PHRASES + ("Yes", "Most salient element", "the picture",
                                      "few distinct colours", "The image establishes"):
         assert phrase not in text, (lang, fmt, phrase)
     assert tr("rep.s2", lang) in text and tr("rep.review", lang) in text

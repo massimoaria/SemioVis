@@ -4,7 +4,9 @@ Same decisions as the English templates in core/local_interpretation.py,
 sentence by sentence; the wording is in the `interp.*` messages of each
 language's catalog (core/i18n/it.py, fr.py, es.py), written as sentences of
 that language rather than word-for-word translations. Book terms come from
-core/i18n/terms.py in the edition's wording (3rd ed.: validity, oppositional).
+term() in English, as researchers cite them, in the edition's wording (3rd ed.:
+validity, oppositional); the templates are worded so that an English term fits
+the sentence (no article or agreement that presumes a translated term).
 """
 
 from core.edition import YEAR, current as current_edition
@@ -106,7 +108,7 @@ def _compositional(data: dict, lang: str, ed: str) -> str:
     parts.append(tr("interp.comp.type", lang, type=term(comp_type, lang, ed)))
 
     if comp_type == "centred":
-        sub = data.get("centred_subtype", "centre_margin")
+        sub = data.get("centred_subtype") or "centre_margin"
         parts.append(tr("interp.comp.centred", lang, sub=term(sub or "centre_margin", lang, ed), cite=cite))
     else:
         axes = data.get("polarization_axes", []) or []

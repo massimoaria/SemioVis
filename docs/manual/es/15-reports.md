@@ -12,21 +12,21 @@ exportaciones de la vista **Corpus** (consulta [Exportaciones](#exports)).
 ## Crear un informe {#reports-making}
 
 1. Selecciona la imagen en **Análisis** y termina tu revisión.
-2. Abre **Informe**. La tarjeta **Contenido** enumera **Representacional**,
-   **Interactiva** y **Composicional**, cada una *lista* o *sin analizar*, y
+2. Abre **Informe**. La tarjeta **Contenido** enumera **Representational**,
+   **Interactive** y **Compositional**, cada una *lista* o *sin analizar*, y
    resume tu revisión: cuántas etiquetas cambiaste y confirmaste, y qué
-   editaste entre participantes y vectores.
+   editaste entre participants y vectors.
 3. Elige un **Formato**: **PDF** (*Para leer e imprimir*), **Word** (*Para
    editar y citar*) o **HTML** (*Una página autónoma*).
 4. Haz clic en **Guardar el informe**. El archivo se guarda en tu carpeta
    Descargas con el nombre de la imagen seguido de `_semiovis` y la
    extensión, por ejemplo `poster_semiovis.pdf`.
 
-Una metafunción que no se ha analizado queda fuera del informe. El botón
+Una metafunction que no se ha analizado queda fuera del informe. El botón
 está desactivado hasta que al menos una esté lista.
 
 El informe usa la edición seleccionada en Ajustes para sus términos
-(modalidad o validez, polarizada u oposicional) y para su referencia a
+(modality o validity, polarized u oppositional) y para su referencia a
 *Reading Images*.
 
 ## Formatos {#reports-formats}
@@ -46,21 +46,21 @@ Los tres formatos comparten la misma estructura:
    fecha y la hora de generación (UTC) y una miniatura.
 2. **Metadatos de la imagen**: identificador, ancho, alto, formato y la
    miniatura.
-3. **Análisis representacional**: tipo y subtipo de estructura, número de
-   vectores, dirección dominante, los participantes con sus roles, la figura
+3. **Análisis representational**: tipo y subtipo de estructura, número de
+   vectors, dirección dominante, los participants con sus roles, la figura
    y el texto de interpretación.
-4. **Análisis interactivo**: contacto, distancia social, ángulo vertical y
-   horizontal, la puntuación de modalidad (*modality*; o validez,
-   *validity*) y la orientación de codificación, una tabla de los rostros,
+4. **Análisis interactive**: contact, social distance, vertical angle y
+   horizontal angle, la puntuación de modality (o validity) y la coding
+   orientation, una tabla de los rostros,
    el perfil de los ocho marcadores, las figuras y la interpretación.
-5. **Análisis composicional**: tipo de composición, subtipo o ejes,
-   tríptico, estructura dominante, una tabla de las zonas, la paleta de
-   colores, el enmarcado (*framing*; puntuaciones de conexión y desconexión y
-   sus recuentos), el recorrido de lectura, las figuras y la interpretación.
-6. **Color y materialidad**: los rasgos distintivos del color como tabla
-   (cada valor con sus dos polos; la luminosidad solo en la 3.ª edición),
-   una franja con los colores dominantes, y la tecnología de producción con
-   sus indicios y la superficie.
+5. **Análisis compositional**: tipo de composición, subtipo o ejes,
+   triptych, estructura dominante, una tabla de las zonas, la paleta de
+   colores, el framing (puntuaciones de conexión y desconexión y
+   sus recuentos), el reading path, las figuras y la interpretación.
+6. **Colour y materiality**: los rasgos distintivos del color como tabla
+   (cada valor con sus dos polos; la luminosity solo en la 3.ª edición),
+   una franja con los colores dominantes, y la production technology con
+   sus indicios y la surface.
 7. **Texto verbal e imagen**, cuando la imagen tiene texto o codificaste la
    relación: el texto encontrado (entre comillas, abreviado si es largo),
    las cuatro etiquetas de composición, y la relación imagen–texto con una
@@ -75,16 +75,16 @@ Los tres formatos comparten la misma estructura:
 El informe dibuja sus propias figuras; no depende de qué capas estén
 activadas en el área de trabajo.
 
-- **Superposición representacional**: los participantes con sus roles y los
-  vectores de proceso.
-- **Superposición interactiva**: los rostros, la demanda (*demand*) en azul
-  y la oferta (*offer*) en gris.
-- **Superposición composicional**: la cuadrícula semiótica con las etiquetas
-  de las zonas y el recorrido de lectura, numerado desde el punto más
+- **Superposición representational**: los participants con sus roles y los
+  process vectors.
+- **Superposición interactive**: los rostros, la demand en azul
+  y la offer en gris.
+- **Superposición compositional**: la cuadrícula semiótica con las etiquetas
+  de las zonas y el reading path, numerado desde el punto más
   prominente.
 - **Superposición del texto verbal**: los bloques de texto, numerados en
   orden de lectura.
-- **Diagrama interactivo**: las opciones de cada sistema interactivo, con la
+- **Diagrama interactive**: las opciones de cada sistema interactive, con la
   elección de esta imagen resaltada.
 - **Diagrama de la composición**: las dimensiones del espacio visual, con la
   estructura de esta imagen resaltada.
@@ -108,8 +108,8 @@ columnas *Etiqueta*, *Valor* y *Estado*:
 - cada etiqueta que cambiaste, con su nuevo valor, marcada *modificada por
   el analista*;
 - cada etiqueta que confirmaste, marcada *confirmada por el analista*;
-- tus ediciones de la representación, en una línea bajo *Participantes y
-  vectores* (por ejemplo «1 participante añadido, 1 vector dibujado»);
+- tus ediciones de la representación, en una línea bajo *Participants y
+  vectors* (por ejemplo «1 participant añadido, 1 vector dibujado»);
 - la mirada de cada rostro, como *Mirada, rostro 1*, *Mirada, rostro 2*,
   etc.
 
@@ -119,7 +119,7 @@ confirmaron. La sección se omite cuando no revisaste nada.
 Algunas secciones indican también, en el propio texto, quién fijó una
 etiqueta:
 
-- la tecnología de producción está *indicada por el analista* o *sugerida a
+- la production technology está *indicada por el analista* o *sugerida a
   partir del archivo*, con su confianza;
 - cada etiqueta de texto e imagen está *indicado por el analista*,
   *confirmado por el analista* o es *automático*;
@@ -136,7 +136,7 @@ etiqueta:
 
 ## Problemas habituales {#reports-problems}
 
-- **Falta una sección.** Su metafunción no se analizó, o el análisis falló.
+- **Falta una sección.** Su metafunction no se analizó, o el análisis falló.
   Ejecútalo desde el inspector y vuelve a guardar el informe.
 - **Los términos son de la otra edición.** El informe sigue la edición
   configurada en Ajustes en el momento de guardarlo. Cambia la edición,

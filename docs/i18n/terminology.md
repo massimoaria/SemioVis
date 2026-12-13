@@ -1,5 +1,9 @@
 # Terminology lexicon: *Reading Images* in Italian, French and Spanish
 
+> **Decision (13/12/2026):** SemioVis shows the methodological terms in English in
+> every language, as researchers cite them. The renderings below are kept as a
+> reference (they are not shown in the app).
+
 This file fixes the Italian, French and Spanish renderings of the analytic
 categories SemioVis shows (Kress & van Leeuwen, *Reading Images*, 2nd ed. 2006,
 3rd ed. 2021; Halliday's systemic-functional terms they borrow; Martinec &

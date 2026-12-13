@@ -3,16 +3,16 @@
 De nombreuses images associent une image et de l’écrit : affiches, publicités,
 couvertures, infographies, mèmes. *Reading Images* traite l’écrit comme l’un
 des éléments de la page, lu avec les trois mêmes systèmes que le reste de la
-composition : la valeur informationnelle (*information value*), la saillance
-(*salience*) et l’encadrement (*framing*) (*Composition and the multimodal
-text*, 2e éd., pp. 177–178 ; 3e éd., pp. 182–184). L’onglet **Texte** applique
+composition : l’information value, la salience et le framing
+(*Composition and the multimodal
+text*, 2e éd., pp. 177–178 ; 3e éd., pp. 182–184). L’onglet **Text** applique
 ce principe à l’écrit que SemioVis trouve dans l’image, puis vous permet de
 coder la relation entre le texte et l’image. L’en-tête de l’onglet indique
-**Texte · Chap. 6**.
+**Text · Chap. 6**.
 
-L’onglet est rempli par l’analyse compositionnelle.
+L’onglet est rempli par l’analyse compositional.
 
-![L’onglet Texte pour une affiche, avec le calque Texte verbal activé et la relation image–texte codée.](img/10-text-tab.png)
+![L’onglet Text pour une affiche, avec le calque Texte verbal activé et la relation image–texte codée.](img/10-text-tab.png)
 
 ## Lire le texte (OCR) {#text-ocr}
 
@@ -42,37 +42,37 @@ détectée, soit parce que seuls quelques caractères ont été lus.
 
 Chaque étiquette dispose de **Confirmer** et **Modifier…** comme dans les
 autres onglets. SemioVis compare le centre du texte au centre de l’image, ce
-dernier étant le centre de la saillance hors du texte.
+dernier étant le centre de la salience hors du texte.
 
 | Étiquette | Options | Pages |
 |---|---|---|
-| **Idéal–Réel** (*Ideal–Real*) | **Image Idéal (en haut), texte Réel (en bas)** ; **Texte Idéal (en haut), image Réel (en bas)** ; **Aucun au-dessus de l’autre** | 2e éd., pp. 186–187 ; 3e éd., pp. 190–191 |
-| **Donné–Nouveau** (*Given–New*) | **Image Donné (à gauche), texte Nouveau (à droite)** ; **Texte Donné (à gauche), image Nouveau (à droite)** ; **Aucun à côté de l’autre** | 2e éd., p. 183 |
-| **Encadrement entre texte et image** | **Ségrégués : une ligne les sépare** ; **Séparés : un espace vide entre eux** ; **Intégrés : texte posé sur l’image** | 2e éd., p. 178 ; 3e éd., pp. 183, 204–208 |
-| **Élément le plus saillant** | **L’image** ; **Le texte** | 2e éd., p. 205 ; 3e éd., pp. 211–215 |
+| **Ideal–Real** | **Image Ideal (en haut), texte Real (en bas)** ; **Texte Ideal (en haut), image Real (en bas)** ; **Aucun au-dessus de l’autre** | 2e éd., pp. 186–187 ; 3e éd., pp. 190–191 |
+| **Given–New** | **Image Given (à gauche), texte New (à droite)** ; **Texte Given (à gauche), image New (à droite)** ; **Aucun à côté de l’autre** | 2e éd., p. 183 |
+| **Framing entre texte et image** | **Segregated : une ligne les sépare** ; **Separated : un espace vide entre eux** ; **Integrated : texte posé sur l’image** | 2e éd., p. 178 ; 3e éd., pp. 183, 204–208 |
+| **Élément de plus forte salience** | **L’image** ; **Le texte** | 2e éd., p. 205 ; 3e éd., pp. 211–215 |
 
 En résumé :
 
-- **Idéal–Réel** et **Donné–Nouveau** : lorsque les deux centres sont assez
+- **Ideal–Real** et **Given–New** : lorsque les deux centres sont assez
   éloignés sur l’axe vertical (ou horizontal), celui du haut (ou de gauche)
-  est l’Idéal (ou le Donné). Sinon, la réponse est *aucun*. La distance est
+  est l’Ideal (ou le Given). Sinon, la réponse est *aucun*. La distance est
   un choix de SemioVis.
-- **Encadrement** : *ségrégués* (*segregated*) lorsqu’une longue ligne de
-  cadre passe entre le texte et l’image ; sinon *séparés* (*separated*)
-  lorsque le fond autour du texte est uni ; sinon *intégrés* (*integrated*),
+- **Framing** : *segregated* lorsqu’une longue ligne de
+  cadre passe entre le texte et l’image ; sinon *separated*
+  lorsque le fond autour du texte est uni ; sinon *integrated*,
   le texte étant posé sur l’image. Ce qui compte comme une ligne longue et un
   fond uni est un choix de SemioVis.
-- **Élément le plus saillant** : *le texte* lorsque le point le plus fort de
-  la carte de saillance tombe sur un bloc de texte, ou lorsque le texte
-  concentre au moins la moitié de toute la saillance ; sinon *l’image*.
+- **Élément de plus forte salience** : *le texte* lorsque le point le plus fort de
+  la carte de saliency tombe sur un bloc de texte, ou lorsque le texte
+  concentre au moins la moitié de toute la salience ; sinon *l’image*.
 
-Le passage sur l’image et le texte comme Donné et Nouveau ne figure que dans
+Le passage sur l’image et le texte comme Given et New ne figure que dans
 la 2e édition. Lorsque la 3e édition est sélectionnée, l’étiquette apparaît
 toujours, avec la référence *(2e éd., p. 183)*.
 
 Lorsque **Sens de lecture** est réglé de droite à gauche, l’étiquette
-Donné–Nouveau est inversée : le Donné est à droite, et les options
-l’indiquent, par exemple **Image Donné (à droite), texte Nouveau (à
+Given–New est inversée : le Given est à droite, et les options
+l’indiquent, par exemple **Image Given (à droite), texte New (à
 gauche)**.
 
 ## La relation image–texte {#text-relation}
@@ -83,16 +83,16 @@ l’image sont liés par le sens. Ces catégories **ne font pas partie de
 les codez.
 
 - **Statut** (*status*), d’après Martinec & Salway (2005) : le texte et
-  l’image sont-ils égaux, ou l’un dépend-il de l’autre ? Options : **Égal ·
-  indépendant**, **Égal · complémentaire**, **Inégal · image subordonnée au
-  texte**, **Inégal · texte subordonné à l’image**.
+  l’image sont-ils égaux, ou l’un dépend-il de l’autre ? Options : **Equal ·
+  independent**, **Equal · complementary**, **Unequal · image subordonnée au
+  texte**, **Unequal · texte subordonné à l’image**.
 - **Relation logico-sémantique**, d’après Martinec & Salway (2005) : comment
-  l’un développe l’autre. Options : **Élaboration · exposition**,
-  **Élaboration · exemplification**, **Extension**, **Rehaussement ·
-  temps**, **Rehaussement · lieu**, **Rehaussement · cause ou but**,
-  **Projection · locution (parole)**, **Projection · idée (pensée)**.
-- **Barthes** : **Ancrage** (*anchorage*), lorsque le texte fixe lequel des
-  sens possibles de l’image est visé, ou **Relais** (*relay*), lorsque le
+  l’un développe l’autre. Options : **Elaboration · exposition**,
+  **Elaboration · exemplification**, **Extension**, **Enhancement ·
+  temps**, **Enhancement · lieu**, **Enhancement · cause ou but**,
+  **Projection · locution (parole)**, **Projection · idea (pensée)**.
+- **Barthes** : **Anchorage**, lorsque le texte fixe lequel des
+  sens possibles de l’image est visé, ou **Relay**, lorsque le
   texte et l’image portent chacun une partie du message. Ce sont des termes
   de Roland Barthes, que le livre discute (2e éd., p. 18 ; 3e éd.,
   pp. 20–21).
@@ -153,13 +153,13 @@ sur votre ordinateur.
   peuvent faire d’une photographie une image « avec texte ». Décidez si cet
   écrit fait partie de la mise en page que vous analysez.
 - **Titres manqués.** Les caractères de titrage stylisés sont souvent le
-  texte le plus saillant et le plus susceptible d’être manqué, ce qui déplace
+  texte de plus forte salience et le plus susceptible d’être manqué, ce qui déplace
   tous les centres.
 - **Texte réparti sur la page.** Lorsque du texte se trouve à la fois
   au-dessus et au-dessous de l’image, les centres peuvent coïncider, ce qui
   donne *aucun* sur les deux axes. Codez vous-même la disposition dominante.
-- **Encadrement sur un fond chargé.** Un texte sur un panneau uni posé sur
-  une photographie peut être lu comme *séparés* ou comme *intégrés* ; vérifiez
+- **Framing sur un fond chargé.** Un texte sur un panneau uni posé sur
+  une photographie peut être lu comme *separated* ou comme *integrated* ; vérifiez
   ce que la conception vise.
 - **Suggestions du modèle.** Un modèle de langage peut mal lire la relation,
   en particulier en cas d’ironie, de métaphore ou de texte qui renvoie

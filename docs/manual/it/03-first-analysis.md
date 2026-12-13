@@ -9,7 +9,7 @@ mostrare.
 ## Caricare l’immagine {#load-image}
 
 1. Avvia SemioVis. Quando il motore è pronto, la vista **Analisi** mostra
-   **Leggi un’immagine**, con una breve descrizione delle tre metafunzioni.
+   **Leggi un’immagine**, con una breve descrizione delle tre metafunctions.
 2. Fai clic su **Scegli immagini** e seleziona un file, oppure trascina il
    file sulla finestra. Sono accettati file JPEG, PNG, WebP, TIFF e BMP.
 3. L’immagine compare al centro, con il pannello **Livelli** a sinistra e
@@ -19,10 +19,10 @@ mostrare.
 
 ## Lasciare che le analisi vengano eseguite {#analyses-run}
 
-4. SemioVis avvia insieme le analisi rappresentazionale, interattiva e
-   composizionale. Mentre un’analisi è in corso, la sua scheda
+4. SemioVis avvia insieme le analisi representational, interactive e
+   compositional. Mentre un’analisi è in corso, la sua scheda
    nell’intestazione mostra un’icona che gira, e l’Ispettore mostra *Analisi
-   della metafunzione rappresentazionale…* (o interattiva, composizionale)
+   della metafunction representational…* (o interactive, compositional)
    con un pulsante **Annulla**. Ogni analisi richiede pochi secondi; la prima
    dopo l’avvio può richiedere di più, mentre i modelli finiscono di
    caricarsi.
@@ -36,45 +36,45 @@ mostrare.
 
 Le sei schede dell’intestazione scelgono che cosa mostra l’Ispettore. Le
 sovrapposizioni sull’immagine si adeguano: nelle schede
-**Rappresentazionale**, **Interattiva** e **Composizionale** le
-sovrapposizioni di quella metafunzione restano in evidenza e le altre vengono
+**Representational**, **Interactive** e **Compositional** le
+sovrapposizioni di quella metafunction restano in evidenza e le altre vengono
 attenuate.
 
-6. **Rappresentazionale.** In alto c’è la **Struttura**, per esempio
-   *Narrativo · transazionale*, con una definizione di una riga e la pagina
-   del libro. Sotto ci sono i **Partecipanti** (*participants*) trovati,
-   ciascuno con la confidenza del rilevamento e i suoi ruoli (Attore, Meta,
-   Reagente…; *Actor*, *Goal*, *Reacter*), e i **Vettori** (*vectors*) che li
-   collegano. Passa con il puntatore su un partecipante o un vettore
+6. **Representational.** In alto c’è la **Struttura**, per esempio
+   *Narrative · transactional*, con una definizione di una riga e la pagina
+   del libro. Sotto ci sono i **Participants** trovati,
+   ciascuno con la confidenza del rilevamento e i suoi ruoli (Actor, Goal,
+   Reacter…), e i **Vectors** che li
+   collegano. Passa con il puntatore su un participant o un vector
    dell’elenco per evidenziarlo sull’immagine. Vedi [Significato
-   rappresentazionale](#representational).
-7. **Interattiva.** **Contatto** (*contact*) indica se i partecipanti ti
-   guardano (domanda, *demand*) oppure no (offerta, *offer*), con un’etichetta
-   **Sguardo** per ogni volto. Seguono **Distanza sociale (figura
-   principale)** (*social distance*), **Angolazione verticale** e
-   **Angolazione orizzontale**, e il profilo di **Validità** (*validity*;
-   **Modalità**, *modality*, nella 2ª edizione) con il suo punteggio e
-   l’**Orientamento di codifica** (*coding orientation*). Vedi [Significato
-   interattivo](#interactive).
-8. **Composizionale.** **Composizione** indica il tipo, per esempio
-   *Centrata · centro–margine* o *Oppositiva · Dato–Nuovo* (*Given–New*).
-   Sotto ci sono **Valore informativo per zona** (*information value*), il
-   **Percorso di lettura** (*reading path*; i suoi punti sono numerati
-   sull’immagine) e l’**Incorniciatura** (*framing*). Vedi [Significato
-   composizionale](#compositional).
-9. **Colore**, **Materialità** e **Testo** derivano dall’analisi
-   composizionale: la tavolozza e i tratti distintivi del colore, la
-   tecnologia di produzione suggerita e la superficie, e il testo verbale
-   letto nell’immagine. Vedi [Colore](#colour), [Materialità](#materiality) e
+   representational](#representational).
+7. **Interactive.** **Contact** indica se i participants ti
+   guardano (demand) oppure no (offer), con un’etichetta
+   **Sguardo** per ogni volto. Seguono **Social distance (figura
+   principale)**, **Angolazione verticale** e
+   **Angolazione orizzontale**, e il profilo di **Validity** (**Modality**
+   nella 2ª edizione) con il suo punteggio e
+   il **Coding orientation**. Vedi [Significato
+   interactive](#interactive).
+8. **Compositional.** **Composizione** indica il tipo, per esempio
+   *Centred · centre–margin* o *Oppositional · Given–New*.
+   Sotto ci sono **Information value per zona**, il
+   **Reading path** (i suoi punti sono numerati
+   sull’immagine) e il **Framing**. Vedi [Significato
+   compositional](#compositional).
+9. **Colour**, **Materiality** e **Text** derivano dall’analisi
+   compositional: la tavolozza e i tratti distintivi del colore, la
+   production technology suggerita e la surface, e il testo verbale
+   letto nell’immagine. Vedi [Colour](#colour), [Materiality](#materiality) e
    [Testo e immagine](#text).
 
 Ciascuna delle prime tre schede termina con un riquadro **Interpretazione**,
 il testo scritto a partire dalle etichette, e un riquadro **Tra le
-metafunzioni** che tiene in vista l’etichetta principale di ogni
-metafunzione. Fai clic su una riga di quel riquadro per passare alla sua
+metafunctions** che tiene in vista l’etichetta principale di ogni
+metafunction. Fai clic su una riga di quel riquadro per passare alla sua
 scheda.
 
-![La scheda Rappresentazionale dell’Ispettore per la fotografia di una stretta di mano, con la struttura e l’inizio dell’elenco dei partecipanti.](img/03-representational.png)
+![La scheda Representational dell’Ispettore per la fotografia di una stretta di mano, con la struttura e l’inizio dell’elenco dei participants.](img/03-representational.png)
 
 ## Confermare o modificare un’etichetta {#confirm-or-change}
 
@@ -83,7 +83,7 @@ scheda.
     *Confermato da te*.
 11. Se non sei d’accordo, fai clic su **Modifica…** e scegli un altro valore
     dall’elenco. Lo stato diventa *Modificato da te*, il valore automatico
-    viene mostrato sotto e il testo di interpretazione di quella metafunzione
+    viene mostrato sotto e il testo di interpretazione di quella metafunction
     viene riscritto in base alla tua scelta (*Riscritto dopo le tue
     modifiche.*). Il pulsante con la freccia circolare accanto a **Modifica…**
     riporta l’etichetta al valore automatico.

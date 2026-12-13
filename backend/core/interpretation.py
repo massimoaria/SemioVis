@@ -89,19 +89,21 @@ _PROMPT_TERMS = {
 
 
 def language_note(lang: str, analysis_type: str | None = None, edition: str | None = None) -> str:
-    """For a language other than English: write in it, with the agreed renderings of the terms.
+    """For a language other than English: write in it, keeping the book's terms in English.
 
-    Empty for English, so the English prompt is unchanged. JSON keys and codes
-    a model must return stay English (said where a prompt asks for JSON).
+    Empty for English, so the English prompt is unchanged. The methodological
+    terms stay English in every language (owner's decision, 13/12/2026), as in
+    the interface. JSON keys and codes a model must return stay English (said
+    where a prompt asks for JSON).
     """
     from core.i18n import LANGUAGE_NAMES, term
     if lang == "en":
         return ""
     codes = _PROMPT_TERMS.get(analysis_type or "", ()) or tuple(dict.fromkeys(
         c for group in _PROMPT_TERMS.values() for c in group))
-    pairs = "; ".join(f"{term(c, 'en', edition)} = {term(c, lang, edition)}" for c in codes)
-    return (f"Write the whole answer in {LANGUAGE_NAMES[lang]}. Render the book's terms with these "
-            f"established {LANGUAGE_NAMES[lang]} equivalents (English = {LANGUAGE_NAMES[lang]}): {pairs}.\n")
+    names = ", ".join(term(c, "en", edition) for c in codes)
+    return (f"Write the whole answer in {LANGUAGE_NAMES[lang]}, but keep the book's methodological "
+            f"terms in English, as researchers cite them (for example: {names}).\n")
 
 
 async def generate_interpretation(

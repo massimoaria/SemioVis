@@ -13,12 +13,12 @@ al centro con la striscia delle miniature sotto, e l’**Ispettore** a destra.
 Da sinistra a destra, l’intestazione mostra:
 
 - il nome SemioVis e il nome del file dell’immagine sullo schermo;
-- sei schede, **Rappresentazionale**, **Interattiva**, **Composizionale**,
-  **Colore**, **Materialità** e **Testo**, che scelgono che cosa mostra
+- sei schede, **Representational**, **Interactive**, **Compositional**,
+  **Colour**, **Materiality** e **Text**, che scelgono che cosa mostra
   l’[Ispettore](#inspector). Se fai clic su una scheda da un’altra vista,
   torni ad **Analisi**. Un’icona che gira su una scheda indica che la sua
-  analisi è in corso; un punto rosso indica che non è riuscita. Colore,
-  Materialità e Testo sono calcolati dall’analisi composizionale, quindi ne
+  analisi è in corso; un punto rosso indica che non è riuscita. Colour,
+  Materiality e Text sono calcolati dall’analisi compositional, quindi ne
   condividono lo stato;
 - un pulsante di stato per il motore di interpretazione. Mostra **Nessun
   modello locale**, **Avvio del modello locale**, **Download del modello**
@@ -50,27 +50,27 @@ una vista a sé.
 
 Il pannello **Livelli** attiva e disattiva le sovrapposizioni disegnate
 sull’immagine. Ogni livello ha una casella di spunta e un quadratino nel
-colore della sua metafunzione. I livelli cambiano solo ciò che vedi sullo
+colore della sua metafunction. I livelli cambiano solo ciò che vedi sullo
 schermo e nell’esportazione **PNG**; non cambiano l’analisi.
 
-| Livello | Metafunzione | Attivo all’avvio | Che cosa disegna |
+| Livello | Metafunction | Attivo all’avvio | Che cosa disegna |
 |---|---|---|---|
-| **Partecipanti** | rappresentazionale | sì | un riquadro attorno a ogni partecipante (*participant*), con il suo nome e i suoi ruoli |
-| **Vettori di processo** | rappresentazionale | sì | i vettori (*vectors*) che realizzano un processo: azioni, linee dello sguardo, linee che uniscono partecipanti |
-| **Linee diagonali** | rappresentazionale | no | le altre linee marcate trovate nell’immagine, che non collegano partecipanti |
-| **Volti e sguardo** | interattiva | sì | un riquadro attorno a ogni volto, con l’etichetta *Domanda* o *Offerta* (*demand*, *offer*) e la rotazione della testa in gradi, e una freccia per la direzione della testa |
-| **Punto di fuga** | interattiva | no | un mirino sul punto di fuga, quando cade dentro l’immagine |
-| **Griglia semiotica** | composizionale | sì | la griglia 3 × 3 o 2 × 2, con l’etichetta di ogni zona (per esempio *Centro*, *Dato*, *Ideale*; *Centre*, *Given*, *Ideal*) |
-| **Percorso di lettura** | composizionale | sì | i punti salienti, numerati a partire dal più saliente |
-| **Linee di cornice** | composizionale | no | le linee che dividono l’immagine in regioni separate |
-| **Mappa di salienza** | composizionale | no | la mappa di salienza come sovrapposizione a colori |
-| **Testo verbale** | composizionale | sì | un contorno tratteggiato attorno a ogni blocco di testo letto nell’immagine |
+| **Participants** | representational | sì | un riquadro attorno a ogni participant, con il suo nome e i suoi ruoli |
+| **Vectors di process** | representational | sì | i vectors che realizzano un process: azioni, eyelines, linee che uniscono participants |
+| **Linee diagonali** | representational | no | le altre linee marcate trovate nell’immagine, che non collegano participants |
+| **Volti e sguardo** | interactive | sì | un riquadro attorno a ogni volto, con l’etichetta *Demand* o *Offer* e la rotazione della testa in gradi, e una freccia per la direzione della testa |
+| **Punto di fuga** | interactive | no | un mirino sul punto di fuga, quando cade dentro l’immagine |
+| **Griglia semiotica** | compositional | sì | la griglia 3 × 3 o 2 × 2, con l’etichetta di ogni zona (per esempio *Centre*, *Given*, *Ideal*) |
+| **Reading path** | compositional | sì | i punti salienti, numerati a partire dal più saliente |
+| **Linee di cornice** | compositional | no | le linee che dividono l’immagine in regioni separate |
+| **Mappa di salienza** | compositional | no | la mappa di salienza come sovrapposizione a colori |
+| **Testo verbale** | compositional | sì | un contorno tratteggiato attorno a ogni blocco di testo letto nell’immagine |
 
 Il cursore **Opacità della mappa** sotto l’elenco regola quanto la mappa di
 salienza copre l’immagine (60% all’avvio).
 
-Quando è selezionata la scheda Rappresentazionale, Interattiva o
-Composizionale, le sovrapposizioni delle altre due metafunzioni vengono
+Quando è selezionata la scheda Representational, Interactive o
+Compositional, le sovrapposizioni delle altre due metafunctions vengono
 attenuate, così risalta quella che stai leggendo.
 
 ## L’immagine {#stage}
@@ -83,17 +83,17 @@ sovrapposizioni sopra.
   adattare*.
 - **Spostamento**: quando l’immagine è ingrandita, trascinala per spostarla.
 - **Adatta**: fai doppio clic sull’immagine per tornare alla vista intera.
-- **Evidenziazione**: passando con il puntatore su un partecipante, un
-  vettore, un volto o una zona nell’Ispettore, lo evidenzi sull’immagine.
+- **Evidenziazione**: passando con il puntatore su un participant, un
+  vector, un volto o una zona nell’Ispettore, lo evidenzi sull’immagine.
 - **PNG** (in alto a destra) salva l’immagine a grandezza piena con le
   sovrapposizioni visibili in quel momento, come `<image name>_semiovis.png`.
   Prima attiva o disattiva i livelli per scegliere che cosa mostra la
   figura.
 
-Quando è selezionata la scheda Rappresentazionale, una barra degli strumenti
-in alto a sinistra offre **Osserva**, **Partecipante**, **Azione** e
+Quando è selezionata la scheda Representational, una barra degli strumenti
+in alto a sinistra offre **Osserva**, **Participant**, **Azione** e
 **Sguardo**. **Osserva** è la modalità normale; gli altri tre disegnano
-sull’immagine per correggere la lettura rappresentazionale. Vedi
+sull’immagine per correggere la lettura representational. Vedi
 [L’editor](#editor).
 
 Puoi rilasciare file di immagine in qualsiasi punto della vista Analisi per
@@ -127,8 +127,8 @@ Il blocco **Impostazioni di analisi** nel pannello Livelli mostra le
 impostazioni da cui dipendono i risultati correnti:
 
 - **Lettura**: *Da sinistra a destra* o *Da destra a sinistra*;
-- **Codifica**: l’orientamento di codifica (*coding orientation*:
-  Naturalistico, Sensoriale, Tecnologico, Astratto);
+- **Codifica**: il coding orientation (Naturalistic, Sensory,
+  Technological, Abstract);
 - **Griglia**: 3 × 3 o 2 × 2;
 - **Salienza**: il metodo di salienza (Residuo spettrale, Itti–Koch o
   Appresa (UNISAL)).
@@ -177,26 +177,26 @@ mostra la stessa sezione nella vista **Guida**; **Esc** chiude il pannello.
 Un PDF del manuale è allegato a ogni release sulla pagina GitHub del
 progetto; la vista **Guida** vi rimanda.
 
-![Il pannello dell’aiuto aperto dal pulsante **?** della scheda Testo.](img/04-help.png)
+![Il pannello dell’aiuto aperto dal pulsante **?** della scheda Text.](img/04-help.png)
 
 ## L’Ispettore {#inspector}
 
 L’Ispettore, a destra, mostra i risultati per la scheda selezionata
 nell’intestazione. La prima riga indica la scheda e i capitoli del libro a
-cui fa riferimento, per esempio *Rappresentazionale · Cap. 2–3*.
+cui fa riferimento, per esempio *Representational · Cap. 2–3*.
 
 | Scheda | Capitoli | Contenuti principali |
 |---|---|---|
-| **Rappresentazionale** | 2–3 | Struttura, Partecipanti, Vettori, Interpretazione |
-| **Interattiva** | 4–5 | Contatto, i Volti e il loro Sguardo, Distanza sociale, Angolazione verticale e orizzontale, Validità (Modalità) con l’Orientamento di codifica, Interpretazione |
-| **Composizionale** | 6 | Composizione, Valore informativo per zona, Percorso di lettura, Incorniciatura, Interpretazione |
-| **Colore** | 5–7 | Colori dominanti, Tratti distintivi del colore, Temperatura per zona |
-| **Materialità** | 7 | Tecnologia di produzione, Cosa mostra il file, Superficie |
-| **Testo** | 6 | Testo nella composizione, le sue quattro etichette di posizione, Relazione immagine–testo |
+| **Representational** | 2–3 | Struttura, Participants, Vectors, Interpretazione |
+| **Interactive** | 4–5 | Contact, i Volti e il loro Sguardo, Social distance, Angolazione verticale e orizzontale, Validity (Modality) con il Coding orientation, Interpretazione |
+| **Compositional** | 6 | Composizione, Information value per zona, Reading path, Framing, Interpretazione |
+| **Colour** | 5–7 | Colori dominanti, Tratti distintivi del colore, Temperatura per zona |
+| **Materiality** | 7 | Production technology, Cosa mostra il file, Surface |
+| **Text** | 6 | Testo nella composizione, le sue quattro etichette di posizione, Relazione immagine–testo |
 
-Anche le prime tre schede terminano con un riquadro **Tra le metafunzioni**:
-una riga ciascuna per struttura, contatto, distanza, angolazione,
-composizione e percorso di lettura, dopo la tua revisione. Fai clic su una
+Anche le prime tre schede terminano con un riquadro **Tra le metafunctions**:
+una riga ciascuna per struttura, contact, distanza, angolazione,
+composizione e reading path, dopo la tua revisione. Fai clic su una
 riga per passare alla sua scheda.
 
 ### Avanzamento, errori e risultati non aggiornati {#run-states}
@@ -204,7 +204,7 @@ riga per passare alla sua scheda.
 La parte superiore dell’Ispettore riporta lo stato dell’analisi su cui si
 basa la scheda:
 
-- *Analisi della metafunzione …* con **Annulla** mentre viene eseguita per la
+- *Analisi della metafunction …* con **Annulla** mentre viene eseguita per la
   prima volta; *Aggiornamento…* con **Annulla** quando viene eseguita di
   nuovo su un risultato precedente.
 - *In attesa…* con un pulsante **Analizza** quando l’analisi non è stata
@@ -221,7 +221,7 @@ riscritto di conseguenza. Vedi [Rivedere e correggere le etichette](#review).
 
 ### Il riquadro Interpretazione {#inspector-interpretation}
 
-Il riquadro **Interpretazione** mostra il testo per la metafunzione. Una riga
+Il riquadro **Interpretazione** mostra il testo per la metafunction. Una riga
 sotto il testo indica quale motore l’ha scritto: il modello locale, le
 regole, un fornitore cloud, oppure *il miglior motore disponibile* quando il
 motore è impostato per scegliere da solo. Dopo che hai modificato

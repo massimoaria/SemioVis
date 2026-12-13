@@ -31,8 +31,8 @@ corpus di 40 pubblicità e riportare il loro accordo.
    **Conferma** o **Modifica…** (vedi [Confermare e modificare
    un’etichetta](#confirm-change)) e salva il proprio file di progetto.
    Aprire un progetto ne adotta le impostazioni di analisi, quindi B lavora
-   con la stessa edizione, griglia, metodo di salienza, orientamento di
-   codifica e direzione di lettura. Nel frattempo A revisiona le stesse
+   con la stessa edizione, griglia, metodo di salienza, coding
+   orientation e direzione di lettura. Nel frattempo A revisiona le stesse
    immagini nella sessione.
 4. **A aggiunge il file di B.** In **Affidabilità**, A mantiene selezionate
    **SemioVis, etichette automatiche** e la riga della sessione, digita un
@@ -62,7 +62,7 @@ file, senza distinguere maiuscole e minuscole. Le immagini codificate da un
 solo codificatore vengono escluse, e una riga indica quante sono.
 
 Se i codificatori hanno usato impostazioni di analisi diverse (edizione,
-metodo di salienza, griglia, orientamento di codifica, direzione di
+metodo di salienza, griglia, coding orientation, direzione di
 lettura), un avviso le elenca: le loro etichette automatiche possono
 differire anche solo per questo motivo.
 
@@ -72,22 +72,22 @@ La tabella ha una riga per campo:
 
 | Campo | Livello | Chi lo codifica |
 |---|---|---|
-| Struttura rappresentazionale | nominale | SemioVis e analisti |
-| Contatto (sguardo prevalente) | nominale | SemioVis e analisti |
-| Distanza sociale | ordinale | SemioVis e analisti |
-| Angolazione verticale | ordinale | SemioVis e analisti |
-| Angolazione orizzontale | nominale | SemioVis e analisti |
+| Struttura representational | nominale | SemioVis e analisti |
+| Contact (sguardo prevalente) | nominale | SemioVis e analisti |
+| Social distance | ordinale | SemioVis e analisti |
+| Vertical angle | ordinale | SemioVis e analisti |
+| Horizontal angle | nominale | SemioVis e analisti |
 | Composizione | nominale | SemioVis e analisti |
-| Percorso di lettura | nominale | SemioVis e analisti |
-| Tecnologia di produzione | nominale | SemioVis e analisti |
-| Superficie | nominale | solo analisti |
-| Testo e immagine: Ideale–Reale | nominale | SemioVis e analisti |
-| Testo e immagine: Dato–Nuovo | nominale | SemioVis e analisti |
-| Testo e immagine: incorniciatura | nominale | SemioVis e analisti |
-| Più saliente: testo o immagine | nominale | SemioVis e analisti |
+| Reading path | nominale | SemioVis e analisti |
+| Production technology | nominale | SemioVis e analisti |
+| Surface | nominale | solo analisti |
+| Testo e immagine: Ideal–Real | nominale | SemioVis e analisti |
+| Testo e immagine: Given–New | nominale | SemioVis e analisti |
+| Testo e immagine: framing | nominale | SemioVis e analisti |
+| Salience più alta: testo o immagine | nominale | SemioVis e analisti |
 | Status immagine–testo | nominale | solo analisti |
 | Relazione immagine–testo | nominale | solo analisti |
-| Ancoraggio o ricambio | nominale | solo analisti |
+| Anchorage o relay | nominale | solo analisti |
 | Sguardo, per volto | nominale | SemioVis e analisti |
 
 L’unità è l’immagine, tranne che per **Sguardo, per volto**, dove è ogni
@@ -101,16 +101,16 @@ edizioni diverse possono comunque essere confrontati sulle stesse categorie.
 
 Alcuni campi mancano per alcune immagini: le quattro etichette testo e
 immagine richiedono che nell’immagine ci sia del testo. Un’immagine in cui
-non è stato trovato alcun volto è codificata *offer* (*offerta*), come nel
+non è stato trovato alcun volto è codificata *offer*, come nel
 CSV del corpus: nessuno guarda l’osservatore (2ª ed., p. 119; 3ª ed.,
-p. 118). Poiché non c’è uno sguardo da revisionare, quel contatto conta solo
+p. 118). Poiché non c’è uno sguardo da revisionare, quel contact conta solo
 quando è selezionata l’opzione **Conta anche le etichette che l’analista non
 ha rivisto**.
 
 **Solo etichette revisionate.** Per impostazione predefinita l’etichetta di
 un analista conta solo se l’ha confermata o modificata: un campo lasciato
 intatto non è un giudizio, e contarlo gonfierebbe l’accordo con SemioVis. Il
-contatto conta come revisionato quando lo è stato lo sguardo di ogni volto.
+contact conta come revisionato quando lo è stato lo sguardo di ogni volto.
 Seleziona **Conta anche le etichette che l’analista non ha rivisto** per
 includere i campi non toccati, che allora coincidono con l’etichetta
 automatica. La riga sotto la casella indica quale regola è in vigore.
@@ -119,8 +119,8 @@ automatica. La riga sotto la casella indica quale regola è in vigore.
 
 La tabella **Accordo per campo** ha queste colonne:
 
-- **Campo**, contrassegnato *ordinale* per distanza sociale e angolazione
-  verticale.
+- **Campo**, contrassegnato *ordinale* per social distance e vertical
+  angle.
 - **Immagini**: il numero di immagini (o volti) codificate da almeno due
   codificatori.
 - **Accordo**: la quota di coppie di codici concordanti all’interno delle

@@ -52,16 +52,16 @@ nella tabella includono le tue modifiche.
 |---|---|
 | (casella di selezione) | seleziona per confrontare; vedi [Confrontare due immagini](#compare) |
 | **Immagine** | miniatura e nome del file |
-| **Struttura** | narrativa o concettuale, e il sottotipo |
-| **Contatto** | *domanda* (*demand*) o *offerta* (*offer*) |
-| **Distanza** | *distanza sociale* (*social distance*) della figura principale |
-| **Angolazione** | angolazione verticale e angolazione orizzontale |
-| **Composizione** | *centrata* (*centred*) o *polarizzata* (*polarized*; *oppositiva*, *oppositional*, nella 3ª edizione), e il sottotipo o gli assi |
-| **Percorso di lettura** | la forma del *percorso di lettura* (*reading path*) |
+| **Struttura** | narrative o conceptual, e il sottotipo |
+| **Contact** | *demand* o *offer* |
+| **Distanza** | *social distance* della figura principale |
+| **Angolazione** | vertical angle e horizontal angle |
+| **Composizione** | *centred* o *polarized* (*oppositional* nella 3ª edizione), e il sottotipo o gli assi |
+| **Reading path** | la forma del *reading path* |
 | **Revisione** | *Automatica*, *Confermata* o *Modificata da te*; *Analisi in corso…* o *Errore* finché è quello lo stato |
 
 **Revisione** riassume l’intera immagine: *Modificata da te* se hai
-modificato almeno un’etichetta o sei intervenuto su partecipanti e vettori,
+modificato almeno un’etichetta o sei intervenuto su participants e vectors,
 *Confermata* se hai confermato etichette senza modificarne nessuna,
 *Automatica* negli altri casi.
 
@@ -70,8 +70,8 @@ Fai clic su una riga per aprire quell’immagine in **Analisi**.
 ### Filtri {#corpus-filters}
 
 Sopra la tabella, un elenco per ciascun aspetto filtra le righe:
-**Struttura**, **Contatto**, **Distanza**, **Angolazione verticale**,
-**Composizione**, **Percorso di lettura** e **Revisione**. Ogni elenco
+**Struttura**, **Contact**, **Distanza**, **Vertical angle**,
+**Composizione**, **Reading path** e **Revisione**. Ogni elenco
 offre solo i valori presenti nella sessione, più **Tutte**. I filtri si
 combinano: una riga viene mostrata solo se li soddisfa tutti. **Azzera i
 filtri** li reimposta.
@@ -99,11 +99,11 @@ sua miniatura nella striscia) aggiorna i suoi risultati non più attuali.
    immagini sono attenuate.
 4. Chiudi la scheda con la croce in alto a destra.
 
-Il confronto elenca struttura, numero di partecipanti, contatto, distanza
-sociale, angolazione, *validità* (*validity*; *modalità*, *modality*) con il
-punteggio e l’orientamento di codifica, composizione, percorso di lettura,
-una breve descrizione del colore (per esempio *Scuro, saturo, caldo*) e la
-tecnologia di produzione, tutto dopo la tua revisione.
+Il confronto elenca struttura, numero di participants, contact, social
+distance, angolazione, *validity* (*modality* nella 2ª edizione) con il
+punteggio e il coding orientation, composizione, reading path,
+una breve descrizione del colore (per esempio *Scuro, saturo, warm*) e la
+production technology, tutto dopo la tua revisione.
 
 ## Esportazioni {#exports}
 
@@ -113,7 +113,7 @@ tabella:
 | Pulsante | File | Una riga per |
 |---|---|---|
 | **Esporta CSV** | `semiovis_corpus_<date>.csv` | immagine (48 colonne) |
-| **CSV dei partecipanti** | `semiovis_participants_<date>.csv` | partecipante (11 colonne) |
+| **CSV dei participants** | `semiovis_participants_<date>.csv` | participant (11 colonne) |
 | **CSV delle zone** | `semiovis_zones_<date>.csv` | zona della griglia semiotica (14 colonne) |
 | **JSON** | `semiovis_corpus_<date>.json` | immagine, con tutti i risultati |
 
@@ -125,15 +125,15 @@ sovrapposizioni visibili (vedi [L’immagine](#stage)).
 
 - I valori sono codici leggibili da una macchina, non le etichette mostrate:
   `non_transactional`, `given_new+ideal_real`, `eye_level`. I codici sono
-  gli stessi qualunque edizione tu usi: la composizione *oppositiva* della
-  3ª edizione resta scritta `polarized`, il suo processo *di parola*
-  `verbal`, e il punteggio di validità si trova in `validity_score` in
+  gli stessi qualunque edizione tu usi: la composizione *oppositional* della
+  3ª edizione resta scritta `polarized`, il suo processo *speech*
+  `verbal`, e il punteggio di validity si trova in `validity_score` in
   entrambe le edizioni. Il campo `edition` dell’esportazione JSON registra
   l’edizione.
 - Le etichette includono la tua revisione: un’etichetta modificata viene
   esportata con il tuo valore.
 - Una cella vuota indica che il valore non è disponibile, per esempio perché
-  un’analisi non è stata eseguita. **Contatto** vale *offer* quando non è
+  un’analisi non è stata eseguita. **Contact** vale *offer* quando non è
   stato trovato alcun volto.
 - La maggior parte dei punteggi e tutte le coordinate sono arrotondati a tre
   decimali; i tratti del colore sono scritti senza arrotondamento. Le
@@ -149,29 +149,29 @@ sovrapposizioni visibili (vedi [L’immagine](#stage)).
 |---|---|---|
 | Immagine | `filename` | nome del file |
 | | `width`, `height` | dimensioni in pixel |
-| Rappresentazionale | `structure_type` | `narrative` o `conceptual` |
+| Representational | `structure_type` | `narrative` o `conceptual` |
 | | `structure_subtype` | per esempio `transactional`, `reactional`, `event`, `analytical`, `symbolic` |
-| | `participants` | numero di partecipanti |
-| | `humans` | numero di partecipanti che sono persone |
-| | `process_vectors` | numero di vettori che realizzano un processo |
-| | `roles` | ruoli per partecipante, nella forma `label: Actor+Goal; label: Phenomenon` |
-| Interattiva | `contact` | `demand` o `offer` |
+| | `participants` | numero di participants |
+| | `humans` | numero di participants che sono persone |
+| | `process_vectors` | numero di vectors che realizzano un process |
+| | `roles` | ruoli per participant, nella forma `label: Actor+Goal; label: Phenomenon` |
+| Interactive | `contact` | `demand` o `offer` |
 | | `faces` | numero di volti |
-| | `demand_faces` | numero di volti il cui sguardo è di domanda |
+| | `demand_faces` | numero di volti il cui sguardo è demand |
 | | `social_distance` | `intimate`, `personal`, `social`, `public` o `very_public` |
 | | `vertical_angle` | `high`, `eye_level` o `low` |
 | | `power` | `viewer_power`, `equality` o `subject_power` |
 | | `horizontal_angle` | `frontal` o `oblique` |
 | | `involvement` | `high` o `low` |
-| | `validity_score` | punteggio di validità (modalità) |
+| | `validity_score` | punteggio di validity (modality) |
 | | `coding_orientation` | `naturalistic`, `sensory`, `technological` o `abstract` |
-| Composizionale | `composition_type` | `centred` o `polarized` |
-| | `composition_subtype` | `centre_margin`, `triptych`, `circular`, o gli assi della composizione polarizzata (`given_new`, `ideal_real`, `given_new+ideal_real`) |
+| Compositional | `composition_type` | `centred` o `polarized` |
+| | `composition_subtype` | `centre_margin`, `triptych`, `circular`, o gli assi della composizione polarized (`given_new`, `ideal_real`, `given_new+ideal_real`) |
 | | `reading_path` | `linear_lr`, `linear_rl`, `linear_tb`, `z_pattern`, `circular`, `spiral` o `irregular` |
-| | `framing_disconnection`, `framing_connection` | punteggi di incorniciatura |
-| Colore | `colour_value`, `colour_saturation`, `colour_purity`, `colour_modulation`, `colour_differentiation`, `colour_hue`, `colour_luminosity` | posizione dell’immagine su ciascun tratto distintivo del colore, da 0 a 1; `colour_purity` e `colour_hue` possono essere vuoti (vedi [Colore](#colour)) |
-| Materialità | `technology` | `hand`, `recording` o `synthesizing` |
-| | `surface` | la superficie che hai registrato, se presente |
+| | `framing_disconnection`, `framing_connection` | punteggi di framing |
+| Colour | `colour_value`, `colour_saturation`, `colour_purity`, `colour_modulation`, `colour_differentiation`, `colour_hue`, `colour_luminosity` | posizione dell’immagine su ciascun tratto distintivo del colore, da 0 a 1; `colour_purity` e `colour_hue` possono essere vuoti (vedi [Colour](#colour)) |
+| Materiality | `technology` | `hand`, `recording` o `synthesizing` |
+| | `surface` | la surface che hai registrato, se presente |
 | Testo verbale | `has_text` | 1 se è stato trovato testo, 0 altrimenti; vuoto se il lettore di testo non è disponibile |
 | | `text_share` | quota dell’immagine coperta dal testo |
 | | `text_ideal_real`, `text_given_new`, `text_framing`, `text_salience` | le quattro etichette di collocazione del testo rispetto all’immagine |
@@ -180,20 +180,20 @@ sovrapposizioni visibili (vedi [L’immagine](#stage)).
 | | `verbal_text` | il testo letto, con i blocchi separati da ` / ` |
 | Revisione | `review` | `automatic`, `confirmed` o `edited` |
 | | `changed_fields` | identificatori dei campi che hai modificato, separati da spazi (per esempio `rep.structure int.vertical`) |
-| | `editor_changes` | riepilogo dei tuoi interventi su partecipanti e vettori |
+| | `editor_changes` | riepilogo dei tuoi interventi su participants e vectors |
 | | `context` | il testo di **Contesto per l’interprete** |
 
-### Colonne del CSV dei partecipanti {#csv-participants}
+### Colonne del CSV dei participants {#csv-participants}
 
 | Colonna | Contenuto |
 |---|---|
 | `filename` | nome del file dell’immagine |
-| `participant` | numero del partecipante nell’immagine, a partire da 1 |
-| `label` | nome del partecipante |
+| `participant` | numero del participant nell’immagine, a partire da 1 |
+| `label` | nome del participant |
 | `kind` | `human`, `animal` o `object` |
 | `roles` | ruoli, uniti da `+` |
-| `confidence` | confidenza del rilevamento (1 per i partecipanti disegnati da te) |
-| `x1`, `y1`, `x2`, `y2` | il riquadro del partecipante, normalizzato in 0–1 |
+| `confidence` | confidenza del rilevamento (1 per i participants disegnati da te) |
+| `x1`, `y1`, `x2`, `y2` | il riquadro del participant, normalizzato in 0–1 |
 | `added_by_analyst` | 1 se l’hai disegnato tu, 0 altrimenti |
 
 ### Colonne del CSV delle zone {#csv-zones}
@@ -206,7 +206,7 @@ sovrapposizioni visibili (vedi [L’immagine](#stage)).
 | `semiotic_label` | etichetta della zona (per esempio Given, New, Ideal, Real, Centre) |
 | `mean_saliency` | salienza media nella zona |
 | `visual_weight` | peso visivo |
-| `information_value` | punteggio di valore informativo |
+| `information_value` | punteggio di information value |
 | `colour_temperature` | `warm`, `neutral` o `cool` |
 | `tonal_contrast`, `colour_contrast` | misure di contrasto |
 | `sharpness` | nitidezza |
@@ -218,8 +218,8 @@ sovrapposizioni visibili (vedi [L’immagine](#stage)).
 
 Il file JSON contiene, per ogni immagine, nome del file e dimensioni, il
 contesto, lo stato di revisione, i campi che hai modificato (con i tuoi
-valori), i campi che hai confermato e i risultati rappresentazionali,
-interattivi e composizionali completi dopo la tua revisione. Le mappe di
+valori), i campi che hai confermato e i risultati representational,
+interactive e compositional completi dopo la tua revisione. Le mappe di
 salienza sono escluse. Usalo quando ti servono misure che i file CSV non
 contengono.
 

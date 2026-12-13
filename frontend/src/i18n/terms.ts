@@ -1,5 +1,6 @@
 /**
  * The book's terms in the four languages: [English, Italian, French, Spanish].
+ * The interface shows the English term in every language (see bookTerm).
  * Renderings follow docs/i18n/terminology.md (sources there). A key with
  * "@3rd" is the 3rd edition's wording of the same concept (validity,
  * oppositional, speech process).
@@ -259,9 +260,20 @@ function row(code: string, ed?: Edition): Row | undefined {
   return (ed === '3rd' && TERMS[`${code}@3rd`]) || TERMS[code]
 }
 
-/** A term in the current language and the edition's wording; unknown codes are spelled out. */
+/**
+ * Owner's decision (13/12/2026): the methodological terms stay in English in
+ * every language (Given–New, demand, Actor, close personal …), as researchers
+ * cite them. Only these plain-language codes and the detector's object names
+ * follow the interface language; the other columns are kept as reference
+ * renderings (docs/i18n/terminology.md).
+ */
+const LOCALISED = new Set(['linear_lr', 'linear_rl', 'linear_tb'])
+const localised = (code: string) => LOCALISED.has(code) || code.startsWith('obj:')
+
+/** A term in the edition's wording (English; see above); unknown codes are spelled out. */
 export function bookTerm(code: string, ed?: Edition): string {
-  return row(code, ed)?.[COL[lang()]] ?? code.replace(/_/g, ' ')
+  const r = row(code, ed)
+  return r ? r[localised(code) ? COL[lang()] : 0] : code.replace(/_/g, ' ')
 }
 
 /** The English original of a term, for tooltips and the glossary. */

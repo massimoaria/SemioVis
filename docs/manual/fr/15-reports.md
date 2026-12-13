@@ -12,22 +12,22 @@ exports de la vue **Corpus** (voir [Exports](#exports)).
 ## Produire un rapport {#reports-making}
 
 1. Sélectionnez l’image dans **Analyse** et terminez votre révision.
-2. Ouvrez **Rapport**. La carte **Contenu** énumère **Représentationnelle**,
-   **Interactive** et **Compositionnelle**, chacune *prête* ou *non
+2. Ouvrez **Rapport**. La carte **Contenu** énumère **Representational**,
+   **Interactive** et **Compositional**, chacune *prête* ou *non
    analysée*, et résume votre révision : combien d’étiquettes vous avez
    modifiées et confirmées, et ce que vous avez corrigé parmi les
-   participants et les vecteurs.
+   participants et les vectors.
 3. Choisissez un **Format** : **PDF** (*À lire et imprimer*), **Word** (*À
    modifier et citer*) ou **HTML** (*Une page autonome*).
 4. Cliquez sur **Enregistrer le rapport**. Le fichier est enregistré dans
    votre dossier Téléchargements sous le nom de l’image suivi de `_semiovis`
    et de l’extension, par exemple `poster_semiovis.pdf`.
 
-Une métafonction qui n’a pas été analysée est exclue du rapport. Le bouton
+Une metafunction qui n’a pas été analysée est exclue du rapport. Le bouton
 reste désactivé tant qu’aucune n’est prête.
 
 Le rapport utilise l’édition sélectionnée dans les Réglages pour ses termes
-(modalité ou validité, polarisée ou oppositionnelle) et pour sa référence à
+(modality ou validity, polarized ou oppositional) et pour sa référence à
 *Reading Images*.
 
 ## Formats {#reports-formats}
@@ -47,22 +47,22 @@ Les trois formats partagent la même structure :
    et l’heure de génération (UTC) et une vignette.
 2. **Métadonnées de l’image** : identifiant, largeur, hauteur, format et la
    vignette.
-3. **Analyse représentationnelle** : type et sous-type de structure, nombre
-   de vecteurs, direction dominante, les participants avec leurs rôles, la
+3. **Analyse representational** : type et sous-type de structure, nombre
+   de vectors, direction dominante, les participants avec leurs rôles, la
    figure et le texte d’interprétation.
-4. **Analyse interactive** : contact, distance sociale, angle vertical et
-   horizontal, le score de modalité (*modality*) ou de validité (*validity*)
-   et l’orientation de codage, un tableau des visages, le profil des huit
+4. **Analyse interactive** : contact, social distance, vertical angle et
+   horizontal angle, le score de modality ou de validity
+   et la coding orientation, un tableau des visages, le profil des huit
    marqueurs, les figures et l’interprétation.
-5. **Analyse compositionnelle** : type de composition, sous-type ou axes,
-   triptyque, structure dominante, un tableau des zones, la palette de
-   couleurs, l’encadrement (*framing* : scores de connexion et de
-   déconnexion et leurs décomptes), le parcours de lecture, les figures et
+5. **Analyse compositional** : type de composition, sous-type ou axes,
+   triptych, structure dominante, un tableau des zones, la palette de
+   couleurs, le framing (scores de connexion et de
+   déconnexion et leurs décomptes), le reading path, les figures et
    l’interprétation.
-6. **Couleur et matérialité** : les traits distinctifs de la couleur sous
-   forme de tableau (chaque valeur avec ses deux pôles ; la luminosité dans
+6. **Colour et materiality** : les traits distinctifs de la couleur sous
+   forme de tableau (chaque valeur avec ses deux pôles ; la luminosity dans
    la 3e édition seulement), une bande des couleurs dominantes, et la
-   technologie de production (*production technology*) avec ses indices et
+   production technology avec ses indices et
    la surface.
 7. **Texte verbal et image**, lorsque l’image contient du texte ou que vous
    avez codé la relation : le texte trouvé (cité, abrégé s’il est long), les
@@ -78,13 +78,13 @@ Les trois formats partagent la même structure :
 Le rapport dessine ses propres figures ; il ne dépend pas des calques
 activés dans l’espace de travail.
 
-- **Surcouche représentationnelle** : les participants avec leurs rôles, et
-  les vecteurs de processus.
-- **Surcouche interactive** : les visages, la demande (*demand*) en bleu et
-  l’offre (*offer*) en gris.
-- **Surcouche compositionnelle** : la grille sémiotique avec les étiquettes
-  des zones et le parcours de lecture, numéroté à partir du point le plus
-  saillant.
+- **Surcouche representational** : les participants avec leurs rôles, et
+  les process vectors.
+- **Surcouche interactive** : les visages, la demand en bleu et
+  l’offer en gris.
+- **Surcouche compositional** : la grille sémiotique avec les étiquettes
+  des zones et le reading path, numéroté à partir du pic de salience le
+  plus élevé.
 - **Surcouche du texte verbal** : les blocs de texte, numérotés dans l’ordre
   de lecture.
 - **Diagramme interactif** : les options de chaque système interactif, avec
@@ -113,7 +113,7 @@ colonnes *Étiquette*, *Valeur* et *État* :
 - chaque étiquette que vous avez confirmée, marquée *confirmée par
   l’analyste* ;
 - vos corrections de la représentation, sur une ligne sous *Participants et
-  vecteurs* (par exemple « 1 participant ajouté, 1 vecteur tracé ») ;
+  vectors* (par exemple « 1 participant ajouté, 1 vector tracé ») ;
 - le regard par visage, sous la forme *Regard, visage 1*, *Regard, visage 2*,
   et ainsi de suite.
 
@@ -123,7 +123,7 @@ confirmées. La section est omise si vous n’avez rien révisé.
 Certaines sections indiquent aussi, dans le texte même, qui a fixé une
 étiquette :
 
-- la technologie de production est *indiquée par l’analyste* ou *suggérée
+- la production technology est *indiquée par l’analyste* ou *suggérée
   d’après le fichier*, avec sa confiance ;
 - chaque étiquette texte-image est *indiquée par l’analyste*, *confirmée par
   l’analyste* ou *automatique* ;
@@ -140,7 +140,7 @@ Certaines sections indiquent aussi, dans le texte même, qui a fixé une
 
 ## Problèmes courants {#reports-problems}
 
-- **Une section manque.** Sa métafonction n’a pas été analysée, ou l’analyse
+- **Une section manque.** Sa metafunction n’a pas été analysée, ou l’analyse
   a échoué. Lancez-la depuis l’inspecteur et enregistrez à nouveau le
   rapport.
 - **Les termes sont ceux de l’autre édition.** Le rapport suit l’édition

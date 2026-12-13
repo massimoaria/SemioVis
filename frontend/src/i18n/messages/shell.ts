@@ -25,7 +25,7 @@ export const shell = defineMessages({
     'shell.loadingLong': 'The first launch takes longer while the engine initialises…',
   },
   it: {
-    'shell.tablist': 'Metafunzione',
+    'shell.tablist': 'Metafunction',
     'shell.pill.rules': 'Testo a regole',
     'shell.pill.ready': 'Modello locale pronto',
     'shell.pill.downloading': 'Download del modello {pct}%',
@@ -47,7 +47,7 @@ export const shell = defineMessages({
     'shell.loadingLong': 'Il primo avvio richiede più tempo, mentre il motore si inizializza…',
   },
   fr: {
-    'shell.tablist': 'Métafonction',
+    'shell.tablist': 'Metafunction',
     'shell.pill.rules': 'Texte à base de règles',
     'shell.pill.ready': 'Modèle local prêt',
     'shell.pill.downloading': 'Téléchargement du modèle {pct}\u00a0%',
@@ -69,7 +69,7 @@ export const shell = defineMessages({
     'shell.loadingLong': 'Le premier lancement est plus long, le temps que le moteur s’initialise…',
   },
   es: {
-    'shell.tablist': 'Metafunción',
+    'shell.tablist': 'Metafunction',
     'shell.pill.rules': 'Texto basado en reglas',
     'shell.pill.ready': 'Modelo local listo',
     'shell.pill.downloading': 'Descargando el modelo {pct} %',

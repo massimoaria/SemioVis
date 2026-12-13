@@ -2,7 +2,7 @@ import type { Meta, InspectorTab } from '../types/analysis'
 import { bookTerm } from '../i18n/terms'
 import { t } from '../i18n'
 
-/** A code in words, in the current language: "non_transactional" -> "non-transactional" / "non transazionale". */
+/** A code in words: the book's term in English in every language, "non_transactional" -> "non-transactional". */
 export function human(v: string | null | undefined): string {
   if (!v) return '—'
   return bookTerm(v)
@@ -10,7 +10,7 @@ export function human(v: string | null | undefined): string {
 
 export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
-/** Tab name: Representational, Interactive … in the current language. */
+/** Tab name: Representational, Interactive … (English in every language: the book's terms). */
 export const metaLabel = (tab: InspectorTab) => cap(bookTerm(`meta:${tab}`))
 
 /** The analysis run that feeds a tab: colour, materiality and verbal text come with the compositional one. */

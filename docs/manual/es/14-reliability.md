@@ -30,7 +30,7 @@ corpus de 40 anuncios e informar de su grado de acuerdo.
    **Cambiar…** (consulta [Confirmar o cambiar una etiqueta](#confirm-change))
    y guarda su propio archivo de proyecto. Al abrir un proyecto se adoptan
    sus ajustes de análisis, así que B trabaja con la misma edición,
-   cuadrícula, método de prominencia, orientación de codificación y
+   cuadrícula, método de saliency, coding orientation y
    dirección de lectura. Mientras tanto, A revisa las mismas imágenes en la
    sesión.
 4. **A añade el archivo de B.** En **Fiabilidad**, A deja marcadas
@@ -61,7 +61,7 @@ archivo, sin distinguir mayúsculas de minúsculas. Las imágenes codificadas
 por un solo codificador quedan fuera, y una línea indica cuántas son.
 
 Si los codificadores usaron ajustes de análisis distintos (edición, método
-de prominencia, cuadrícula, orientación de codificación, dirección de
+de saliency, cuadrícula, coding orientation, dirección de
 lectura), un aviso los enumera: sus etiquetas automáticas pueden diferir
 solo por ese motivo.
 
@@ -71,22 +71,22 @@ La tabla tiene una fila por campo:
 
 | Campo | Nivel | Quién lo codifica |
 |---|---|---|
-| Estructura representacional | nominal | SemioVis y analistas |
-| Contacto (mirada mayoritaria) | nominal | SemioVis y analistas |
-| Distancia social | ordinal | SemioVis y analistas |
-| Ángulo vertical | ordinal | SemioVis y analistas |
-| Ángulo horizontal | nominal | SemioVis y analistas |
+| Estructura representational | nominal | SemioVis y analistas |
+| Contact (mirada mayoritaria) | nominal | SemioVis y analistas |
+| Social distance | ordinal | SemioVis y analistas |
+| Vertical angle | ordinal | SemioVis y analistas |
+| Horizontal angle | nominal | SemioVis y analistas |
 | Composición | nominal | SemioVis y analistas |
-| Recorrido de lectura | nominal | SemioVis y analistas |
-| Tecnología de producción | nominal | SemioVis y analistas |
-| Superficie | nominal | solo analistas |
+| Reading path | nominal | SemioVis y analistas |
+| Production technology | nominal | SemioVis y analistas |
+| Surface | nominal | solo analistas |
 | Texto e imagen: Ideal–Real | nominal | SemioVis y analistas |
-| Texto e imagen: Dado–Nuevo | nominal | SemioVis y analistas |
-| Texto e imagen: enmarcado | nominal | SemioVis y analistas |
-| Más prominente: texto o imagen | nominal | SemioVis y analistas |
+| Texto e imagen: Given–New | nominal | SemioVis y analistas |
+| Texto e imagen: framing | nominal | SemioVis y analistas |
+| Mayor salience: texto o imagen | nominal | SemioVis y analistas |
 | Estatus imagen–texto | nominal | solo analistas |
 | Relación imagen–texto | nominal | solo analistas |
-| Anclaje o relevo | nominal | solo analistas |
+| Anchorage o relay | nominal | solo analistas |
 | Mirada, por rostro | nominal | SemioVis y analistas |
 
 La unidad es la imagen, salvo en **Mirada, por rostro**, donde es cada
@@ -101,14 +101,14 @@ sobre las mismas categorías.
 
 Algunos campos faltan en algunas imágenes: las cuatro etiquetas de texto e
 imagen requieren que la imagen contenga texto. Una imagen en la que no se
-encontró ningún rostro se codifica como *offer* (oferta), como en
+encontró ningún rostro se codifica como *offer*, como en
 el CSV del corpus: nadie mira al espectador (2.ª ed., p. 119; 3.ª ed.,
-p. 118). Como no hay mirada que revisar, ese contacto solo cuenta cuando
+p. 118). Como no hay mirada que revisar, ese contact solo cuenta cuando
 está marcada **Contar también las etiquetas que el analista no revisó**.
 
 **Solo etiquetas revisadas.** Por defecto, la etiqueta de un analista solo
 cuenta si la confirmó o la cambió: un campo sin tocar no es un juicio, y
-contarlo inflaría el acuerdo con SemioVis. El contacto cuenta como revisado
+contarlo inflaría el acuerdo con SemioVis. El contact cuenta como revisado
 cuando lo fue la mirada de todos los rostros. Marca **Contar también las
 etiquetas que el analista no revisó** para incluir los campos sin tocar, que
 entonces equivalen a la etiqueta automática. La línea bajo la casilla indica
@@ -118,8 +118,8 @@ qué regla está en vigor.
 
 La tabla **Acuerdo por campo** tiene estas columnas:
 
-- **Campo**, marcado *ordinal* para la distancia social y el ángulo
-  vertical.
+- **Campo**, marcado *ordinal* para la social distance y el vertical
+  angle.
 - **Imágenes**: el número de imágenes (o rostros) codificadas por al menos
   dos codificadores.
 - **Acuerdo**: la proporción de pares de códigos coincidentes dentro de las

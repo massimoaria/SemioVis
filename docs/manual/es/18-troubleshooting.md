@@ -74,7 +74,7 @@ con un motivo (consulta más arriba).
 La ventana se abre antes de que los modelos de visión terminen de cargarse.
 Los análisis iniciados en ese intervalo esperan a los modelos y luego se
 ejecutan solos; mientras tanto, el Inspector muestra *Analizando la
-metafunción …*. Los análisis posteriores tardan unos segundos cada uno.
+metafunction …*. Los análisis posteriores tardan unos segundos cada uno.
 
 ### Un análisis ha fallado {#an-analysis-failed}
 
@@ -91,7 +91,7 @@ motivos habituales:
 ### Los resultados muestran «Los ajustes han cambiado desde este análisis» {#results-show-settings-changed-since-this-analysis}
 
 Cambiaste un ajuste del que depende el resultado (edición, dirección de
-lectura, orientación de codificación, cuadrícula o método de prominencia), o
+lectura, coding orientation, cuadrícula o método de saliency), o
 abriste un proyecto que los cambió. El resultado antiguo se queda en
 pantalla hasta que se vuelve a calcular. Haz clic en **Actualizar** en el
 Inspector, o abre la imagen desde la tira de imágenes o desde la tabla del
@@ -99,13 +99,13 @@ Corpus: los resultados desactualizados de una imagen se actualizan al
 abrirla. Tus confirmaciones y cambios se conservan. Consulta [Ajustes de
 análisis](#settings-analysis).
 
-### No se detectó un participante, un rostro o un vector {#a-participant-a-face-or-a-vector-was-missed}
+### No se detectó un participant, un rostro o un vector {#a-participant-a-face-or-a-vector-was-missed}
 
-La detección es automática y puede pasar por alto participantes
-(*participants*) pequeños, parcialmente ocultos o poco habituales. En la
-pestaña Representacional, dibuja con el editor el participante o el vector
-(*vector*) que falta; la estructura se recalcula a partir de tu dibujo. Un
-rostro no detectado no se puede dibujar: fija el **Contacto** (*contact*) a
+La detección es automática y puede pasar por alto participants
+pequeños, parcialmente ocultos o poco habituales. En la
+pestaña Representational, dibuja con el editor el participant o el vector
+que falta; la estructura se recalcula a partir de tu dibujo. Un
+rostro no detectado no se puede dibujar: fija el **Contact** a
 través de los rostros que sí se encontraron y anota la diferencia en tus
 notas. Consulta [El editor](#editor).
 
@@ -113,35 +113,34 @@ notas. Consulta [El editor](#editor).
 
 La mirada se estima a partir de la orientación de la cabeza, no de los ojos.
 Una cabeza girada hacia un lado con los ojos puestos en la cámara se lee
-como *oferta* (*offer*). Cambia la **Mirada** de ese rostro. Consulta
-[El significado interactivo](#interactive).
+como *offer*. Cambia la **Mirada** de ese rostro. Consulta
+[El significado interactive](#interactive).
 
-### Una fotografía de una pintura aparece etiquetada como «registro» {#a-photograph-of-a-painting-is-labelled-recording}
+### Una fotografía de una pintura aparece etiquetada como «recording» {#a-photograph-of-a-painting-is-labelled-recording}
 
 Como archivo, una pintura reproducida es una fotografía o un escaneo.
-Cambia la **Tecnología de producción** (*production technology*) a *A mano*
-(*hand*). Consulta [Materialidad](#materiality).
+Cambia la **Production technology** a *Hand*. Consulta [Materiality](#materiality).
 
-### La pestaña Materialidad o Texto me pide que vuelva a ejecutar el análisis {#the-materiality-or-text-tab-asks-me-to-run-the-analysis-again}
+### La pestaña Materiality o Text me pide que vuelva a ejecutar el análisis {#the-materiality-or-text-tab-asks-me-to-run-the-analysis-again}
 
 El resultado se calculó con una versión anterior de SemioVis, o procede de
-un archivo de proyecto antiguo, que no medía la materialidad ni el texto
-verbal. Vuelve a ejecutar el análisis composicional: **Regenerar** en la
-tarjeta Interpretación de la pestaña Composicional lo hace siempre que no
-hayas cambiado ninguna etiqueta composicional (en caso contrario, solo
+un archivo de proyecto antiguo, que no medía la materiality ni el texto
+verbal. Vuelve a ejecutar el análisis compositional: **Regenerar** en la
+tarjeta Interpretación de la pestaña Compositional lo hace siempre que no
+hayas cambiado ninguna etiqueta compositional (en caso contrario, solo
 reescribe el texto).
 
-### Elegí la prominencia aprendida pero no cambió nada {#i-chose-learned-saliency-but-nothing-changed}
+### Elegí la saliency aprendida pero no cambió nada {#i-chose-learned-saliency-but-nothing-changed}
 
-El modelo de prominencia aprendida (UNISAL) es opcional. Cuando no forma
+El modelo de saliency aprendida (UNISAL) es opcional. Cuando no forma
 parte de tu instalación, SemioVis usa en su lugar el residuo espectral, y la
-pestaña **Composicional** lo indica bajo **Valor de la información por
-zona**. **Modelos** muestra *Prominencia aprendida (opcional)* con un punto
+pestaña **Compositional** lo indica bajo **Information value por
+zona**. **Modelos** muestra *Saliency aprendida (opcional)* con un punto
 gris cuando no está cargado.
 
 ## Texto verbal {#trouble-text}
 
-### La pestaña Texto dice que no se encontró texto, pero lo hay {#the-text-tab-says-no-text-was-found-but-there-is-text}
+### La pestaña Text dice que no se encontró texto, pero lo hay {#the-text-tab-says-no-text-was-found-but-there-is-text}
 
 El lector de texto funciona mejor con escritura latina impresa. La escritura
 a mano, las letras curvas, estilizadas o decorativas y los cuerpos de letra
@@ -155,10 +154,10 @@ aun así, puedes anotar el texto en **Contexto para el intérprete**. Consulta
 
 El texto se muestra solo como referencia; no se puede editar. Las líneas
 leídas con poca confianza aparecen atenuadas. Revisa y corrige las
-etiquetas (**Ideal–Real**, **Dado–Nuevo**, **Enmarcado entre texto e
-imagen**, **Elemento más prominente**), no el texto.
+etiquetas (**Ideal–Real**, **Given–New**, **Framing entre texto e
+imagen**, **Elemento con mayor salience**), no el texto.
 
-### La pestaña Texto dice que el lector de texto no está instalado {#the-text-tab-says-the-text-reader-is-not-installed}
+### La pestaña Text dice que el lector de texto no está instalado {#the-text-tab-says-the-text-reader-is-not-installed}
 
 El modelo OCR viene con la aplicación. Si falta, la instalación está
 incompleta: reinstala SemioVis. **Modelos** muestra si *Texto verbal (OCR)*
@@ -198,7 +197,7 @@ elegiste no respondió. Comprueba los puntos anteriores y luego haz clic en
 
 ### El texto no se reescribió después de cambiar una etiqueta {#the-text-was-not-rewritten-after-i-changed-a-label}
 
-Los cambios en **Tecnología de producción**, **Superficie** y la relación
+Los cambios en **Production technology**, **Surface** y la relación
 imagen–texto nunca reescriben el texto: no forman parte de él. Para las
 demás etiquetas, si la tarjeta dice *No se pudo reescribir el texto tras
 tus cambios.*, haz clic en **Regenerar**. Consulta [La interpretación sigue

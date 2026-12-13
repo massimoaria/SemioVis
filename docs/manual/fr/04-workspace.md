@@ -14,13 +14,13 @@ l’**Inspecteur** à droite.
 De gauche à droite, l’en-tête affiche :
 
 - le nom SemioVis et le nom de fichier de l’image à l’écran ;
-- six onglets, **Représentationnelle**, **Interactive**,
-  **Compositionnelle**, **Couleur**, **Matérialité** et **Texte**, qui
+- six onglets, **Representational**, **Interactive**,
+  **Compositional**, **Colour**, **Materiality** et **Text**, qui
   déterminent ce qu’affiche l’[Inspecteur](#inspector). Cliquer sur un
   onglet depuis une autre vue vous ramène à **Analyse**. Une icône qui
   tourne sur un onglet signale que son analyse est en cours ; un point rouge
-  signale qu’elle a échoué. Couleur, Matérialité et Texte sont calculés par
-  l’analyse compositionnelle et partagent donc son état ;
+  signale qu’elle a échoué. Colour, Materiality et Text sont calculés par
+  l’analyse compositional et partagent donc son état ;
 - un bouton d’état du moteur d’interprétation. Il affiche **Aucun modèle
   local**, **Démarrage du modèle local**, **Téléchargement du modèle** avec
   un pourcentage, **Modèle local prêt**, ou **Texte à base de règles**
@@ -51,27 +51,27 @@ cours, et non une vue distincte.
 
 Le panneau **Calques** active et désactive les surcouches dessinées sur
 l’image. Chaque calque comporte une case à cocher et un petit carré de la
-couleur de sa métafonction. Les calques ne changent que ce que vous voyez à
+couleur de sa metafunction. Les calques ne changent que ce que vous voyez à
 l’écran et dans l’export **PNG** ; ils ne modifient pas l’analyse.
 
-| Calque | Métafonction | Actif au départ | Ce qu’il dessine |
+| Calque | Metafunction | Actif au départ | Ce qu’il dessine |
 |---|---|---|---|
-| **Participants** | représentationnelle | oui | un cadre autour de chaque participant (*participant*), avec son nom et ses rôles |
-| **Vecteurs de processus** | représentationnelle | oui | les vecteurs (*vectors*) qui réalisent un processus : actions, lignes du regard, lignes reliant des participants |
-| **Lignes diagonales** | représentationnelle | non | les autres lignes marquées trouvées dans l’image, qui ne relient aucun participant |
-| **Visages et regard** | interactive | oui | un cadre autour de chaque visage, étiqueté *Demande* ou *Offre* (*demand*, *offer*) avec la rotation de la tête en degrés, et une flèche indiquant la direction de la tête |
+| **Participants** | representational | oui | un cadre autour de chaque participant, avec son nom et ses rôles |
+| **Process vectors** | representational | oui | les vectors qui réalisent un process : actions, eyelines, lignes reliant des participants |
+| **Lignes diagonales** | representational | non | les autres lignes marquées trouvées dans l’image, qui ne relient aucun participant |
+| **Visages et regard** | interactive | oui | un cadre autour de chaque visage, étiqueté *Demand* ou *Offer* avec la rotation de la tête en degrés, et une flèche indiquant la direction de la tête |
 | **Point de fuite** | interactive | non | un réticule sur le point de fuite, lorsqu’il se trouve dans l’image |
-| **Grille sémiotique** | compositionnelle | oui | la grille 3 × 3 ou 2 × 2, avec l’étiquette de chaque zone (par exemple *Centre*, *Donné*, *Idéal* ; *Centre*, *Given*, *Ideal*) |
-| **Parcours de lecture** | compositionnelle | oui | les points saillants, numérotés à partir du plus saillant |
-| **Lignes de cadre** | compositionnelle | non | les lignes qui divisent l’image en régions distinctes |
-| **Carte de saillance** | compositionnelle | non | la carte de saillance en surcouche colorée |
-| **Texte verbal** | compositionnelle | oui | un contour en pointillés autour de chaque bloc de texte lu dans l’image |
+| **Grille sémiotique** | compositional | oui | la grille 3 × 3 ou 2 × 2, avec l’étiquette de chaque zone (par exemple *Centre*, *Given*, *Ideal*) |
+| **Reading path** | compositional | oui | les pics de salience, numérotés à partir du plus élevé |
+| **Lignes de cadre** | compositional | non | les lignes qui divisent l’image en régions distinctes |
+| **Carte de saliency** | compositional | non | la carte de saliency en surcouche colorée |
+| **Texte verbal** | compositional | oui | un contour en pointillés autour de chaque bloc de texte lu dans l’image |
 
 Le curseur **Opacité de la carte**, sous la liste, règle l’intensité avec
-laquelle la carte de saillance recouvre l’image (60 % au départ).
+laquelle la carte de saliency recouvre l’image (60 % au départ).
 
-Lorsque l’onglet Représentationnelle, Interactive ou Compositionnelle est
-sélectionné, les surcouches des deux autres métafonctions sont estompées,
+Lorsque l’onglet Representational, Interactive ou Compositional est
+sélectionné, les surcouches des deux autres metafunctions sont estompées,
 afin que celle que vous lisez ressorte.
 
 ## L’image {#stage}
@@ -86,17 +86,17 @@ surcouches.
   déplacer.
 - **Ajustement** : double-cliquez sur l’image pour revenir à la vue
   d’ensemble.
-- **Mise en évidence** : pointer un participant, un vecteur, un visage ou
+- **Mise en évidence** : pointer un participant, un vector, un visage ou
   une zone dans l’Inspecteur le met en évidence sur l’image.
 - **PNG** (en haut à droite) enregistre l’image en taille réelle avec les
   surcouches visibles à ce moment-là, sous le nom
   `<image name>_semiovis.png`. Activez ou désactivez d’abord les calques
   pour choisir ce que montre l’image.
 
-Lorsque l’onglet Représentationnelle est sélectionné, une barre d’outils en
+Lorsque l’onglet Representational est sélectionné, une barre d’outils en
 haut à gauche propose **Observer**, **Participant**, **Action** et
-**Regard**. **Observer** est le mode normal ; les trois autres permettent de
-dessiner sur l’image pour corriger la lecture représentationnelle. Voir
+**Eyeline**. **Observer** est le mode normal ; les trois autres permettent de
+dessiner sur l’image pour corriger la lecture representational. Voir
 [L’éditeur](#editor).
 
 Vous pouvez déposer des fichiers image n’importe où dans la vue Analyse
@@ -132,10 +132,10 @@ Le bloc **Réglages d’analyse**, dans le panneau Calques, affiche les
 réglages dont dépendent les résultats en cours :
 
 - **Lecture** : *Gauche → droite* ou *Droite → gauche* ;
-- **Codage** : l’orientation de codage (*coding orientation* : Naturaliste,
-  Sensoriel, Technologique, Abstrait) ;
+- **Coding** : la coding orientation (Naturalistic, Sensory, Technological,
+  Abstract) ;
 - **Grille** : 3 × 3 ou 2 × 2 ;
-- **Saillance** : la méthode de saillance (Résidu spectral, Itti–Koch ou
+- **Saliency** : la méthode de saliency (Résidu spectral, Itti–Koch ou
   Apprise (UNISAL)).
 
 **Modifier…** ouvre la boîte de dialogue Réglages. L’édition du livre n’est
@@ -182,33 +182,33 @@ manuel** affiche la même section dans la vue **Guide** ; **Échap** ferme le
 panneau. Un PDF du manuel est joint à chaque version sur la page GitHub du
 projet ; la vue **Guide** y renvoie.
 
-![Le panneau d’aide ouvert depuis le bouton **?** de l’onglet Texte.](img/04-help.png)
+![Le panneau d’aide ouvert depuis le bouton **?** de l’onglet Text.](img/04-help.png)
 
 ## L’Inspecteur {#inspector}
 
 L’Inspecteur, à droite, affiche les résultats de l’onglet sélectionné dans
 l’en-tête. Sa première ligne nomme l’onglet et les chapitres du livre sur
-lesquels il s’appuie, par exemple *Représentationnelle · Chap. 2–3*.
+lesquels il s’appuie, par exemple *Representational · Chap. 2–3*.
 
 | Onglet | Chapitres | Contenu principal |
 |---|---|---|
-| **Représentationnelle** | 2–3 | Structure, Participants, Vecteurs, Interprétation |
-| **Interactive** | 4–5 | Contact, Visages et leur Regard, Distance sociale, Angle vertical et horizontal, Validité (Modalité) avec l’Orientation de codage, Interprétation |
-| **Compositionnelle** | 6 | Composition, Valeur informationnelle par zone, Parcours de lecture, Encadrement, Interprétation |
-| **Couleur** | 5–7 | Couleurs dominantes, Traits distinctifs de la couleur, Température par zone |
-| **Matérialité** | 7 | Technologie de production, Ce que montre le fichier, Surface |
-| **Texte** | 6 | Texte dans la composition, ses quatre étiquettes de placement, Relation image–texte |
+| **Representational** | 2–3 | Structure, Participants, Vectors, Interprétation |
+| **Interactive** | 4–5 | Contact, Visages et leur Regard, Social distance, Vertical angle et Horizontal angle, Validity (Modality) avec la Coding orientation, Interprétation |
+| **Compositional** | 6 | Composition, Information value par zone, Reading path, Framing, Interprétation |
+| **Colour** | 5–7 | Couleurs dominantes, Traits distinctifs de la couleur, Température par zone |
+| **Materiality** | 7 | Production technology, Ce que montre le fichier, Surface |
+| **Text** | 6 | Texte dans la composition, ses quatre étiquettes de placement, Relation image–texte |
 
 Les trois premiers onglets se terminent aussi par une carte **Entre
-métafonctions** : une ligne pour la structure, le contact, la distance,
-l’angle, la composition et le parcours de lecture, après votre révision.
+metafunctions** : une ligne pour la structure, le contact, la distance,
+l’angle, la composition et le reading path, après votre révision.
 Cliquez sur une ligne pour aller à l’onglet correspondant.
 
 ### Progression, erreurs et résultats périmés {#run-states}
 
 Le haut de l’Inspecteur indique l’état de l’analyse dont dépend l’onglet :
 
-- *Analyse de la métafonction …* avec **Annuler** pendant la première
+- *Analyse de la metafunction …* avec **Annuler** pendant la première
   exécution ; *Mise à jour…* avec **Annuler** lorsqu’elle s’exécute à
   nouveau sur un résultat antérieur.
 - *En attente…* avec un bouton **Analyser** lorsque l’analyse n’a pas été
@@ -226,7 +226,7 @@ texte est réécrit en conséquence. Voir [Réviser et corriger les
 
 ### La carte Interprétation {#inspector-interpretation}
 
-La carte **Interprétation** affiche le texte de la métafonction. Une ligne
+La carte **Interprétation** affiche le texte de la metafunction. Une ligne
 sous le texte indique quel moteur l’a rédigé : le modèle local, les règles,
 un fournisseur cloud, ou *le meilleur moteur disponible* lorsque le moteur
 est réglé pour choisir lui-même. Après que vous avez modifié une étiquette,

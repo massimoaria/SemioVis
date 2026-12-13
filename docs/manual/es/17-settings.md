@@ -28,10 +28,10 @@ la imagen abierta; las demás se actualizan al abrirlas.*
 | Ajuste | Afecta a |
 |---|---|
 | **Edición de Reading Images** | todos los análisis (términos, números de página, texto de interpretación) |
-| **Dirección de lectura** | composicional (y color, materialidad, texto) |
-| **Orientación de codificación** | interactiva |
-| **Cuadrícula** | composicional (y color, materialidad, texto) |
-| **Prominencia** | composicional (y color, materialidad, texto) |
+| **Dirección de lectura** | compositional (y colour, materiality, text) |
+| **Coding orientation** | interactive |
+| **Cuadrícula** | compositional (y colour, materiality, text) |
+| **Saliency** | compositional (y colour, materiality, text) |
 
 Los archivos de proyecto registran estos cinco ajustes, y al abrir un
 proyecto se adoptan (consulta [Abrir un proyecto](#open-project)).
@@ -44,8 +44,8 @@ Español. En el primer inicio SemioVis sigue el idioma del sistema. No es uno
 de los cinco ajustes anteriores: no cambia ninguna etiqueta, así que los
 resultados no se vuelven a analizar. Los textos de interpretación escritos
 en otro idioma se reescriben en el nuevo cuando abres su imagen. Los
-términos del libro aparecen traducidos, con el original inglés en el
-glosario y en las descripciones emergentes; las exportaciones CSV y JSON y
+términos del libro se mantienen en inglés en todos los idiomas, tal como
+se citan en la investigación, y el glosario los define en tu idioma; las exportaciones CSV y JSON y
 los archivos de proyecto conservan los códigos en inglés, de modo que se
 pueden comparar los archivos de analistas que trabajan en idiomas
 distintos.
@@ -54,69 +54,68 @@ distintos.
 
 **Edición de Reading Images** elige la edición que sigue SemioVis:
 
-- **3.ª edición (2021): validez, oposicional** (predeterminada);
-- **2.ª edición (2006): modalidad, polarizada**.
+- **3.ª edición (2021): validity, oppositional** (predeterminada);
+- **2.ª edición (2006): modality, polarized**.
 
 La edición cambia:
 
 - los términos de la interfaz, los textos de interpretación y los informes:
-  *validez* (*validity*) en lugar de modalidad (*modality*), *oposicional*
-  (*oppositional*) en lugar de polarizada (*polarized*), *de habla*
-  (*speech*) en lugar de verbal para el proceso verbal;
+  *validity* en lugar de *modality*, *oppositional*
+  en lugar de *polarized*, *speech* en lugar de *verbal* para el process verbal;
 - los números de página que se indican junto a las etiquetas y en los
   informes;
 - una regla: la 3.ª edición ya no cuenta lo *circular* como tipo de
-  composición, solo como forma del recorrido de lectura (3.ª ed., p. 215).
-  El rasgo del color *luminosidad* (*luminosity*) solo se trata en la
+  composición, solo como forma del reading path (3.ª ed., p. 215).
+  El rasgo del color *luminosity* solo se trata en la
   3.ª edición.
 
 Los códigos de las exportaciones CSV y JSON no cambian con la edición
 (consulta [Cómo se escriben los valores](#csv-values)). Para las diferencias
 en detalle, consulta [Dos ediciones del libro](#editions) y los capítulos
-dedicados a cada metafunción.
+dedicados a cada metafunction.
 
 ### Dirección de lectura {#reading-direction}
 
 La **Dirección de lectura** es **Izquierda → derecha** (predeterminada) o
 **De derecha a izquierda (árabe, hebreo)**. El libro lee la izquierda de una
-composición polarizada en horizontal como el Dado (*Given*) y la derecha
-como el Nuevo (*New*) (2.ª ed., p. 181; 3.ª ed., pp. 185–190), una lectura
+composición polarized en horizontal como el Given y la derecha
+como el New (2.ª ed., p. 181; 3.ª ed., pp. 185–190), una lectura
 ligada a la escritura de izquierda a derecha. Con **De derecha a izquierda**
 los dos lados se intercambian. Úsala para imágenes creadas para lectores de
 escrituras que van de derecha a izquierda.
 
-### Orientación de codificación {#coding-orientation}
+### Coding orientation {#coding-orientation}
 
-La **Orientación de codificación** (*coding orientation*) fija el criterio
-con el que se juzga la validez (modalidad) (2.ª ed., pp. 165–166; 3.ª ed.,
+La **Coding orientation** fija el criterio
+con el que se juzga la validity (modality) (2.ª ed., pp. 165–166; 3.ª ed.,
 pp. 159–165):
 
-- **Naturalista** (predeterminada): en qué medida la imagen se corresponde
+- **Naturalistic** (predeterminada): en qué medida la imagen se corresponde
   con lo que se vería a simple vista, como en la fotografía de prensa;
-- **Sensorial**: el principio del placer de la publicidad y de las imágenes
-  de comida y moda, donde el color intensificado aumenta la validez;
-- **Tecnológico**: la utilidad práctica de un diagrama o un plano;
-- **Abstracto**: la orientación científica o artística, donde la reducción a
-  lo esencial aumenta la validez.
+- **Sensory**: el principio del placer de la publicidad y de las imágenes
+  de comida y moda, donde el color intensificado aumenta la validity;
+- **Technological**: la utilidad práctica de un diagrama o un plano;
+- **Abstract**: la orientación científica o artística, donde la reducción a
+  lo esencial aumenta la validity.
 
-El mismo ajuste se ofrece como **Orientación de codificación** bajo el
-perfil de validez en la pestaña Interactiva, donde se aplica de inmediato,
-sin el cuadro de diálogo. Consulta [El significado interactivo](#interactive).
+El mismo ajuste se ofrece como **Coding orientation** bajo el
+perfil de validity en la pestaña Interactive, donde se aplica de inmediato,
+sin el cuadro de diálogo. Consulta [El significado interactive](#interactive).
 
 ### Cuadrícula {#grid}
 
 **Cuadrícula** divide la imagen en zonas de **3 × 3** (predeterminada) o
-**2 × 2**. Las zonas se usan para el panel **Valor de la información por
+**2 × 2**. Las zonas se usan para el panel **Information value por
 zona**, la capa **Cuadrícula semiótica**, la temperatura del color por zona
 y el CSV de zonas. El tipo de composición, en cambio, se decide sobre
-tercios del mapa de prominencia, sea cual sea la cuadrícula elegida.
-Consulta [El significado composicional](#compositional).
+tercios del mapa de saliency, sea cual sea la cuadrícula elegida.
+Consulta [El significado compositional](#compositional).
 
-### Prominencia {#saliency}
+### Saliency {#saliency}
 
-**Prominencia** elige cómo se calcula el mapa de prominencia. El mapa
-determina la prominencia (*salience*), el valor de la información
-(*information value*) por zona y el recorrido de lectura (*reading path*).
+**Saliency** elige cómo se calcula el mapa de saliency. El mapa
+determina la salience, el information value
+por zona y el reading path.
 
 - **Residuo espectral** (predeterminado): una medida rápida de lo que
   destaca respecto al resto de la imagen.
@@ -125,8 +124,8 @@ determina la prominencia (*salience*), el valor de la información
 - **Aprendida (UNISAL, seguimiento ocular; modelo opcional)**: una red
   neuronal entrenada con datos de seguimiento ocular. Es un modelo opcional:
   cuando no está incluido en tu instalación, SemioVis usa en su lugar el
-  residuo espectral y la pestaña **Composicional** lo indica. **Modelos**
-  muestra si *Prominencia aprendida (opcional)* está cargado.
+  residuo espectral y la pestaña **Compositional** lo indica. **Modelos**
+  muestra si *Saliency aprendida (opcional)* está cargado.
 
 ## Interpretación {#settings-interpretation}
 

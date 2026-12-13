@@ -30,7 +30,7 @@ L’analyste A et l’analyste B veulent coder indépendamment un corpus de
    **Modifier…** (voir [Confirmer ou modifier une étiquette](#confirm-change)),
    et enregistre son propre fichier de projet. Ouvrir un projet adopte ses
    réglages d’analyse : B travaille donc avec les mêmes édition, grille,
-   méthode de saillance, orientation de codage et sens de lecture. Pendant
+   méthode de saliency, coding orientation et sens de lecture. Pendant
    ce temps, A révise les mêmes images dans la session.
 4. **A ajoute le fichier de B.** Dans **Fiabilité**, A laisse cochées
    **SemioVis, étiquettes automatiques** et la ligne de la session, saisit un
@@ -59,7 +59,7 @@ même nom, sans tenir compte de la casse. Les images codées par un seul
 codeur sont écartées, et une ligne en indique le nombre.
 
 Si les codeurs ont utilisé des réglages d’analyse différents (édition,
-méthode de saillance, grille, orientation de codage, sens de lecture), un
+méthode de saliency, grille, coding orientation, sens de lecture), un
 avertissement les énumère : leurs étiquettes automatiques peuvent différer
 pour cette seule raison.
 
@@ -69,22 +69,22 @@ Le tableau comporte une ligne par champ :
 
 | Champ | Niveau | Qui le code |
 |---|---|---|
-| Structure représentationnelle | nominal | SemioVis et analystes |
+| Structure representational | nominal | SemioVis et analystes |
 | Contact (regard majoritaire) | nominal | SemioVis et analystes |
-| Distance sociale | ordinal | SemioVis et analystes |
-| Angle vertical | ordinal | SemioVis et analystes |
-| Angle horizontal | nominal | SemioVis et analystes |
+| Social distance | ordinal | SemioVis et analystes |
+| Vertical angle | ordinal | SemioVis et analystes |
+| Horizontal angle | nominal | SemioVis et analystes |
 | Composition | nominal | SemioVis et analystes |
-| Parcours de lecture | nominal | SemioVis et analystes |
-| Technologie de production | nominal | SemioVis et analystes |
+| Reading path | nominal | SemioVis et analystes |
+| Production technology | nominal | SemioVis et analystes |
 | Surface | nominal | analystes seulement |
-| Texte et image : Idéal–Réel | nominal | SemioVis et analystes |
-| Texte et image : Donné–Nouveau | nominal | SemioVis et analystes |
-| Texte et image : encadrement | nominal | SemioVis et analystes |
-| Le plus saillant : texte ou image | nominal | SemioVis et analystes |
+| Texte et image : Ideal–Real | nominal | SemioVis et analystes |
+| Texte et image : Given–New | nominal | SemioVis et analystes |
+| Texte et image : framing | nominal | SemioVis et analystes |
+| Salience la plus forte : texte ou image | nominal | SemioVis et analystes |
 | Statut image–texte | nominal | analystes seulement |
 | Relation image–texte | nominal | analystes seulement |
-| Ancrage ou relais | nominal | analystes seulement |
+| Anchorage ou relay | nominal | analystes seulement |
 | Regard, par visage | nominal | SemioVis et analystes |
 
 L’unité est l’image, sauf pour **Regard, par visage**, où c’est chaque
@@ -99,7 +99,7 @@ comparés sur les mêmes catégories.
 
 Certains champs manquent pour certaines images : les quatre étiquettes
 texte-image nécessitent du texte dans l’image. Une image où aucun visage n’a
-été trouvé est codée *offer* (offre), comme dans le CSV du corpus : personne
+été trouvé est codée *offer*, comme dans le CSV du corpus : personne
 ne regarde le spectateur (2e éd., p. 119 ; 3e éd., p. 118). Comme il n’y a
 pas de regard à réviser, ce contact ne compte que lorsque **Compter aussi
 les étiquettes que l’analyste n’a pas révisées** est coché.
@@ -116,7 +116,7 @@ la case indique quelle règle s’applique.
 
 Le tableau **Accord par champ** comporte les colonnes suivantes :
 
-- **Champ**, marqué *ordinal* pour la distance sociale et l’angle vertical.
+- **Champ**, marqué *ordinal* pour la social distance et le vertical angle.
 - **Images** : le nombre d’images (ou de visages) codées par au moins deux
   codeurs.
 - **Accord** : la part des paires de codes concordantes au sein des images,

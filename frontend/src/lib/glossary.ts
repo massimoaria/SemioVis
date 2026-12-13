@@ -32,8 +32,8 @@ export function gloss(key: string, ed: Edition): string | undefined {
 }
 
 /**
- * A term in the current language and the edition's wording:
- * term('Modality', '3rd') = 'Validity' (English), 'Validità' (Italian).
+ * A term in the edition's wording (English in every language, see terms.ts):
+ * term('Modality', '3rd') = 'Validity'.
  * A capitalised word that is not itself a term (e.g. 'Modality') is looked up
  * in lower case and capitalised back.
  */

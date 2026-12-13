@@ -31,10 +31,10 @@ jour à leur ouverture.*
 | Réglage | Concerne |
 |---|---|
 | **Édition de Reading Images** | toutes les analyses (termes, numéros de page, texte d’interprétation) |
-| **Sens de lecture** | compositionnelle (et couleur, matérialité, texte) |
-| **Orientation de codage** | interactive |
-| **Grille** | compositionnelle (et couleur, matérialité, texte) |
-| **Saillance** | compositionnelle (et couleur, matérialité, texte) |
+| **Sens de lecture** | compositional (et colour, materiality, text) |
+| **Coding orientation** | interactive |
+| **Grille** | compositional (et colour, materiality, text) |
+| **Saliency** | compositional (et colour, materiality, text) |
 
 Les fichiers de projet enregistrent ces cinq réglages, et ouvrir un projet
 les adopte (voir [Ouvrir un projet](#open-project)).
@@ -47,8 +47,8 @@ Au premier lancement, SemioVis suit la langue du système. Ce n’est pas l’un
 des cinq réglages ci-dessus : il ne change aucune étiquette, si bien que les
 résultats ne sont pas recalculés. Les textes d’interprétation rédigés dans
 une autre langue sont réécrits dans la nouvelle quand vous ouvrez leur
-image. Les termes du livre apparaissent traduits, avec l’original anglais
-dans le glossaire et les infobulles ; les exports CSV et JSON et les
+image. Les termes méthodologiques du livre restent en anglais dans toutes
+les langues, tels que les chercheurs les citent ; les exports CSV et JSON et les
 fichiers de projet conservent les codes anglais, ce qui permet de comparer
 les fichiers d’analystes travaillant dans des langues différentes.
 
@@ -56,71 +56,70 @@ les fichiers d’analystes travaillant dans des langues différentes.
 
 **Édition de Reading Images** choisit l’édition que suit SemioVis :
 
-- **3e édition (2021) : validité, oppositionnelle** (par défaut) ;
-- **2e édition (2006) : modalité, polarisée**.
+- **3e édition (2021) : validity, oppositional** (par défaut) ;
+- **2e édition (2006) : modality, polarized**.
 
 L’édition modifie :
 
 - les termes de l’interface, des textes d’interprétation et des rapports :
-  *validité* (*validity*) pour modalité (*modality*), *oppositionnelle*
-  (*oppositional*) pour polarisée (*polarized*), *de parole* (*speech*) pour
-  le processus verbal (*verbal*) ;
+  *validity* pour *modality*, *oppositional* pour *polarized*, *speech*
+  pour le process *verbal* ;
 - les numéros de page indiqués à côté des étiquettes et dans les rapports ;
-- une règle : la 3e édition ne compte plus *circulaire* (*circular*) comme
-  un type de composition, mais seulement comme une forme du parcours de
-  lecture (3e éd., p. 215). Le trait de couleur *luminosité* (*luminosity*)
+- une règle : la 3e édition ne compte plus *circular* comme
+  un type de composition, mais seulement comme une forme du reading path
+  (3e éd., p. 215). Le trait de couleur *luminosity*
   n’est traité que dans la 3e édition.
 
 Les codes des exports CSV et JSON ne changent pas avec l’édition (voir
 [Comment les valeurs sont écrites](#csv-values)). Pour le détail des
 différences, voir [Les deux éditions du livre](#editions) et les chapitres
-consacrés à chaque métafonction.
+consacrés à chaque metafunction.
 
 ### Sens de lecture {#reading-direction}
 
 **Sens de lecture** vaut **Gauche → droite** (par défaut) ou **De droite à
-gauche (arabe, hébreu)**. Le livre lit la gauche d’une composition polarisée
-horizontalement comme le Donné (*Given*) et la droite comme le Nouveau
-(*New*) (2e éd., p. 181 ; 3e éd., pp. 185–190), une lecture liée à
+gauche (arabe, hébreu)**. Le livre lit la gauche d’une composition polarized
+horizontalement comme le Given et la droite comme le New
+(2e éd., p. 181 ; 3e éd., pp. 185–190), une lecture liée à
 l’écriture de gauche à droite. Avec **Droite → gauche**, les deux côtés sont
 inversés. Utilisez-le pour les images destinées aux lecteurs d’écritures de
 droite à gauche.
 
-### Orientation de codage {#coding-orientation}
+### Coding orientation {#coding-orientation}
 
-**Orientation de codage** (*coding orientation*) fixe le critère selon lequel
-on juge la validité (modalité) (2e éd., pp. 165–166 ; 3e éd., pp. 159–165) :
+**Coding orientation** fixe le critère selon lequel
+on juge la validity (modality) (2e éd., pp. 165–166 ; 3e éd., pp. 159–165) :
 
-- **Naturaliste** (*naturalistic*, par défaut) : le degré de correspondance
+- **Naturalistic** (par défaut) : le degré de correspondance
   entre l’image et ce que l’on verrait à l’œil nu, comme dans la
   photographie de presse ;
-- **Sensoriel** (*sensory*) : le principe de plaisir de l’imagerie
+- **Sensory** : le principe de plaisir de l’imagerie
   publicitaire, culinaire et de mode, où une couleur intensifiée accroît la
-  validité ;
-- **Technologique** (*technological*) : l’utilité pratique d’un schéma ou
+  validity ;
+- **Technological** : l’utilité pratique d’un schéma ou
   d’un plan ;
-- **Abstrait** (*abstract*) : l’orientation scientifique ou artistique, où
-  la réduction à l’essentiel accroît la validité.
+- **Abstract** : l’orientation scientifique ou artistique, où
+  la réduction à l’essentiel accroît la validity.
 
-Le même réglage est proposé sous le nom **Orientation de codage** sous le
-profil de validité de l’onglet Interactive, où il prend effet immédiatement,
+Le même réglage est proposé sous le nom **Coding orientation** sous le
+profil de validity de l’onglet Interactive, où il prend effet immédiatement,
 sans passer par la boîte de dialogue. Voir
 [La signification interactive](#interactive).
 
 ### Grille {#grid}
 
 **Grille** divise l’image en **3 × 3** (par défaut) ou **2 × 2** zones. Les
-zones servent au panneau **Valeur informationnelle par zone**, au calque
+zones servent au panneau **Information value par zone**, au calque
 **Grille sémiotique**, à la température de couleur par zone et au CSV des
 zones. Le type de composition lui-même est déterminé sur les tiers de la
-carte de saillance, quelle que soit la grille choisie. Voir
-[La signification compositionnelle](#compositional).
+carte de saliency, quelle que soit la grille choisie. Voir
+[La signification compositional](#compositional).
 
-### Saillance {#saliency}
+### Saliency {#saliency}
 
-**Saillance** choisit la manière dont la carte de saillance est calculée. La
-carte détermine la saillance (*salience*), la valeur informationnelle par
-zone et le parcours de lecture.
+**Saliency** choisit la manière dont la carte de saliency est calculée. La
+carte détermine la salience, l’information value par
+zone et le reading path.
 
 - **Résidu spectral** (par défaut) : une mesure rapide de ce qui se détache
   du reste de l’image.
@@ -129,8 +128,8 @@ zone et le parcours de lecture.
 - **Apprise (UNISAL, oculométrie ; modèle facultatif)** : un réseau de
   neurones entraîné sur des données d’oculométrie. C’est un modèle
   facultatif : lorsqu’il n’est pas inclus dans votre installation, SemioVis
-  utilise à sa place le résidu spectral et l’onglet **Compositionnelle** le
-  signale. **Modèles** indique si *Saillance apprise (facultative)* est
+  utilise à sa place le résidu spectral et l’onglet **Compositional** le
+  signale. **Modèles** indique si *Saliency apprise (facultative)* est
   chargée.
 
 ## Interprétation {#settings-interpretation}

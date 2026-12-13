@@ -1,8 +1,8 @@
 # Testo di interpretazione e modelli {#interpretation}
 
-Ciascuna delle tre metafunzioni è accompagnata da un breve testo di
+Ciascuna delle tre metafunctions è accompagnata da un breve testo di
 interpretazione, mostrato nella scheda **Interpretazione** in fondo alle
-schede **Rappresentazionale**, **Interattiva** e **Composizionale**. Il testo
+schede **Representational**, **Interactive** e **Compositional**. Il testo
 mette in parole le etichette e le misure, nei termini dell’edizione che hai
 scelto. È una bozza da leggere con spirito critico: è scritto a partire
 dagli stessi indizi automatici delle etichette, e un modello linguistico può
@@ -16,7 +16,7 @@ descriverle.
 
 - Il testo vero e proprio.
 - **Rigenera**: scrive di nuovo il testo. Prima che tu abbia modificato
-  qualsiasi etichetta, esegue di nuovo l’analisi della metafunzione; dopo una
+  qualsiasi etichetta, esegue di nuovo l’analisi della metafunction; dopo una
   modifica, riscrive il testo a partire dalle etichette corrette.
 - *Riscritto dopo le tue modifiche.* compare quando il testo segue la tua
   revisione; *Impossibile riscrivere il testo dopo le tue modifiche.* quando
@@ -32,8 +32,8 @@ descriverle.
   registrano il motore: per questi la riga descrive l’impostazione.
 
 Quando modifichi un’etichetta con **Modifica…**, il testo di quella
-metafunzione viene riscritto automaticamente (vedi [Confermare e modificare
-un’etichetta](#confirm-change)). I campi di materialità e la relazione
+metafunction viene riscritto automaticamente (vedi [Confermare e modificare
+un’etichetta](#confirm-change)). I campi di materiality e la relazione
 immagine–testo non entrano in alcun testo, quindi modificarli non riscrive
 nulla.
 
@@ -82,14 +82,14 @@ riserva se quel motore non può rispondere; la scheda lo segnala. Scegli
 l’immagine non deve essere elaborata da alcun modello linguistico.
 
 La stessa impostazione del motore vale per il pulsante **Suggerisci** della
-scheda **Testo** (vedi [Il pulsante Suggerisci](#text-suggest)). Con **Solo
+scheda **Text** (vedi [Il pulsante Suggerisci](#text-suggest)). Con **Solo
 regole** non c’è alcun suggerimento.
 
 ### Il testo a regole {#interpretation-rules}
 
 Le regole trasformano ogni etichetta in una o più frasi nei termini del
-libro, per esempio la struttura e i ruoli, il contatto e la distanza, oppure
-la composizione e il percorso di lettura, e aggiungono il testo verbale
+libro, per esempio la struttura e i ruoli, il contact e la distanza, oppure
+la composizione e il reading path, e aggiungono il testo verbale
 quando è presente. Sono scritte nei termini della 2ª edizione e riscritte per
 la 3ª edizione quando è selezionata. Non guardano l’immagine al di là delle
 misure e non possono notare nulla che sfugga alle etichette.
@@ -97,7 +97,7 @@ misure e non possono notare nulla che sfugga alle etichette.
 ### Che cosa si chiede a un modello linguistico {#interpretation-prompt}
 
 I modelli locali e cloud ricevono la stessa richiesta: le caratteristiche
-misurate della metafunzione come dati strutturati, il testo che hai scritto
+misurate della metafunction come dati strutturati, il testo che hai scritto
 in **Contesto per l’interprete** (vedi [Contesto](#context)), una nota su
 quale edizione usare per i termini e l’istruzione di scrivere circa 150–200
 parole di prosa accademica nella lingua dell’interfaccia (vedi
@@ -107,20 +107,20 @@ possono essere sbagliati. La richiesta di analisi include anche l’immagine.
 ## Che cosa viene inviato a un fornitore cloud {#interpretation-sent}
 
 Solo quando è un motore cloud a scrivere il testo qualcosa lascia il tuo
-computer. Per ogni metafunzione, al fornitore parte una richiesta con:
+computer. Per ogni metafunction, al fornitore parte una richiesta con:
 
 - **durante l’analisi**: l’immagine, come JPEG della copia che SemioVis
   analizza (al massimo 1600 px sul lato lungo), le caratteristiche misurate
-  di quella metafunzione (etichette, nomi e riquadri dei partecipanti,
-  conteggi dei vettori, salienza delle zone, conteggi dell’incorniciatura;
-  per il testo composizionale anche i primi blocchi di testo verbale, fino a
+  di quella metafunction (etichette, nomi e riquadri dei participants,
+  conteggi dei vectors, salience delle zone, conteggi del framing;
+  per il testo compositional anche i primi blocchi di testo verbale, fino a
   600 caratteri), il tuo testo di contesto e le istruzioni;
 - **dopo che hai modificato un’etichetta**: le caratteristiche corrette, il
   tuo testo di contesto e le istruzioni, senza l’immagine.
 
 Analizzare un’immagine con un motore cloud comporta quindi l’invio
-dell’immagine fino a tre volte, una per metafunzione. **Suggerisci** nella
-scheda **Testo** invia un’ulteriore richiesta (vedi [Che cosa viene inviato
+dell’immagine fino a tre volte, una per metafunction. **Suggerisci** nella
+scheda **Text** invia un’ulteriore richiesta (vedi [Che cosa viene inviato
 quando risponde un modello cloud](#text-suggest-privacy)).
 
 Il nome del file, il file di progetto, le tue altre immagini e le tue chiavi
@@ -211,16 +211,16 @@ inclusi nell’app e girano sul tuo computer.
 
 | Riga in Modelli | Modello | Licenza | Usato per |
 |---|---|---|---|
-| **Oggetti e partecipanti** | YOLOX-s | Apache-2.0 | Partecipanti (80 classi di oggetti) |
-| **Persone e posa del corpo** | RTMO-s | Apache-2.0 | Corpi e punti chiave: vettori delle braccia, inquadrature, rotazione del busto |
-| **Volti e posa della testa** | YuNet | MIT | Volti e posa della testa: sguardo, linee dello sguardo, angolazioni |
+| **Oggetti e participants** | YOLOX-s | Apache-2.0 | Participants (80 classi di oggetti) |
+| **Persone e posa del corpo** | RTMO-s | Apache-2.0 | Corpi e punti chiave: vectors delle braccia, inquadrature, rotazione del busto |
+| **Volti e posa della testa** | YuNet | MIT | Volti e posa della testa: sguardo, eyelines, angolazioni |
 | **Espressioni facciali** | FER+ | MIT | L’espressione mostrata da ciascun volto |
-| **Profondità** | MiDaS v2.1 small | MIT | Quota di primo piano nella salienza |
-| **Testo verbale (OCR)** | PP-OCRv6 small | Apache-2.0 | La scheda **Testo** |
+| **Profondità** | MiDaS v2.1 small | MIT | Quota di primo piano nella salience |
+| **Testo verbale (OCR)** | PP-OCRv6 small | Apache-2.0 | La scheda **Text** |
 | **Salienza appresa (facoltativa)** | UNISAL | Apache-2.0 | Il metodo di salienza appreso |
 
 UNISAL è facoltativo e può mancare in una build; gli altri metodi di
-salienza non ne hanno bisogno (vedi [La salienza e la mappa di
+salienza non ne hanno bisogno (vedi [La salience e la mappa di
 salienza](#compositional-salience)). Le linee, il colore e gli altri metodi
 di salienza vengono calcolati direttamente dai pixel, senza un modello.
 

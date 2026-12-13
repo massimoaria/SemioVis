@@ -167,7 +167,7 @@ def _interpret_compositional(data: dict) -> str:
     parts.append(f"The composition is {comp_type}.")
 
     if comp_type == "centred":
-        sub = data.get("centred_subtype", "centre_margin")
+        sub = data.get("centred_subtype") or "centre_margin"
         parts.append(
             f"The structure is {sub.replace('_', '-')}: a central element acts as "
             f"the nucleus of information, with marginal elements in a subordinate "

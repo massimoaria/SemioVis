@@ -14,11 +14,11 @@ Un fichier de projet contient, pour chaque image de la session :
 - les résultats terminés des trois analyses (les analyses encore en cours,
   ou qui ont échoué, ne sont pas enregistrées) ;
 - votre révision : les étiquettes que vous avez confirmées, celles que vous
-  avez modifiées, et vos corrections des participants et des vecteurs ;
+  avez modifiées, et vos corrections des participants et des vectors ;
 - les textes d’interprétation réécrits après vos modifications.
 
 Il enregistre aussi les réglages d’analyse avec lesquels les résultats ont
-été calculés : édition, méthode de saillance, grille, orientation de codage
+été calculés : édition, méthode de saliency, grille, coding orientation
 et sens de lecture.
 
 Un fichier de projet ne contient jamais de clés API ni le choix du moteur

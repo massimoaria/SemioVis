@@ -76,7 +76,7 @@ sont refusés un par un avec une raison (voir ci-dessus).
 La fenêtre s’ouvre avant que les modèles de vision aient fini de se charger.
 Les analyses lancées pendant ce temps attendent les modèles, puis
 s’exécutent d’elles-mêmes ; l’Inspecteur affiche entre-temps *Analyse de la
-métafonction …*. Les analyses suivantes prennent quelques secondes
+metafunction …*. Les analyses suivantes prennent quelques secondes
 chacune.
 
 ### Une analyse a échoué {#an-analysis-failed}
@@ -96,7 +96,7 @@ Deux raisons fréquentes :
 ### Les résultats affichent « Les réglages ont changé depuis cette analyse » {#results-show-settings-changed-since-this-analysis}
 
 Vous avez modifié un réglage dont dépend le résultat (édition, sens de
-lecture, orientation de codage, grille ou méthode de saillance), ou ouvert un
+lecture, coding orientation, grille ou méthode de saliency), ou ouvert un
 projet qui les a modifiés. L’ancien résultat reste affiché jusqu’à ce qu’il
 soit recalculé. Cliquez sur **Mettre à jour** dans l’Inspecteur, ou ouvrez
 l’image depuis le bandeau d’images ou le tableau du Corpus : les résultats
@@ -104,49 +104,49 @@ périmés d’une image sont mis à jour à son ouverture. Vos confirmations et
 modifications sont conservées. Voir [Réglages
 d’analyse](#settings-analysis).
 
-### Un participant, un visage ou un vecteur a été manqué {#a-participant-a-face-or-a-vector-was-missed}
+### Un participant, un visage ou un vector a été manqué {#a-participant-a-face-or-a-vector-was-missed}
 
 La détection est automatique et peut manquer des participants
-(*participants*) petits, partiellement cachés ou inhabituels. Dans l’onglet
-Représentationnelle, dessinez le participant ou le vecteur (*vector*)
+petits, partiellement cachés ou inhabituels. Dans l’onglet
+Representational, dessinez le participant ou le vector
 manquant avec l’éditeur ; la structure est recalculée à partir de votre
 dessin. Un visage manqué ne peut pas être dessiné : fixez le **Contact**
-(*contact*) par l’intermédiaire des visages trouvés, et consignez la
+par l’intermédiaire des visages trouvés, et consignez la
 différence dans vos notes. Voir [L’éditeur](#editor).
 
 ### L’étiquette de regard est fausse alors que la personne me regarde clairement {#the-gaze-label-is-wrong-although-the-person-clearly-looks-at-me}
 
 Le regard est estimé à partir de l’orientation de la tête, non des yeux. Une
 tête tournée de côté avec les yeux dirigés vers l’objectif est lue comme une
-*offre* (*offer*). Modifiez le **Regard** de ce visage. Voir
+*offer*. Modifiez le **Regard** de ce visage. Voir
 [La signification interactive](#interactive).
 
-### La photographie d’un tableau est étiquetée « enregistrement » {#a-photograph-of-a-painting-is-labelled-recording}
+### La photographie d’un tableau est étiquetée « recording » {#a-photograph-of-a-painting-is-labelled-recording}
 
 En tant que fichier, un tableau reproduit est une photographie ou un scan.
-Réglez la **Technologie de production** (*production technology*) sur *À la
-main* (*hand*). Voir [Matérialité](#materiality).
+Réglez la **Production technology** sur *Hand*. Voir
+[Materiality](#materiality).
 
-### L’onglet Matérialité ou Texte me demande de relancer l’analyse {#the-materiality-or-text-tab-asks-me-to-run-the-analysis-again}
+### L’onglet Materiality ou Text me demande de relancer l’analyse {#the-materiality-or-text-tab-asks-me-to-run-the-analysis-again}
 
 Le résultat a été calculé par une version plus ancienne de SemioVis, ou
 provient d’un fichier de projet plus ancien, qui ne mesurait pas la
-matérialité ni le texte verbal. Relancez l’analyse compositionnelle :
-**Régénérer** dans la carte Interprétation de l’onglet Compositionnelle le
-fait, tant que vous n’avez modifié aucune étiquette compositionnelle (sinon,
+materiality ni le texte verbal. Relancez l’analyse compositional :
+**Régénérer** dans la carte Interprétation de l’onglet Compositional le
+fait, tant que vous n’avez modifié aucune étiquette compositional (sinon,
 il ne fait que réécrire le texte).
 
-### J’ai choisi la saillance apprise mais rien n’a changé {#i-chose-learned-saliency-but-nothing-changed}
+### J’ai choisi la saliency apprise mais rien n’a changé {#i-chose-learned-saliency-but-nothing-changed}
 
-Le modèle de saillance apprise (UNISAL) est facultatif. Lorsqu’il ne fait
+Le modèle de saliency apprise (UNISAL) est facultatif. Lorsqu’il ne fait
 pas partie de votre installation, SemioVis utilise à sa place le résidu
-spectral, et l’onglet **Compositionnelle** le signale sous **Valeur
-informationnelle par zone**. **Modèles** affiche *Saillance apprise
+spectral, et l’onglet **Compositional** le signale sous **Information
+value par zone**. **Modèles** affiche *Saliency apprise
 (facultative)* avec un point gris lorsqu’elle n’est pas chargée.
 
 ## Texte verbal {#trouble-text}
 
-### L’onglet Texte indique qu’aucun texte n’a été trouvé, alors qu’il y en a {#the-text-tab-says-no-text-was-found-but-there-is-text}
+### L’onglet Text indique qu’aucun texte n’a été trouvé, alors qu’il y en a {#the-text-tab-says-no-text-was-found-but-there-is-text}
 
 Le lecteur de texte traite le mieux l’écriture latine imprimée. L’écriture
 manuscrite, le lettrage courbe, stylisé ou décoratif et les très petits
@@ -160,10 +160,10 @@ l’interprète**. Voir [Texte et image](#text).
 
 Le texte n’est affiché qu’à titre indicatif ; il ne peut pas être modifié.
 Les lignes lues avec une faible confiance sont grisées. Vérifiez et
-corrigez les étiquettes (**Idéal–Réel**, **Donné–Nouveau**, **Encadrement
-entre texte et image**, **Élément le plus saillant**), et non le texte.
+corrigez les étiquettes (**Ideal–Real**, **Given–New**, **Framing
+entre texte et image**, **Élément de plus forte salience**), et non le texte.
 
-### L’onglet Texte indique que le lecteur de texte n’est pas installé {#the-text-tab-says-the-text-reader-is-not-installed}
+### L’onglet Text indique que le lecteur de texte n’est pas installé {#the-text-tab-says-the-text-reader-is-not-installed}
 
 Le modèle OCR est fourni avec l’application. S’il manque, l’installation
 est incomplète : réinstallez SemioVis. **Modèles** indique si *Texte verbal
@@ -204,7 +204,7 @@ avez choisi n’a pas répondu. Vérifiez les points ci-dessus, puis cliquez sur
 
 ### Le texte n’a pas été réécrit après la modification d’une étiquette {#the-text-was-not-rewritten-after-i-changed-a-label}
 
-Les modifications de la **Technologie de production**, de la **Surface** et
+Les modifications de la **Production technology**, de la **Surface** et
 de la relation image–texte ne réécrivent jamais le texte : elles n’en font
 pas partie. Pour les autres étiquettes, si la carte indique *Impossible de
 réécrire le texte après vos modifications.*, cliquez sur **Régénérer**. Voir
