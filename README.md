@@ -25,6 +25,9 @@ a report or a dataset.
   analysts, with Krippendorff's α and Cohen's κ per field.
 - **Transparent rules**: each label follows a stated rule with page references
   for both editions ([docs/theory.md](docs/theory.md)).
+- **Four languages**: interface, interpretations, reports and manual in
+  English, Italian, French and Spanish. The book's terms stay in English, as
+  researchers cite them; exported data use the same codes in every language.
 
 ## Download
 
@@ -39,7 +42,9 @@ The app is not code-signed yet. On macOS, double-click **Install
 SemioVis.command** in the DMG (or run `xattr -cr /Applications/SemioVis.app`);
 on Windows, choose **More info → Run anyway** if SmartScreen warns.
 
-How to use it: the **[SemioVis manual](docs/manual/01-introduction.md)**, also in the app (Guide view, **?** buttons, F1) and as a PDF on each release.
+How to use it: the **[SemioVis manual](docs/manual/01-introduction.md)** ([Italiano](docs/manual/it/01-introduction.md), [Français](docs/manual/fr/01-introduction.md), [Español](docs/manual/es/01-introduction.md)), also in the app (Guide view, **?** buttons, F1) and as a PDF in each language on every release.
+
+Website: **[massimoaria.github.io/semiovis-site](https://massimoaria.github.io/semiovis-site/)**
 
 ## What it analyses
 

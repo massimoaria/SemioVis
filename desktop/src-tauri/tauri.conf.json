@@ -1,6 +1,6 @@
 {
   "productName": "SemioVis",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "identifier": "com.semiovis.desktop",
   "build": {
     "frontendDist": "../../frontend/dist"
