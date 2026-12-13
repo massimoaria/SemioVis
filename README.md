@@ -11,6 +11,8 @@ its representational, interactive and compositional meanings, its colour and
 its materiality, and lets you confirm or correct every label before exporting
 a report or a dataset.
 
+**[Website](https://massimoaria.github.io/semiovis-site/)** · **[Download](../../releases/latest)** · **[Manual](docs/manual/01-introduction.md)**
+
 > Kress, G., & van Leeuwen, T. (2021). *Reading Images: The Grammar of Visual Design* (3rd ed.). Routledge.
 > The 2nd edition (2006) is also supported: choose it in Settings.
 
@@ -43,8 +45,6 @@ SemioVis.command** in the DMG (or run `xattr -cr /Applications/SemioVis.app`);
 on Windows, choose **More info → Run anyway** if SmartScreen warns.
 
 How to use it: the **[SemioVis manual](docs/manual/01-introduction.md)** ([Italiano](docs/manual/it/01-introduction.md), [Français](docs/manual/fr/01-introduction.md), [Español](docs/manual/es/01-introduction.md)), also in the app (Guide view, **?** buttons, F1) and as a PDF in each language on every release.
-
-Website: **[massimoaria.github.io/semiovis-site](https://massimoaria.github.io/semiovis-site/)**
 
 ## What it analyses
 
