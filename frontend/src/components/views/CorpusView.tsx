@@ -10,6 +10,7 @@ import { CompareCard } from './CompareCard'
 import { ProjectButtons } from './ProjectButtons'
 import { useBook } from '../../lib/glossary'
 import { cap, human, METAS } from '../../lib/labels'
+import { HelpButton } from '../help/HelpButton'
 
 /** Facets to filter on: the Row column and its heading. */
 const FACETS: { col: keyof Row & string; label: string }[] = [
@@ -78,7 +79,7 @@ export function CorpusView() {
       <div className="max-w-[1200px] mx-auto px-8 py-8 flex flex-col gap-5">
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="m-0 font-serif text-[34px] font-semibold">Corpus</h1>
+            <div className="flex items-center gap-2"><h1 className="m-0 font-serif text-[34px] font-semibold">Corpus</h1><HelpButton topic="corpus" label="Corpus" /></div>
             <p className="m-0 mt-1 text-fg-2">
               {entries.length} image{entries.length > 1 ? 's' : ''} in this session
               {pending > 0 && ` · ${pending} not fully analysed`}. Labels include your changes.

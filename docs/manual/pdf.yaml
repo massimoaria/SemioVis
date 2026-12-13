@@ -1,0 +1,30 @@
+# Pandoc settings for the PDF of the manual (docs/manual/build_pdf.sh).
+title: "SemioVis"
+subtitle: "User manual"
+author: "Massimo Aria"
+documentclass: scrreprt
+classoption:
+  - oneside
+  - parskip=half
+fontsize: 11pt
+papersize: a4
+geometry: "margin=2.4cm"
+mainfont: "Libertinus Serif"
+sansfont: "Libertinus Sans"
+monofont: "Libertinus Mono"
+toc: true
+toc-depth: 2
+colorlinks: true
+linkcolor: "black"
+urlcolor: "blue"
+header-includes:
+  - \usepackage{scrlayer-scrpage}
+  - \pagestyle{scrheadings}
+  - \clearpairofpagestyles
+  - \ihead{\small SemioVis user manual}
+  - \ohead{\small\leftmark}
+  - \cfoot{\small\pagemark}
+  - \addtokomafont{disposition}{\rmfamily}
+  - \setkeys{Gin}{width=\linewidth,height=0.42\textheight,keepaspectratio}
+  - \usepackage{etoolbox}
+  - \AtBeginEnvironment{quote}{\small}

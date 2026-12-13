@@ -276,8 +276,9 @@ crossing the ring barely changes it; a picture behind the text does.
   p. 18; 3rd ed. pp. 20–21).
 
 No rule sets these. **Suggest** asks the local or cloud language model (the
-same cascade as the interpretation text) with the recognised text and a
-description of the picture; the analyst accepts or dismisses the answer, and
+same cascade as the interpretation text), sending the image, the recognised
+text (up to 1,500 characters) and the analyst's context text, if any; the
+analyst accepts or dismisses the answer, and
 the report says which model suggested an accepted label.
 
 ---

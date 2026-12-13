@@ -1,5 +1,6 @@
 import { useStore, LAYERS, useCurrent } from '../../store/analysisStore'
 import { META_HEX } from '../../lib/labels'
+import { HelpButton } from '../help/HelpButton'
 
 const READING = { ltr: 'Left → right', rtl: 'Right → left' }
 
@@ -15,7 +16,7 @@ export function LayersPanel() {
 
   return (
     <aside aria-label="Layers" className="w-[220px] shrink-0 border-r border-ink-600 bg-ink-850 p-4 flex flex-col gap-4 overflow-y-auto">
-      <div className="eyebrow">Layers</div>
+      <div className="flex items-center justify-between -my-1"><div className="eyebrow">Layers</div><HelpButton topic="layers" label="Layers" /></div>
       <div className="flex flex-col gap-1 -mt-2">
         {LAYERS.map((l) => (
           <label key={l.id} className={`flex items-center gap-2.5 min-h-[30px] cursor-pointer ${layers[l.id] ? 'text-fg' : 'text-fg-3'}`}>

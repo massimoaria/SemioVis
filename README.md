@@ -34,7 +34,7 @@ The app is not code-signed yet. On macOS, double-click **Install
 SemioVis.command** in the DMG (or run `xattr -cr /Applications/SemioVis.app`);
 on Windows, choose **More info → Run anyway** if SmartScreen warns.
 
-How to use it: **[docs/user-guide.md](docs/user-guide.md)**.
+How to use it: the **[SemioVis manual](docs/manual/01-introduction.md)**, also in the app (Guide view, **?** buttons, F1) and as a PDF on each release.
 
 ## What it analyses
 

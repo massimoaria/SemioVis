@@ -25,6 +25,7 @@ export function ModalityRadar({ profile, orientation }: { profile: ModalityProfi
   const S = 300
   const c = S / 2
   const R = 98
+  const PAD = 45 // room for the side labels (Illumination, Differentiation, Modulation)
   const pt = (i: number, v: number) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / AXES.length
     return [c + Math.cos(a) * R * v, c + Math.sin(a) * R * v]
@@ -34,7 +35,7 @@ export function ModalityRadar({ profile, orientation }: { profile: ModalityProfi
   const ideal = (IDEAL[orientation] ?? IDEAL.naturalistic).map((v, i) => v ?? observed[i])
 
   return (
-    <svg viewBox={`0 0 ${S} ${S}`} className="w-full h-auto" role="img"
+    <svg viewBox={`${-PAD} 0 ${S + 2 * PAD} ${S}`} className="w-full h-auto" role="img"
       aria-label={`Modality profile: ${AXES.map(([k, l]) => `${l} ${profile[k].toFixed(2)}`).join(', ')}`}>
       {[0.25, 0.5, 0.75, 1].map((r) => (
         <polygon key={r} points={poly(AXES.map(() => r))} fill="none" stroke="#26282D" strokeWidth={1} />

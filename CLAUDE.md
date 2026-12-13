@@ -72,7 +72,10 @@ frontend/                 React 18 + TS + Vite + Tailwind + zustand + Konva
   src/components/            shell, workspace (stage, layers, filmstrip),
                             inspector (one per tab), views (corpus, report,
                             models, guide, settings)
-docs/                     user-guide.md, theory.md (label -> rule -> pages)
+docs/                     manual/ (user manual: one .md per chapter, rendered
+                            in the app and built to PDF by build_pdf.sh;
+                            19-glossary.md is generated: npm run
+                            manual:glossary), theory.md (label -> rule -> pages)
 tests/                    backend pytest, annotated_eval.py + fixtures/annotated
 .github/workflows/build-desktop.yml  tests, macOS arm64 + Windows x64 builds,
                             draft release on v* tags (manual dispatch too)

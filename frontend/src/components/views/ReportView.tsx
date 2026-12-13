@@ -6,6 +6,7 @@ import { effective, errorText } from '../../lib/runner'
 import { METAS, META_LABEL } from '../../lib/labels'
 import { describeEdits } from '../../lib/editor'
 import type { Meta } from '../../types/analysis'
+import { HelpButton } from '../help/HelpButton'
 
 type Format = 'pdf' | 'docx' | 'html'
 const FORMATS: { f: Format; label: string; note: string }[] = [
@@ -81,7 +82,7 @@ export function ReportView() {
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-2xl mx-auto px-8 py-8 flex flex-col gap-6">
         <div>
-          <h1 className="font-serif text-[30px] font-semibold m-0">Report</h1>
+          <div className="flex items-center gap-2"><h1 className="font-serif text-[30px] font-semibold m-0">Report</h1><HelpButton topic="reports" label="Reports" /></div>
           <p className="text-fg-2 mt-2 mb-0">{entry.meta.filename} · {entry.meta.width} × {entry.meta.height}</p>
         </div>
 

@@ -10,6 +10,8 @@ import { ColourInspector } from './ColourInspector'
 import { MaterialityInspector } from './MaterialityInspector'
 import { TextInspector } from './TextInspector'
 import { AcrossCard } from './AcrossCard'
+import { HelpButton } from '../help/HelpButton'
+import { TAB_TOPIC } from '../../lib/help'
 
 const EYEBROW: Record<string, string> = {
   representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', colour: 'text-fg-2', materiality: 'text-fg-2', text: 'text-fg-2',
@@ -21,7 +23,10 @@ export function Inspector({ entry }: { entry: ImageEntry }) {
 
   return (
     <aside aria-label="Inspector" className="w-[380px] shrink-0 border-l border-ink-600 bg-ink-850 p-5 flex flex-col gap-4 overflow-y-auto">
-      <div className={`eyebrow ${EYEBROW[tab]}`}>{META_LABEL[tab]} · {META_CHAPTER[tab]}</div>
+      <div className="flex items-center justify-between -my-1">
+        <div className={`eyebrow ${EYEBROW[tab]}`}>{META_LABEL[tab]} · {META_CHAPTER[tab]}</div>
+        <HelpButton topic={TAB_TOPIC[tab]} label={META_LABEL[tab]} />
+      </div>
       <RunGate entry={entry} meta={meta}>
         {tab === 'representational' && <RepresentationalInspector entry={entry} />}
         {tab === 'interactive' && <InteractiveInspector entry={entry} />}

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Download, Loader2, X } from 'lucide-react'
 import { apiClient } from '../../api/client'
 import { errorText } from '../../lib/runner'
+import { HelpButton } from '../help/HelpButton'
 
 interface LlmStatus {
   state: 'idle' | 'downloading' | 'starting' | 'ready' | 'error'
@@ -48,7 +49,7 @@ export function ModelsView() {
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-3xl mx-auto px-8 py-8 flex flex-col gap-8">
         <div>
-          <h1 className="font-serif text-[30px] font-semibold m-0">Models</h1>
+          <div className="flex items-center gap-2"><h1 className="font-serif text-[30px] font-semibold m-0">Models</h1><HelpButton topic="models" label="Models" /></div>
           <p className="text-fg-2 mt-2 mb-0">Everything runs on this computer. Images never leave it unless you choose a cloud interpreter in Settings.</p>
         </div>
 

@@ -245,7 +245,7 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 - [x] Report: sezione e figura dei blocchi
 - [x] Fixture: 4–6 immagini con testo (manifesti/annunci in pubblico dominio o CC0, fonti e licenze nel README dei test) annotate per le etichette di A; regressione dell'eval invariata (≥ 75%)
 - [x] Verifica: pytest, vitest, tsc, ruff, build; prova nel browser (dev); build desktop via CI per controllare che i modelli OCR siano nel bundle (macOS: smoke test con `text: True`, run 49131951344)
-- [ ] Release v2.1.0 (F7 + F8) in bozza: versione 2.1.0 in tauri.conf.json, Cargo.toml/lock, backend, frontend; tag `v2.1.0`; note di rilascio
+- [x] Release v2.1.0 (F7 + F8): versione 2.1.0 in tauri.conf.json, Cargo.toml/lock, backend, frontend; tag `v2.1.0` (1dd4260), CI run 49132917086 verde, DMG 379 MB e setup 292 MB; note scritte a mano; pubblicata come Latest il 13/12/2026: https://github.com/massimoaria/SemioVis/releases/tag/v2.1.0. `main` portato a `1dd4260` (fast-forward)
 - [x] Documentazione, note Obsidian, commit su `v2`
 
 **Fuori da questa fase**
@@ -265,6 +265,42 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 - Affidabilità (7 campi `txt.*`), CSV del corpus (11 colonne), report PDF/DOCX/HTML con figura dei blocchi, sezione e riferimento Martinec & Salway quando la relazione è codificata.
 - Fixture: 6 manifesti in pubblico dominio (Wikimedia Commons; fonti nel JSON). Eval 58/72 = 81% (campi precedenti invariati 47/60; testo 11/12; l'unico errore è la salienza di Uncle Sam, caso ambiguo).
 - Test: pytest 178 (173 + 5 saltati senza OCR), vitest 46, tsc, ruff, build OK. Browser: scheda Text, overlay, select e report PDF verificati; Suggest non provato dal vivo (nessun motore configurato nel dev), coperto dai test con risposte finte.
+
+### F9 — Manuale d'uso (in app con aiuto contestuale, e PDF) — approvato il 13/12/2026 (solo inglese; PDF sulle release; nella 2.2.0)
+
+**Obiettivo.** Un solo manuale, scritto una volta, che serve a due cose: l'aiuto dentro l'app (pulsante **?** che apre la sezione pertinente a dove si trova l'utente) e un PDF da distribuire con le release.
+
+**Fonte unica.** `docs/manual/` in Markdown, un file per capitolo, con ancore stabili (`{#text-tab}`) che l'app usa come chiavi del contesto. Sostituisce ed estende `docs/user-guide.md` (che diventa un rimando). Capitoli: 1 Cos'è e come leggerlo (la teoria in breve, i limiti), 2 Installazione, 3 Primo uso passo per passo (un'immagine dall'inizio al report), 4 Lo spazio di lavoro (livelli, immagine, filmstrip), 5–10 una scheda per metafunzione (Representational, Interactive, Compositional, Colour, Materiality, Text: cosa misura, come rivederla, errori tipici), 11 Revisione dell'analista ed editor, 12 Corpus ed export, 13 Progetti e secondo codificatore, 14 Affidabilità (con un esempio guidato), 15 Report, 16 Testi di interpretazione e modelli (locale, chiavi cloud, privacy), 17 Impostazioni ed edizione, 18 Domande frequenti e soluzione dei problemi; glossario con le pagine per edizione (generato da `glossary.ts`, non riscritto a mano).
+
+**Schermate.** Prese dall'app in sviluppo con le immagini in pubblico dominio delle fixture (niente immagini protette), PNG compresse in `docs/manual/img/`; budget ~3 MB.
+
+**Nell'app.**
+- Pulsante **?** nell'intestazione di ogni scheda dell'Inspector e di ogni vista (Corpus, Reliability, Report, Models, Settings): apre un pannello laterale sulla sezione giusta, con indice e ricerca; link "Open the full manual".
+- La vista **Guide** diventa il manuale completo (indice a sinistra, ricerca); l'attuale testo teorico confluisce nel capitolo 1 e nel glossario.
+- Scorciatoia F1 / ⌘? per l'aiuto contestuale.
+- Rendering: piccolo renderer Markdown nostro per il sottoinsieme usato (titoli, paragrafi, elenchi, grassetto/corsivo, link, immagini, tabelle), senza HTML grezzo e senza nuove dipendenze; testato.
+- Un test verifica che ogni chiave di contesto usata nell'app esista come ancora nel manuale.
+
+**PDF.** Dallo stesso Markdown con pandoc + LuaLaTeX (già installati sul Mac), script `docs/manual/build_pdf.sh`: copertina, indice, numeri di pagina, schermate. Allegato alle release come `SemioVis_Manual_<versione>.pdf` (da chiedere prima di pubblicarlo). Il pulsante "Download PDF" nell'app apre la pagina della release (il PDF non entra nel pacchetto).
+
+**Passi**
+- [x] Struttura `docs/manual/`, renderer Markdown + test, pannello Help e vista Guide
+- [x] Testo dei capitoli (inglese, lingua dell'interfaccia), glossario generato
+- [x] Schermate dall'app (dev server + fixture)
+- [x] Pulsanti ? contestuali e test delle ancore
+- [x] PDF con pandoc/LuaLaTeX; verifica visiva di tutte le pagine
+- [x] Verifica: tsc, vitest, build, prova nel browser; docs, note Obsidian, commit su `v2`
+
+**Decisioni del proprietario (13/12/2026):** solo inglese; PDF allegato alle release (non nel pacchetto); esce con la 2.2.0.
+
+**Risultati**
+- 18 capitoli scritti a mano (~22k parole) + glossario generato da `glossaryData.ts` (`npm run manual:glossary`, test che lo vuole aggiornato); 22 schermate (4 MB, PNG quantizzate a 256 colori, max 1600 px), solo immagini delle fixture in pubblico dominio.
+- In app: `lib/markdown.ts` (sottoinsieme, nessuna dipendenza), `lib/manual.ts` (capitoli caricati pigramente con `import.meta.glob`), pannello Help a destra (storia indietro, "Open the manual", Esc), vista Guide con indice e ricerca, pulsanti ? su schede, Layers, editor, viste e Settings, F1 / Cmd+? / Ctrl+?. Aprire l'aiuto da Settings chiude il dialogo (è un `<dialog>` modale, sopra a tutto).
+- Test: `markdown.test.ts` (8), `manual.test.ts` (argomenti di aiuto esistenti, id unici, nessun link rotto, immagini presenti, glossario aggiornato). vitest 58, tsc e build OK.
+- PDF: `build_pdf.sh` → `docs/manual/build/SemioVis_Manual_<versione>.pdf` (82 pagine A4, Libertinus, 4,5 MB); filtro `breakable-code.lua` per andare a capo nel codice delle tabelle; ⌘ sostituito da "Cmd+" (manca nel font). Verificate tutte le pagine.
+- Corretti strada facendo: etichette laterali del radar della validity tagliate (viewBox allargato); il livello Verbal text ora resta pieno nella scheda Text.
+- `docs/user-guide.md` ora rimanda al manuale; README e CLAUDE.md aggiornati.
+- Incongruenze emerse scrivendo il manuale (da proporre come correzioni): Analyse all disattivato con soli risultati non aggiornati; la nota del motore nomina il motore configurato anche quando si è ripiegato sulle regole; UNISAL mancante ripiega in silenzio; il pannello Layers mostra codici grezzi della salienza; aprire due volte lo stesso progetto duplica le immagini; Event narrative offerto anche nella 2ª ed.; le etichette Given–New in RTL mantengono "(left)/(right)"; Reliability conta contact come mancante senza volti mentre il CSV dice offer; "spiral" mai assegnato; il 4B consigliato da 15 GB (l'etichetta dice 16); la sezione 5 del report non viene mai riempita; cambiare edizione non aggiorna da sola l'immagine aperta; BMP accettato dal backend ma non elencato nell'interfaccia.
 
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione

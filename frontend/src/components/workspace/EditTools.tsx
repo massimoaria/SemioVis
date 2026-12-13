@@ -1,5 +1,6 @@
 import { Eye, Hand, MoveUpRight, BoxSelect } from 'lucide-react'
 import { useStore, type Tool } from '../../store/analysisStore'
+import { HelpButton } from '../help/HelpButton'
 
 const TOOLS: { id: Tool; label: string; hint: string; Icon: typeof Hand }[] = [
   { id: 'look', label: 'Look', hint: 'Look around: scroll to zoom, drag to pan (Esc)', Icon: Hand },
@@ -26,6 +27,7 @@ export function EditTools() {
             <Icon className="w-4 h-4" aria-hidden /> {label}
           </button>
         ))}
+        <HelpButton topic="editor" label="The editor" className="self-center" />
       </div>
       {tool !== 'look' && (
         <div className="rounded-md bg-ink-850/95 border border-ink-600 px-2.5 py-1 text-[12px] text-fg-2">

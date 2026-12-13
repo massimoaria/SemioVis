@@ -6,6 +6,7 @@ import { saveKeys } from '../../lib/secrets'
 import { isTauri } from '../../api/client'
 import type { AppSettings, InterpretationEngine } from '../../types/analysis'
 import { cite, term } from '../../lib/glossary'
+import { HelpButton } from '../help/HelpButton'
 
 const ENGINES: { value: InterpretationEngine; label: string }[] = [
   { value: 'auto', label: 'Best available (local model, then cloud, then rules)' },
@@ -63,7 +64,7 @@ export function SettingsDialog() {
       className="bg-ink-850 text-fg border border-ink-500 rounded-2xl p-0 w-full max-w-xl backdrop:bg-black/60"
     >
       <div className="flex items-center justify-between px-5 py-4 border-b border-ink-600">
-        <h2 id="settings-title" className="m-0 font-serif text-[20px] font-semibold">Settings</h2>
+        <div className="flex items-center gap-2"><h2 id="settings-title" className="m-0 font-serif text-[20px] font-semibold">Settings</h2><HelpButton topic="settings" label="Settings" /></div>
         <button aria-label="Close" onClick={() => setOpen(false)} className="text-fg-3 hover:text-fg"><X className="w-5 h-5" /></button>
       </div>
       <div className="p-5 flex flex-col gap-6 max-h-[70vh] overflow-y-auto">

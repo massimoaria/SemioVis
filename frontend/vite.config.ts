@@ -16,6 +16,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // the user manual is read from ../docs/manual
+    fs: { allow: [path.resolve(__dirname, '..')] },
     proxy: {
       '/health': 'http://localhost:8000',
       '/api': {

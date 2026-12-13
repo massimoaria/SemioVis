@@ -15,6 +15,24 @@ const CorpusView = lazy(() => import('./components/views/CorpusView').then((m) =
 const ReliabilityView = lazy(() => import('./components/views/ReliabilityView').then((m) => ({ default: m.ReliabilityView })))
 const GuideView = lazy(() => import('./components/views/GuideView').then((m) => ({ default: m.GuideView })))
 import { SettingsDialog } from './components/views/SettingsDialog'
+import { HelpPanel } from './components/help/HelpPanel'
+import { useHelp } from './store/helpStore'
+import { currentTopic } from './lib/help'
+
+/** F1, or ⌘? / Ctrl+?, opens the manual where the user is. */
+function useHelpKey() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'F1' || ((e.metaKey || e.ctrlKey) && e.key === '?')) {
+        e.preventDefault()
+        const s = useStore.getState()
+        useHelp.getState().show(currentTopic(s.view, s.tab, s.settingsOpen, Object.keys(s.images).length > 0))
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+}
 
 /** Wait for the backend (the desktop shell starts it), then show the app. */
 function useBackend() {
@@ -54,6 +72,7 @@ function useBackend() {
 export default function App() {
   const { ready, elapsed, error } = useBackend()
   const view = useStore((s) => s.view)
+  useHelpKey()
 
   if (!ready) return <StartupScreen elapsed={isTauri ? elapsed : 0} error={error} />
 
@@ -72,6 +91,7 @@ export default function App() {
         </Suspense>
       </div>
       <SettingsDialog />
+      <HelpPanel />
     </div>
   )
 }

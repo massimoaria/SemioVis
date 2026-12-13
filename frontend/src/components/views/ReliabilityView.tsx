@@ -12,6 +12,7 @@ import { ANALYSIS_SETTINGS, parseProject } from '../../lib/projectFile'
 import { toCsv } from '../../lib/corpus'
 import { useBook } from '../../lib/glossary'
 import { cap, human } from '../../lib/labels'
+import { HelpButton } from '../help/HelpButton'
 
 const TONE: Record<FieldDef['meta'], string> = {
   representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', materiality: 'text-comp', text: 'text-comp',
@@ -119,7 +120,7 @@ export function ReliabilityView() {
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-[1200px] mx-auto px-8 py-8 flex flex-col gap-5">
         <div>
-          <h1 className="m-0 font-serif text-[34px] font-semibold">Reliability</h1>
+          <div className="flex items-center gap-2"><h1 className="m-0 font-serif text-[34px] font-semibold">Reliability</h1><HelpButton topic="reliability" label="Reliability" /></div>
           <p className="m-0 mt-1 text-fg-2 max-w-[780px]">
             How far coders agree on the same images: SemioVis against an analyst, or two or more analysts.
             Save the session as a project, let a second analyst review it, then add their project file here.
