@@ -33,7 +33,7 @@ export interface ImageEntry {
   revised: Partial<Record<Meta, { state: 'running' | 'done' | 'error'; text: string }>>
 }
 
-export type View = 'analyse' | 'corpus' | 'report' | 'models' | 'guide'
+export type View = 'analyse' | 'corpus' | 'reliability' | 'report' | 'models' | 'guide'
 
 /** Stage tool: look around, or draw a participant box / action vector / eyeline. */
 export type Tool = 'look' | 'box' | 'action' | 'eyeline'

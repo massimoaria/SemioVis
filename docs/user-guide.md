@@ -105,6 +105,38 @@ are adopted so that its results stay current.
 A project file is also the way to give a corpus to a second coder: they open
 it, review the labels independently, and save their own copy.
 
+## Reliability
+
+The Reliability view measures how far coders agree on the same images:
+SemioVis against an analyst, or two or more analysts.
+
+1. Analyse and review the corpus, then **Save project**.
+2. Give the file to a second analyst. They open it, confirm or change every
+   label without looking at your review, and save their own project.
+3. In **Reliability**, keep *SemioVis, automatic labels* and *This session*,
+   and **Add a coder's project file** for each other analyst. Files added here
+   are only read for the comparison: they do not enter the session.
+
+Images are matched by their content, or by file name when the content differs.
+If the coders used different analysis settings (edition, grid, coding
+orientation, reading direction) a warning says so.
+
+By default only the labels an analyst **confirmed or changed** count: a field
+left untouched is not a judgement, and counting it would inflate the agreement
+with SemioVis. Tick *Also count labels the analyst did not review* to include
+them.
+
+For each field the table gives the number of images coded by at least two
+coders, the share of agreeing pairs, **Krippendorff's α** with a 95% interval
+and **Cohen's κ** (the mean over pairs when there are more than two coders).
+Social distance and vertical angle are ordinal: they use ordinal α and
+quadratic-weighted κ. Click a field for κ per pair, the cross-tabulation of two
+coders and the list of disagreements; click a disagreement to open the image.
+
+**Export**: the results (one row per field), the codings (one row per image,
+field and coder, to recompute the statistics in R or Python) or both as JSON.
+How the statistics are computed: [theory.md](theory.md#reliability-not-in-the-book).
+
 ## Reports
 
 The **Report** view exports the selected image as:

@@ -234,6 +234,49 @@ the evidence is strong.
 
 ---
 
+## Reliability (not in the book)
+
+Kress & van Leeuwen give no reliability procedure or figures; the module is a
+methodological addition for empirical work (see `tasks/todo.md`, F7).
+
+**Units and fields.** One unit is one image. Fields: representational
+structure, contact (majority gaze over the faces), social distance, vertical
+and horizontal angle, composition, reading path, production technology and
+surface (analysts only: the app gives none). Values are machine codes, the
+same in both editions. A secondary unit is each face, for its gaze: faces are
+matched across coders by box overlap, IoU ≥ 0.5 (*implementation choice*);
+unmatched faces count as missing.
+
+**Which labels count.** The app's coder gives its automatic labels. An
+analyst's label counts only if they confirmed or changed it (*implementation
+choice*, default; a switch includes untouched fields, which then equal the
+automatic label). Contact counts as reviewed when the gaze of every face was.
+
+**Statistics** (`frontend/src/lib/reliability.ts`).
+
+- *Agreement*: agreeing pairs of codes within images over all such pairs.
+- *Cohen's κ* (Cohen 1960) for each pair of coders, over the images both coded;
+  for ordinal fields with quadratic weights over the whole scale (Cohen 1968).
+- *Krippendorff's α* from the coincidence matrix, nominal or ordinal, any
+  number of coders, missing codes allowed (Krippendorff, *Content Analysis*,
+  2004/2018; "Computing Krippendorff's alpha-reliability", 2011). Undefined
+  (shown n/d) when no image has two codes or a single category is used.
+- *95% interval for α*: percentile bootstrap over images, 1,000 resamples,
+  fixed seed (*implementation choice*, following Zapf et al. 2016); not given
+  below 5 images or when α is undefined in more than 10% of resamples.
+- *Readings*: α ≥ 0.800 reliable, 0.667–0.800 tentative conclusions only
+  (Krippendorff); κ bands of Landis & Koch (1977). Conventions, not rules.
+
+**Validation.** The tests reproduce Krippendorff's 2011 example (nominal
+α = 0.743, ordinal 0.815) and `irr::kappa2` (unweighted and squared weights).
+On a session of 6 images and 3 coders, κ matched `irr::kappa2` and α matched an
+independent implementation of the coincidence-matrix formula on every field.
+`irr::kripp.alpha` gave slightly different α with three coders (e.g. 0.663
+instead of 0.673, which a hand computation confirms), and returns 1 where α is
+undefined.
+
+---
+
 ## Not implemented
 
 - **Ch. 8, *The third dimension*** (sculpture, three-dimensional space).

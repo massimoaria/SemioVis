@@ -16,6 +16,8 @@ a report or a dataset.
   which labels you set.
 - **Corpus work**: add whole folders, analyse in batch, compare images, export
   CSV/JSON for R or Python, save projects to share with a second coder.
+- **Reliability**: agreement between SemioVis and an analyst, or between
+  analysts, with Krippendorff's α and Cohen's κ per field.
 - **Transparent rules**: each label follows a stated rule with page references
   for both editions ([docs/theory.md](docs/theory.md)).
 

@@ -4,9 +4,19 @@ import type { Meta, RepresentationalResult } from '../types/analysis'
 import { applyComp, applyInt, applyRep } from './review'
 import type { RepEdits } from './editor'
 
+/**
+ * What effective() needs from an image: its automatic results and the
+ * analyst's review. Both a session image and an image of a saved project fit.
+ */
+export interface Reviewable {
+  runs: Partial<Record<Meta, { result: unknown } | undefined>>
+  overrides: ImageEntry['overrides']
+  repEdits: ImageEntry['repEdits']
+}
+
 /** Automatic result with the analyst's changes applied. */
-export function effective(e: ImageEntry, meta: Meta) {
-  const r = e.runs[meta].result
+export function effective(e: Reviewable, meta: Meta) {
+  const r = e.runs[meta]?.result
   if (!r) return null
   switch (meta) {
     case 'representational': return applyRep(withEdits(r as RepresentationalResult, e.repEdits), e.overrides)

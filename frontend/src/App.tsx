@@ -12,6 +12,7 @@ import { Workspace } from './components/workspace/Workspace'
 const ReportView = lazy(() => import('./components/views/ReportView').then((m) => ({ default: m.ReportView })))
 const ModelsView = lazy(() => import('./components/views/ModelsView').then((m) => ({ default: m.ModelsView })))
 const CorpusView = lazy(() => import('./components/views/CorpusView').then((m) => ({ default: m.CorpusView })))
+const ReliabilityView = lazy(() => import('./components/views/ReliabilityView').then((m) => ({ default: m.ReliabilityView })))
 const GuideView = lazy(() => import('./components/views/GuideView').then((m) => ({ default: m.GuideView })))
 import { SettingsDialog } from './components/views/SettingsDialog'
 
@@ -64,6 +65,7 @@ export default function App() {
         {view === 'analyse' && <Workspace />}
         <Suspense fallback={null}>
           {view === 'corpus' && <CorpusView />}
+          {view === 'reliability' && <ReliabilityView />}
           {view === 'report' && <ReportView />}
           {view === 'models' && <ModelsView />}
           {view === 'guide' && <GuideView />}

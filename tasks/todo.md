@@ -139,6 +139,68 @@ Principio: funzioni pure (geometria su rilevamenti già fatti) in `core/heuristi
 - [x] Release v2.0.0 in bozza: tag `v2.0.0` (8451cae), CI verde, DMG macOS arm64 (336 MB) e setup Windows x64 (253 MB) allegati, note di rilascio scritte. Senza firma del codice e senza updater
 - [x] Release v2.0.0 pubblicata il 13/12/2026 (Latest): https://github.com/massimoaria/SemioVis/releases/tag/v2.0.0
 
+### F7 — Modulo di affidabilità (κ / α) — approvato il 13/12/2026 (default: solo campi rivisti; vista Reliability; solo export)
+
+**Obiettivo.** Misurare quanto concordano le etichette (a) tra l'app e l'analista e (b) tra due o più analisti che codificano le stesse immagini. Il libro non dà stime di affidabilità: è un'aggiunta metodologica (vedi tabella "Approcci successivi al libro", riga 1). Tutto nel frontend, in TypeScript puro e senza nuove dipendenze: le statistiche sono poche righe e così sono verificabili con vitest.
+
+**Unità e campi codificati** (un'unità = un'immagine; valori = codici macchina, indipendenti dall'edizione):
+
+| Campo | Valori | Livello |
+|---|---|---|
+| `rep.structure` | narrative:… / conceptual:… (11) | nominale |
+| `int.contact` | demand / offer (maggioranza dei volti; assente se non ci sono volti) | nominale |
+| `int.distance` | intimate … very_public | ordinale |
+| `int.vertical` | high / eye_level / low | ordinale |
+| `int.horizontal` | frontal / oblique | nominale |
+| `comp.structure` | centred:… / polarized:… (6) | nominale |
+| `comp.path` | 7 forme | nominale |
+| `mat.technology` | hand / recording / synthesizing | nominale |
+| `mat.surface` | solo analista↔analista (nessun valore automatico) | nominale |
+
+Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con abbinamento dei volti tra codificatori per IoU ≥ 0,5 del riquadro (soglia: scelta implementativa). Volti senza abbinamento → dato mancante.
+
+**Statistiche**
+- Accordo percentuale osservato.
+- κ di Cohen per ogni coppia di codificatori (Cohen 1960); κ pesato quadratico per i campi ordinali.
+- α di Krippendorff, nominale e ordinale, per 2+ codificatori con dati mancanti (Krippendorff, *Content Analysis*, 4ª ed. 2018; Krippendorff 2011), con intervallo bootstrap percentile al 95% ricampionando le immagini (1000 ricampionamenti, seme fisso: scelta implementativa, come Zapf et al. 2016).
+- Soglie di lettura mostrate come convenzioni, non come regole: α ≥ 0,800 affidabile, 0,667–0,800 conclusioni provvisorie (Krippendorff); bande di Landis & Koch 1977 per κ. Le citazioni vanno verificate prima di entrare nei testi.
+- Casi limite: un solo valore osservato (α/κ non definiti → "n/d" con spiegazione), meno di 2 unità comparabili, campo mai rivisto.
+
+**Quali etichette contano (decisione proposta).** Un campo non toccato dall'analista vale come l'etichetta automatica, e questo gonfierebbe l'accordo app↔analista. Default: solo i campi **rivisti** (confermati o cambiati) per il confronto app↔analista; tra analisti, solo le unità riviste da entrambi. Interruttore "includi anche i campi non rivisti" per chi vuole il quadro completo.
+
+**Codificatori e abbinamento delle immagini**
+- I codificatori sono: la sessione corrente, uno o più file `.semiovis.json` caricati **solo per il confronto** (non entrano nella sessione), e l'app come pseudo-codificatore (etichette automatiche).
+- Abbinamento delle immagini: SHA-256 dei byte salvati; se manca, nome del file; le non abbinate sono elencate. Avviso se le impostazioni d'analisi dei progetti differiscono (edizione, griglia, orientamento di codifica, direzione di lettura).
+
+**Passi**
+- [x] `lib/effective.ts`: `effective()` accetta il sottoinsieme `{ runs, overrides, repEdits }`, così vale sia per le immagini della sessione sia per quelle di un progetto caricato
+- [x] `lib/coding.ts`: estrazione delle etichette per campo da un'immagine (automatiche ed effettive, stato rivisto/non rivisto), abbinamento dei volti per IoU
+- [x] `lib/reliability.ts`: accordo %, κ (anche pesato), α nominale/ordinale, bootstrap con PRNG a seme; matrice di confusione per coppia
+- [x] `lib/reliability.test.ts` (+ `coders.test.ts`): valori di riferimento noti (esempio di Krippendorff 2011 con dati mancanti e i suoi α nominale/ordinale; esempio classico per κ), casi limite, invarianza all'ordine dei codificatori
+- [x] `lib/coders.ts` (al posto di toccare projectFile/project): caricare un progetto come codificatore senza aggiungerlo alla sessione; hash delle immagini (anche per quelle della sessione)
+- [x] Vista **Reliability** (nuova voce nel Rail): elenco codificatori (aggiungi file, rinomina, rimuovi), interruttore rivisti/tutti, tabella per campo (n unità, % accordo, α con IC, κ medio), matrice dei κ a coppie, matrice di confusione al clic, elenco delle discordanze con salto all'immagine nella vista Analyse
+- [x] Export: CSV dei risultati per campo, CSV lungo unità×campo×codificatore (per rifare i calcoli in R, es. `irr`/`krippendorffsalpha`), JSON
+- Sezione facoltativa nel report HTML/PDF del corpus? → **rimandata**: solo export nella prima versione
+- [x] `docs/theory.md` (sezione "Reliability": formule, livelli, soglie, scelte implementative) e `docs/user-guide.md` (flusso di doppia codifica: salva progetto → secondo analista rivede → carica entrambi)
+- [x] Verifica: vitest, tsc, build; prova nel browser con due progetti costruiti dalle immagini di `tests/fixtures/annotated` (uno con le annotazioni di riferimento come "analista"), confronto dei numeri con R (`irr::kappa2`, `irr::kripp.alpha`) sullo stesso CSV
+- [x] Note Obsidian e commit su `v2`
+
+**Risultati (13/12/2026)**
+- vitest 40 (24 nuovi), tsc, build, pytest 156, ruff puliti; eval 47/60 invariato
+- Test: esempio di Krippendorff 2011 (α nominale 0,743, ordinale 0,815) e `irr::kappa2` (non pesato e quadratico) riprodotti
+- Prova nel browser: 6 immagini annotate, 3 codificatori (app, sessione rivista con le annotazioni, progetto del secondo analista con discordanze volute caricato dal pulsante); abbinamento per hash su 6/6; dettaglio con κ a coppie, tabella incrociata, discordanze con salto all'immagine; nessun errore in console
+- Confronto con R sullo stesso CSV delle codifiche: κ uguale a `irr::kappa2` su tutti i campi; α uguale a un'implementazione indipendente della formula della matrice delle coincidenze su tutti i campi. `irr::kripp.alpha` dà valori un po' diversi con tre codificatori (0,663 invece di 0,673, confermato a mano) e 1 dove α non è definito
+- Limiti: controllo con il pacchetto Python `krippendorff` non fatto; nessuna sezione nel report (solo export); non provato nell'app desktop installata
+
+**Fuori da questa fase**
+- Stabilità dell'LLM su più esecuzioni: l'LLM produce solo testo, non etichette, quindi non c'è nulla da misurare oggi.
+- Accordo su partecipanti e vettori disegnati (unità geometriche): metrica diversa, da valutare dopo.
+
+**Da decidere con il proprietario**
+1. Default "solo campi rivisti" (proposto) o tutti?
+2. Vista dedicata nel Rail (proposta) o scheda dentro Corpus?
+3. Basta l'export o serve già una sezione nel report?
+
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
 - Colori fissi: ambra = rappresentazionale, azzurro = interattiva, viola = compositiva (livelli, chip, report)
