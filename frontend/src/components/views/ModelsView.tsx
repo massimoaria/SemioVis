@@ -4,7 +4,7 @@ import { apiClient } from '../../api/client'
 import { errorText } from '../../lib/runner'
 import { HelpButton } from '../help/HelpButton'
 import { bookTerm } from '../../i18n/terms'
-import { num, t } from '../../i18n'
+import { num, t, tk } from '../../i18n'
 
 interface LlmStatus {
   state: 'idle' | 'downloading' | 'starting' | 'ready' | 'error'
@@ -80,7 +80,7 @@ export function ModelsView() {
                   <div key={v.id} className="flex flex-wrap items-center gap-3 border-t border-ink-600 pt-3">
                     <div className="flex-1 min-w-[220px]">
                       <div className="font-medium">
-                        {v.label}
+                        {tk(`models.variant.${v.id}`, v.label)}
                         {v.id === s.recommended && <span className="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-ok/15 text-ok">{t('models.recommended')}</span>}
                       </div>
                       <div className="text-fg-3 text-[12px]">{gb(v.size)} · {t('models.licence')}{s.selected === v.id ? ` · ${t('models.inUse')}` : ''}</div>

@@ -173,8 +173,8 @@ del modello (*Non attivo*, *Download in corso*, *Avvio*, *Pronto* o
 
 | Variante | Download | Uso |
 |---|---|---|
-| **Qwen3.5 4B (best quality, 16 GB RAM recommended)** | 3,4 GB | Testi migliori; richiede più memoria |
-| **Qwen3.5 2B (faster, for 8 GB RAM)** | 1,9 GB | Più veloce, per computer con meno memoria |
+| **Qwen3.5 4B (qualità migliore, consigliati 16 GB di RAM)** | 3,4 GB | Testi migliori; richiede più memoria |
+| **Qwen3.5 2B (più veloce, per 8 GB di RAM)** | 1,9 GB | Più veloce, per computer con meno memoria |
 
 La variante adatta al tuo computer è contrassegnata *consigliato qui*: il
 modello 4B sui computer con 16 GB di memoria o più, il modello 2B sotto

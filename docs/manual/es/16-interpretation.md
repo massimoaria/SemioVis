@@ -172,8 +172,8 @@ cuánta memoria tiene el ordenador. Se ofrecen dos variantes:
 
 | Variante | Descarga | Uso |
 |---|---|---|
-| **Qwen3.5 4B (best quality, 16 GB RAM recommended)** | 3,4 GB | Textos mejores; necesita más memoria |
-| **Qwen3.5 2B (faster, for 8 GB RAM)** | 1,9 GB | Más rápida, para ordenadores con menos memoria |
+| **Qwen3.5 4B (mejor calidad, se recomiendan 16 GB de RAM)** | 3,4 GB | Textos mejores; necesita más memoria |
+| **Qwen3.5 2B (más rápido, para 8 GB de RAM)** | 1,9 GB | Más rápida, para ordenadores con menos memoria |
 
 La variante adecuada para tu ordenador está marcada *recomendado aquí*: el
 modelo 4B en ordenadores con 16 GB de memoria o más, el modelo 2B por

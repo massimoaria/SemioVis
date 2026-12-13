@@ -177,8 +177,8 @@ proposées :
 
 | Variante | Téléchargement | Usage |
 |---|---|---|
-| **Qwen3.5 4B (best quality, 16 GB RAM recommended)** | 3,4 Go | Meilleurs textes ; nécessite plus de mémoire |
-| **Qwen3.5 2B (faster, for 8 GB RAM)** | 1,9 Go | Plus rapide, pour les ordinateurs disposant de moins de mémoire |
+| **Qwen3.5 4B (meilleure qualité, 16 Go de RAM recommandés)** | 3,4 Go | Meilleurs textes ; nécessite plus de mémoire |
+| **Qwen3.5 2B (plus rapide, pour 8 Go de RAM)** | 1,9 Go | Plus rapide, pour les ordinateurs disposant de moins de mémoire |
 
 La variante adaptée à votre ordinateur est marquée *recommandé ici* : le
 modèle 4B sur les ordinateurs dotés de 16 Go de mémoire ou plus, le modèle

@@ -333,34 +333,43 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 - [x] `src/i18n/`: un catalogo per area con le quattro lingue affiancate (`defineMessages`): una chiave mancante o in più è un errore di `tsc`; termini del libro in `i18n/terms.ts` (una riga per termine, righe `@3rd`). Convenzioni in `docs/i18n/README.md`.
 - [x] `t(key, params)` con segnaposto e plurali (`Intl.PluralRules`); numeri e date con `Intl` nella lingua scelta (κ = 0,72 in italiano).
 - [x] `settings.language` nello store e in Settings; cambia lingua senza riavviare.
-- [ ] Sostituire ogni testo fisso dei componenti (circa 40 componenti, 700–900 stringhe) con `t()`.
-- [ ] Etichette dei codici (`label(code, edition, lang)`): una tabella per lingua ed edizione, che sostituisce le mappe attuali (review.ts, settingsLabels.ts, glossary.ts).
-- [ ] Glossario: definizioni nelle quattro lingue; i numeri di pagina restano quelli del libro (edizione inglese).
+- [x] Sostituire ogni testo fisso dei componenti (circa 40 componenti, 700–900 stringhe) con `t()`.
+- [x] Etichette dei codici (`label(code, edition, lang)`): una tabella per lingua ed edizione, che sostituisce le mappe attuali (review.ts, settingsLabels.ts, glossary.ts).
+- [x] Glossario: definizioni nelle quattro lingue; i numeri di pagina restano quelli del libro (edizione inglese).
 
 **Backend.**
-- [ ] `language` nelle impostazioni inviate al backend. **Non** nel `settingsKey`: la lingua cambia solo il testo dell'interpretazione, non le etichette; i risultati portano `interpretation_language` e al cambio di lingua si riscrive solo l'interpretazione (così i progetti 2.2 non risultano tutti da rianalizzare).
-- [ ] Interpretazione a regole (`local_interpretation.py`): modelli di frase per lingua, non traduzione parola per parola (accordi e ordine delle parole).
-- [ ] Interpretazione con modelli linguistici (locale e cloud): il prompt chiede la lingua scelta.
-- [ ] Report PDF, DOCX e HTML: titoli, didascalie, tabelle e figure di riferimento nella lingua scelta.
-- [ ] Messaggi d'errore del backend mostrati all'utente.
+- [x] `language` nelle impostazioni inviate al backend. **Non** nel `settingsKey`: la lingua cambia solo il testo dell'interpretazione, non le etichette; i risultati portano `interpretation_language` e al cambio di lingua si riscrive solo l'interpretazione (così i progetti 2.2 non risultano tutti da rianalizzare).
+- [x] Interpretazione a regole (`local_interpretation.py`): modelli di frase per lingua, non traduzione parola per parola (accordi e ordine delle parole).
+- [x] Interpretazione con modelli linguistici (locale e cloud): il prompt chiede la lingua scelta.
+- [x] Report PDF, DOCX e HTML: titoli, didascalie, tabelle e figure di riferimento nella lingua scelta.
+- [x] Messaggi d'errore del backend mostrati all'utente.
 
 **Terminologia di Kress & van Leeuwen (il punto delicato).**
-- [ ] Un lessico per lingua (`docs/i18n/terminology.md`): ogni termine con la resa proposta e la fonte, se esiste una traduzione accademica in uso. Dove non c'è una resa consolidata lo dico, non la invento come se lo fosse.
-- [ ] Nell'interfaccia il termine tradotto, con l'originale inglese nel glossario e nel suggerimento al passaggio del mouse (es. *Ideale–Reale* → "Ideal–Real").
+- [x] Un lessico per lingua (`docs/i18n/terminology.md`): ogni termine con la resa proposta e la fonte, se esiste una traduzione accademica in uso. Dove non c'è una resa consolidata lo dico, non la invento come se lo fosse.
+- [x] Nell'interfaccia il termine tradotto, con l'originale inglese nel glossario e nel suggerimento al passaggio del mouse (es. *Ideale–Reale* → "Ideal–Real").
 - [ ] Revisione: l'italiano lo rivedi tu; francese e spagnolo hanno bisogno di un revisore madrelingua del settore prima della release.
 
 **Manuale (deciso: si traduce).**
-- [ ] `docs/manual/<lang>/` con gli stessi file e gli stessi ancoraggi (`{#id}`) dell'inglese, così i pulsanti ? funzionano in ogni lingua; un test verifica che ogni lingua abbia tutte le sezioni.
-- [ ] Il glossario generato (`19-glossary.md`) esce in ogni lingua dal glossario tradotto.
+- [x] `docs/manual/<lang>/` con gli stessi file e gli stessi ancoraggi (`{#id}`) dell'inglese, così i pulsanti ? funzionano in ogni lingua; un test verifica che ogni lingua abbia tutte le sezioni.
+- [x] Il glossario generato (`19-glossary.md`) esce in ogni lingua dal glossario tradotto.
 - [ ] Schermate con l'interfaccia nella lingua del manuale (22 per lingua), con lo stesso progetto di esempio.
 - [ ] Un PDF per lingua (`SemioVis_Manual_<versione>_<lang>.pdf`), allegati alla release.
 
 **Controlli.**
-- [ ] Test: stesse chiavi e stessi segnaposto in tutte le lingue; nessun testo inglese rimasto nei componenti (controllo sui testi JSX).
-- [ ] Test backend: interpretazione a regole e report in ciascuna lingua, nessuna frase vuota.
-- [ ] Verifica nel browser in tutte e quattro le lingue: testi lunghi (italiano, francese e spagnolo sono il 15–30% più lunghi) nelle larghezze fisse dell'inspector e dei pulsanti.
+- [x] Test: stesse chiavi e stessi segnaposto in tutte le lingue; nessun testo inglese rimasto nei componenti (controllo sui testi JSX).
+- [x] Test backend: interpretazione a regole e report in ciascuna lingua, nessuna frase vuota.
+- [~] Verifica nel browser in tutte e quattro le lingue: testi lunghi (italiano, francese e spagnolo sono il 15–30% più lunghi) nelle larghezze fisse dell'inspector e dei pulsanti.
 
 **Ordine.** 1) infrastruttura + lessico + italiano su tutta l'interfaccia; 2) backend in italiano (testo a regole, report); 3) francese e spagnolo; 4) manuale nelle tre lingue con schermate e PDF. Esce in una 2.3.0.
+
+**Risultati (fin qui, ramo `i18n`).** Commit 0919bb4, 8772933, c3eddc5, f804da2, 85399ff.
+- Interfaccia: 6 cataloghi (≈700 chiavi per lingua), 132 termini del libro + 80 classi COCO; il cambio di lingua riscrive le interpretazioni senza rianalizzare.
+- Backend: testo a regole, report (PDF/DOCX/HTML) e figure in quattro lingue; inglese identico byte per byte (1.760 testi confrontati); figure dei report con un font che ha gli accenti (Bitstream Vera, incluso in reportlab).
+- Manuale: 18 capitoli × 3 lingue (≈35.000 parole per lingua), stessi id delle sezioni (test), glossario generato per lingua; `build_pdf.sh <lang>`.
+- Spagnolo uniformato al "tú"; suffisso dei vettori disegnati senza accordo di genere ("disegnato da te").
+- Controlli: pytest 220, vitest 73, eval 81%, ruff, tsc, build.
+- Da fare: schermate tradotte (in corso), tre PDF, verifica larghezze nel browser, revisioni madrelingua (proprietario), 2.3.0 su richiesta.
+- Decisioni aperte: lessico italiano (Reagente, Meta, incorniciatura, aumento); "Sguardo"/"Mirada" come nome dello strumento e del campo; nomi delle varianti Qwen solo in inglese (backend).
 
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
