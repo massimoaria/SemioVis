@@ -32,7 +32,7 @@ export const common = defineMessages({
     'common.dismiss': 'Masquer',
     'common.running': 'en cours',
     'common.failed': 'échec',
-    'common.help': 'Aide : {topic}',
+    'common.help': 'Aide\u00a0: {topic}',
     'common.none': '—',
   },
   es: {

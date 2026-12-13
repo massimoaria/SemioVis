@@ -6,6 +6,9 @@ import { useStore, LAYERS, type ImageEntry, type LayerId } from '../../store/ana
 import { editRep, effective } from '../../lib/runner'
 import { addParticipant, addVector, isProcess } from '../../lib/editor'
 import { EditTools } from './EditTools'
+import { num, t } from '../../i18n'
+import { bookTerm } from '../../i18n/terms'
+import { cap } from '../../lib/labels'
 import type {
   CompositionalResult, InteractiveResult, Meta, RepresentationalResult,
 } from '../../types/analysis'
@@ -192,7 +195,7 @@ export function ImageStage({ entry }: Props) {
   const above = (y: number) => (Y(y) < 28 * k ? Y(y) + 4 * k : Y(y) - 26 * k)
 
   return (
-    <div ref={wrap} className="absolute inset-0" aria-label={`${entry.meta.filename} with semiotic overlays`} role="img">
+    <div ref={wrap} className="absolute inset-0" aria-label={t('workspace.stage.label', { name: entry.meta.filename })} role="img">
       {W > 0 && (
         <Stage
           ref={stageRef}
@@ -222,7 +225,7 @@ export function ImageStage({ entry }: Props) {
                     const [r, c] = z.zone_id.split('_').map(Number)
                     // "Margin" alone is the backend's filler for unlabelled zones; in a
                     // centred image the other zones are margins anyway.
-                    const label = z.semiotic_label.split(' / ').filter((l) => l !== 'Margin').join(' · ')
+                    const label = z.semiotic_label.split(' / ').filter((l) => l !== 'Margin').map((l) => bookTerm(l)).join(' · ')
                     const hot = hover?.kind === 'zone' && hover.index === i
                     return (
                       <Group key={z.zone_id}>
@@ -273,7 +276,7 @@ export function ImageStage({ entry }: Props) {
                           opacity={strong ? 1 : 0.7}
                         />
                         {(strong || rep.participants.length <= 6) &&
-                          chip(X(x1), above(y1), roles.length ? `${p.label} · ${roles.join(', ')}` : p.label,
+                          chip(X(x1), above(y1), roles.length ? `${p.label} · ${roles.map((r) => bookTerm(r)).join(', ')}` : p.label,
                             strong ? AMBER : 'rgba(20,21,24,0.85)', strong ? INK : '#F6C27E')}
                       </Group>
                     )
@@ -322,7 +325,7 @@ export function ImageStage({ entry }: Props) {
                           />
                         )}
                         {chip(X(x1), above(y1),
-                          `${demand ? 'Demand' : 'Offer'} · ${Math.round(Math.abs(f.pan_angle))}°`,
+                          `${cap(bookTerm(demand ? 'demand' : 'offer'))} · ${num(Math.round(Math.abs(f.pan_angle)))}°`,
                           demand ? SKY : '#3A3C42', demand ? INK : '#ECECEE')}
                       </Group>
                     )
@@ -382,13 +385,13 @@ export function ImageStage({ entry }: Props) {
       {tab === 'representational' && rep && <EditTools />}
       {img && (
         <button className="btn absolute top-3 right-3 min-h-[30px] px-2.5 bg-ink-850/90" onClick={savePng}
-          title="The image at full size with the overlays now visible">
+          title={t('workspace.stage.pngTitle')}>
           <Download className="w-4 h-4" /> PNG
         </button>
       )}
       {view.zoom > 1 && (
         <div className="absolute bottom-3 right-3 rounded-md bg-ink-850/90 px-2 py-1 text-[11px] text-fg-2">
-          {Math.round(view.zoom * 100)}% · double-click to fit
+          {t('workspace.stage.zoom', { zoom: num(Math.round(view.zoom * 100)) })}
         </div>
       )}
     </div>

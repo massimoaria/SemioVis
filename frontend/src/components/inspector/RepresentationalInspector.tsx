@@ -5,7 +5,10 @@ import { discardEdits, editRep, effective } from '../../lib/runner'
 import { withEdits } from '../../lib/effective'
 import { repStructureOptions, repStructure } from '../../lib/review'
 import { useBook } from '../../lib/glossary'
-import { human } from '../../lib/labels'
+import { cap, human } from '../../lib/labels'
+import { num, t, tk } from '../../i18n'
+import { bookTerm, bookTermEn } from '../../i18n/terms'
+import { enTitle } from '../../lib/review'
 import {
   ROLES, describeEdits, isProcess, kindOf, removeParticipant, removeVector, setKind, setRoles,
   updateParticipant, type Kind,
@@ -14,7 +17,12 @@ import type { Participant, RepresentationalResult } from '../../types/analysis'
 import { ReviewField } from './ReviewField'
 import { InterpretationCard } from './InterpretationCard'
 
-const SOURCE: Record<string, string> = { limb: 'Action', gaze: 'Eyeline', line: 'Line between participants' }
+/** How a process vector was found, in words. "eyeline" is a book term (missing terms fall back to English). */
+const sourceLabel = (s: string) =>
+  s === 'limb' ? t('inspector.vec.limb') : s === 'gaze' ? cap(bookTerm('eyeline')) : t('inspector.vec.line', { participants: bookTerm('participants') })
+
+/** A role chip: the book term, its English original in the tooltip. */
+const roleTitle = (role: string) => enTitle(bookTerm(role), bookTermEn(role))
 
 export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
   const auto = entry.runs.representational.result!
@@ -30,44 +38,43 @@ export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
   const parts = r.participants
     .map((p, i) => ({ p, i }))
     .sort((a, b) => Number(b.p.is_human || b.p.is_animal) - Number(a.p.is_human || a.p.is_animal) || b.p.confidence - a.p.confidence)
-  const name = (i: number | null | undefined) => (i == null ? 'nobody' : r.participants[i]?.label ?? '?')
+  const name = (i: number | null | undefined) => (i == null ? t('inspector.rep.nobody') : r.participants[i]?.label ?? '?')
 
   return (
     <>
       <ReviewField
-        entry={entry} field="rep.structure" label="Structure" headline
+        entry={entry} field="rep.structure" label={t('inspector.structure')} headline
         auto={repStructure(withEdits(auto, edits))} options={repStructureOptions(ed)}
-        autoStatus={edits ? 'From your edits' : undefined}
-        autoName={edits ? 'Label from your edits' : undefined}
+        autoStatus={edits ? t('inspector.rep.fromEdits') : undefined}
+        autoName={edits ? t('inspector.rep.labelFromEdits') : undefined}
       />
 
       {edits ? (
         <div className="rounded-lg border border-rep/50 bg-rep-soft px-3 py-2 flex items-start gap-2">
           <div className="flex-1 text-[12px] leading-snug">
-            <div className="text-rep-text font-semibold">Edited by you</div>
+            <div className="text-rep-text font-semibold">{t('inspector.rep.edited')}</div>
             <div className="text-fg-2">
               {describeEdits(edits, auto)}.{' '}
-              {edits.state === 'running' ? 'Recomputing the structure…'
-                : edits.state === 'error' ? 'The structure could not be recomputed; edit again to retry.'
-                  : 'Structure and roles follow your edits.'}
+              {edits.state === 'running' ? t('inspector.rep.recomputing')
+                : edits.state === 'error' ? t('inspector.rep.recomputeFailed')
+                  : t('inspector.rep.follows')}
             </div>
           </div>
           <button className="btn min-h-[28px] px-2 text-[12px]" onClick={() => { setOpen(null); discardEdits(id) }}
-            title="Back to the automatic participants and vectors">
-            <RotateCcw className="w-3.5 h-3.5" /> Discard
+            title={t('inspector.rep.discardTitle', { participants: bookTerm('participants'), vectors: bookTerm('vectors') })}>
+            <RotateCcw className="w-3.5 h-3.5" /> {t('inspector.rep.discard')}
           </button>
         </div>
       ) : (
         <p className="m-0 text-fg-3 text-[12px]">
-          Missing a participant or a vector? Draw it on the image with the tools at the top left;
-          the structure is recomputed from your version.{' '}
-          <button className="underline hover:text-fg" onClick={() => setTool('box')}>Start</button>
+          {t('inspector.rep.missing', { participant: bookTerm('participant'), vector: bookTerm('vector') })}{' '}
+          <button className="underline hover:text-fg" onClick={() => setTool('box')}>{t('inspector.rep.start')}</button>
         </p>
       )}
 
       <section className="card flex flex-col gap-2.5">
-        <h2 className="m-0 text-[13px] font-semibold">Participants <span className="text-fg-3 font-normal">({r.participants.length})</span></h2>
-        {parts.length === 0 && <div className="text-fg-3">No participants detected.</div>}
+        <h2 className="m-0 text-[13px] font-semibold">{cap(bookTerm('participants'))} <span className="text-fg-3 font-normal">({num(r.participants.length)})</span></h2>
+        {parts.length === 0 && <div className="text-fg-3">{t('inspector.rep.noParticipants', { participants: bookTerm('participants') })}</div>}
         <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
           {parts.map(({ p, i }) => (
             <li
@@ -78,16 +85,16 @@ export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
               <div className="flex items-center gap-2">
                 <span className="flex-1 min-w-0 truncate">
                   {p.label}{' '}
-                  <span className="text-fg-3">{p.added ? 'added by you' : `${Math.round(p.confidence * 100)}%`}</span>
+                  <span className="text-fg-3">{p.added ? t('inspector.rep.addedByYou') : t('inspector.pct', { n: num(Math.round(p.confidence * 100)) })}</span>
                 </span>
                 {(p.roles ?? []).map((role) => (
-                  <span key={role} className="px-2 py-0.5 rounded-full bg-rep-soft text-rep-text font-semibold text-[12px]">{role}</span>
+                  <span key={role} title={roleTitle(role)} className="px-2 py-0.5 rounded-full bg-rep-soft text-rep-text font-semibold text-[12px]">{bookTerm(role)}</span>
                 ))}
-                <button aria-label={`Edit ${p.label}`} aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}
+                <button aria-label={t('inspector.rep.edit', { name: p.label })} aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}
                   onFocus={() => setHover({ kind: 'participant', index: i })} className="p-1 text-fg-3 hover:text-fg">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
-                <button aria-label={`Remove ${p.label}`} className="p-1 text-fg-3 hover:text-bad"
+                <button aria-label={t('inspector.rep.remove', { name: p.label })} className="p-1 text-fg-3 hover:text-bad"
                   onClick={() => { setOpen(null); setHover(null); void editRep(id, (e) => removeParticipant(e, i)) }}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -99,25 +106,25 @@ export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
       </section>
 
       <section className="card flex flex-col gap-2">
-        <h2 className="m-0 text-[13px] font-semibold">Vectors</h2>
-        {process.length === 0 && <div className="text-fg-3">No vector links the participants: a sign of a conceptual image{cite('no_vector')}.</div>}
+        <h2 className="m-0 text-[13px] font-semibold">{cap(bookTerm('vectors'))}</h2>
+        {process.length === 0 && <div className="text-fg-3">{t('inspector.rep.noVector', { vector: bookTerm('vector'), participants: bookTerm('participants'), conceptual: bookTerm('conceptual'), cite: cite('no_vector') })}</div>}
         <ul className="m-0 p-0 list-none flex flex-col gap-1">
             {process.map(({ v, i }) => (
               <li key={i} className="flex items-center gap-2 rounded px-1 -mx-1 hover:bg-ink-700"
                 onMouseEnter={() => setHover({ kind: 'vector', index: i })} onMouseLeave={() => setHover(null)}>
                 <span className="flex-1 min-w-0 truncate">
-                  <span className="text-fg-3">{SOURCE[v.source ?? 'line']}{v.drawn ? ' (yours)' : ''}: </span>
+                  <span className="text-fg-3">{t('inspector.colon', { label: `${sourceLabel(v.source ?? 'line')}${v.drawn ? t('inspector.rep.yours') : ''}` })} </span>
                   {name(v.from_participant)} → {name(v.to_participant)}
                 </span>
-                <button aria-label="Remove this vector" className="p-1 text-fg-3 hover:text-bad"
+                <button aria-label={t('inspector.rep.removeVector', { vector: bookTerm('vector') })} className="p-1 text-fg-3 hover:text-bad"
                   onClick={() => { setHover(null); void editRep(id, (e) => removeVector(e, i)) }}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </li>
             ))}
           </ul>
-        <div className="flex justify-between"><span className="text-fg-3">Other diagonal lines</span><span>{r.vectors.length - process.length}</span></div>
-        <div className="flex justify-between"><span className="text-fg-3">Dominant direction</span><span className="capitalize">{human(r.dominant_direction)}</span></div>
+        <div className="flex justify-between"><span className="text-fg-3">{t('inspector.rep.otherLines')}</span><span>{num(r.vectors.length - process.length)}</span></div>
+        <div className="flex justify-between"><span className="text-fg-3">{t('inspector.rep.direction')}</span><span className="capitalize">{r.dominant_direction ? tk(`inspector.dir.${r.dominant_direction}`, human(r.dominant_direction)) : human(r.dominant_direction)}</span></div>
       </section>
 
       <InterpretationCard entry={entry} meta="representational" />
@@ -139,33 +146,33 @@ function ParticipantEditor({ id, index, p }: { id: string; index: number; p: Par
   return (
     <div className="mt-2 mb-1 flex flex-col gap-2 pl-1">
       <div className="grid grid-cols-[1fr_auto] gap-2">
-        <label className="sr-only" htmlFor={`pl-${index}`}>Name</label>
+        <label className="sr-only" htmlFor={`pl-${index}`}>{t('inspector.rep.name')}</label>
         <input id={`pl-${index}`} className="field" value={label} autoFocus
           onChange={(e) => setLabel(e.target.value)} onBlur={commitLabel}
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()} />
-        <label className="sr-only" htmlFor={`pk-${index}`}>Kind</label>
+        <label className="sr-only" htmlFor={`pk-${index}`}>{t('inspector.rep.kind')}</label>
         <select id={`pk-${index}`} className="field" value={kindOf(p)}
           onChange={(e) => void editRep(id, (ed) => setKind(ed, index, e.target.value as Kind))}>
-          <option value="human">Person</option>
-          <option value="animal">Animal</option>
-          <option value="object">Object</option>
+          <option value="human">{t('inspector.kind.human')}</option>
+          <option value="animal">{t('inspector.kind.animal')}</option>
+          <option value="object">{t('inspector.kind.object')}</option>
         </select>
       </div>
       <fieldset className="m-0 p-0 border-0 flex flex-wrap gap-1.5">
         <legend className="text-fg-3 text-[12px] mb-1">
-          Roles {p.roles_by_analyst ? '(set by you)' : '(from the vectors)'}
+          {p.roles_by_analyst ? t('inspector.rep.rolesByYou') : t('inspector.rep.rolesFromVectors', { vectors: bookTerm('vectors') })}
         </legend>
         {ROLES.map((role) => (
-          <button key={role} type="button" aria-pressed={roles.includes(role)} onClick={() => toggle(role)}
+          <button key={role} type="button" title={roleTitle(role)} aria-pressed={roles.includes(role)} onClick={() => toggle(role)}
             className={`px-2 py-0.5 rounded-full text-[12px] border ${roles.includes(role)
               ? 'bg-rep text-ink-900 border-rep font-semibold' : 'border-ink-500 text-fg-2 hover:text-fg'}`}>
-            {role}
+            {bookTerm(role)}
           </button>
         ))}
         {p.roles_by_analyst && (
           <button type="button" className="text-[12px] text-fg-3 underline hover:text-fg ml-1"
             onClick={() => void editRep(id, (e) => setRoles(e, index, null))}>
-            Back to roles from the vectors
+            {t('inspector.rep.rolesBack', { vectors: bookTerm('vectors') })}
           </button>
         )}
       </fieldset>

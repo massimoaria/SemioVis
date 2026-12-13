@@ -10,41 +10,50 @@ import { effective } from './effective'
 import { contactOf } from './review'
 import { cap, human } from './labels'
 import { term } from './glossary'
+import { num, t } from '../i18n'
+import { bookTerm } from '../i18n/terms'
 
 export interface Fact { key: string; label: string; value: string; meta: Meta }
 
+/** The facts in the current language; keys stay codes (the Corpus table and Compare match on them). */
 export function summarise(entry: ImageEntry, ed: Edition): Fact[] {
   const rep = effective(entry, 'representational') as RepresentationalResult | null
   const int = effective(entry, 'interactive') as InteractiveResult | null
   const comp = effective(entry, 'compositional') as CompositionalResult | null
   const facts: Fact[] = []
   const add = (key: string, label: string, value: string, meta: Meta) => facts.push({ key, label, value, meta })
+  const cterm = (code: string) => cap(bookTerm(code))
 
   if (rep) {
-    add('structure', 'Structure',
-      `${cap(rep.structure_type)} · ${term(human(rep.narrative_subtype ?? rep.conceptual_subtype), ed)}`, 'representational')
-    add('participants', 'Participants', String(rep.participants.length), 'representational')
+    const sub = rep.narrative_subtype ?? rep.conceptual_subtype
+    add('structure', t('inspector.structure'),
+      `${cterm(rep.structure_type)} · ${sub ? bookTerm(sub, ed) : human(sub)}`, 'representational')
+    add('participants', cterm('participants'), num(rep.participants.length), 'representational')
   }
   if (int) {
-    add('contact', 'Contact', cap(contactOf(int.faces) ?? 'offer'), 'interactive')
-    if (int.main_social_distance) add('distance', 'Social distance', cap(human(int.main_social_distance)), 'interactive')
-    add('angle', 'Angle', `${cap(human(int.vertical_angle))} · ${int.horizontal_angle}`, 'interactive')
-    add('validity', term('Modality', ed), `${int.modality_score.toFixed(2)} (${int.coding_orientation})`, 'interactive')
+    add('contact', cterm('contact'), cterm(contactOf(int.faces) ?? 'offer'), 'interactive')
+    if (int.main_social_distance) add('distance', cterm('social distance'), cap(human(int.main_social_distance)), 'interactive')
+    add('angle', t('inspector.fact.angle'), `${cap(human(int.vertical_angle))} · ${bookTerm(int.horizontal_angle)}`, 'interactive')
+    add('validity', term('Modality', ed), `${num(int.modality_score, 2)} (${bookTerm(int.coding_orientation)})`, 'interactive')
   }
   if (comp) {
-    add('composition', 'Composition', comp.composition_type === 'centred'
-      ? `Centred · ${human(comp.centred_subtype)}`
-      : `${term('Polarized', ed)} · ${(comp.polarization_axes ?? []).map(human).join(' + ') || 'weak axes'}`,
+    add('composition', t('inspector.composition'), comp.composition_type === 'centred'
+      ? `${cterm('centred')} · ${human(comp.centred_subtype)}`
+      : `${term('Polarized', ed)} · ${(comp.polarization_axes ?? []).map(human).join(' + ') || t('inspector.fact.weakAxes')}`,
     'compositional')
-    add('path', 'Reading path', cap(human(comp.reading_path.path_shape)), 'compositional')
+    add('path', cterm('reading path'), cap(human(comp.reading_path.path_shape)), 'compositional')
     const c = comp.colour_profile
     if (c) {
       const w = (v: number | null, lo: string, hi: string) => (v == null ? null : v > 0.66 ? hi : v < 0.33 ? lo : null)
-      const words = [w(c.value, 'dark', 'light'), w(c.saturation, 'pale', 'saturated'), w(c.hue, 'cool', 'warm'),
-        w(c.differentiation, 'restrained palette', 'varied palette')].filter(Boolean)
-      add('colour', 'Colour', words.length ? cap(words.join(', ')) : 'Middling on every scale', 'compositional')
+      const words = [
+        w(c.value, t('inspector.pole.dark'), t('inspector.pole.light')),
+        w(c.saturation, t('inspector.swatch.pale'), t('inspector.fact.saturated')),
+        w(c.hue, bookTerm('cool'), bookTerm('warm')),
+        w(c.differentiation, t('inspector.fact.restrained'), t('inspector.pole.varied')),
+      ].filter(Boolean)
+      add('colour', cterm('meta:colour'), words.length ? cap(words.join(', ')) : t('inspector.fact.middling'), 'compositional')
     }
-    if (comp.materiality) add('technology', 'Production', cap(comp.materiality.technology), 'compositional')
+    if (comp.materiality) add('technology', t('inspector.fact.production'), cterm(comp.materiality.technology), 'compositional')
   }
   return facts
 }

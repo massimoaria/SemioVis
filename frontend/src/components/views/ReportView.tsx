@@ -7,12 +7,14 @@ import { METAS, metaLabel } from '../../lib/labels'
 import { describeEdits } from '../../lib/editor'
 import type { Meta } from '../../types/analysis'
 import { HelpButton } from '../help/HelpButton'
+import { bookTerm } from '../../i18n/terms'
+import { num, t, tn } from '../../i18n'
 
 type Format = 'pdf' | 'docx' | 'html'
-const FORMATS: { f: Format; label: string; note: string }[] = [
-  { f: 'pdf', label: 'PDF', note: 'To read and print' },
-  { f: 'docx', label: 'Word', note: 'To edit and quote' },
-  { f: 'html', label: 'HTML', note: 'One self-contained page' },
+const FORMATS: { f: Format; label: string }[] = [
+  { f: 'pdf', label: 'PDF' },
+  { f: 'docx', label: 'Word' },
+  { f: 'html', label: 'HTML' },
 ]
 const MIME: Record<Format, string> = {
   pdf: 'application/pdf',
@@ -27,7 +29,7 @@ export function ReportView() {
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
 
-  if (!entry) return <div className="flex-1 flex items-center justify-center text-fg-3">Open an image first.</div>
+  if (!entry) return <div className="flex-1 flex items-center justify-center text-fg-3">{t('report.noImage')}</div>
 
   const ready = METAS.filter((m) => entry.runs[m].result)
   const changed = Object.keys(entry.overrides)
@@ -82,40 +84,39 @@ export function ReportView() {
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-2xl mx-auto px-8 py-8 flex flex-col gap-6">
         <div>
-          <div className="flex items-center gap-2"><h1 className="font-serif text-[30px] font-semibold m-0">Report</h1><HelpButton topic="reports" label="Reports" /></div>
-          <p className="text-fg-2 mt-2 mb-0">{entry.meta.filename} · {entry.meta.width} × {entry.meta.height}</p>
+          <div className="flex items-center gap-2"><h1 className="font-serif text-[30px] font-semibold m-0">{t('shell.view.report')}</h1><HelpButton topic="reports" label={t('report.help')} /></div>
+          <p className="text-fg-2 mt-2 mb-0">{entry.meta.filename} · {num(entry.meta.width)} × {num(entry.meta.height)}</p>
         </div>
 
         <section className="card flex flex-col gap-2">
-          <h2 className="m-0 text-[13px] font-semibold">Included</h2>
+          <h2 className="m-0 text-[13px] font-semibold">{t('report.included')}</h2>
           {METAS.map((m: Meta) => (
             <div key={m} className="flex justify-between">
               <span>{metaLabel(m)}</span>
-              <span className={entry.runs[m].result ? 'text-ok' : 'text-fg-3'}>{entry.runs[m].result ? 'ready' : 'not analysed'}</span>
+              <span className={entry.runs[m].result ? 'text-ok' : 'text-fg-3'}>{entry.runs[m].result ? t('report.ready') : t('report.notAnalysed')}</span>
             </div>
           ))}
           <div className="border-t border-ink-600 pt-2 mt-1 text-fg-2">
-            Your review: {changed.length} label{changed.length === 1 ? '' : 's'} changed, {confirmed.length} confirmed{edited ? `; participants and vectors: ${edited}` : ''}.
-            The report marks which labels you set and which the machine set.
+            {tn('report.changed', changed.length)}, {tn('report.confirmed', confirmed.length)}{edited ? `; ${t('report.edits', { participants: bookTerm('participants'), vectors: bookTerm('vectors'), edits: edited })}` : ''}. {t('report.marks')}
           </div>
         </section>
 
         <fieldset className="flex gap-3 border-0 p-0 m-0">
-          <legend className="eyebrow mb-2">Format</legend>
-          {FORMATS.map(({ f, label, note }) => (
+          <legend className="eyebrow mb-2">{t('report.format')}</legend>
+          {FORMATS.map(({ f, label }) => (
             <label key={f} className={`flex-1 card cursor-pointer flex flex-col gap-0.5 ${format === f ? 'border-fg' : ''}`}>
               <input type="radio" name="fmt" value={f} checked={format === f} onChange={() => setFormat(f)} className="sr-only" />
               <span className="font-semibold">{label}</span>
-              <span className="text-fg-3 text-[12px]">{note}</span>
+              <span className="text-fg-3 text-[12px]">{t(`report.note.${f}` as const)}</span>
             </label>
           ))}
         </fieldset>
 
         <div className="flex items-center gap-4">
           <button className="btn-primary min-h-[44px] px-5" onClick={generate} disabled={busy || !ready.length}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Save report
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} {t('report.save')}
           </button>
-          {done && <span className="text-ok">Saved to your Downloads folder.</span>}
+          {done && <span className="text-ok">{t('report.saved')}</span>}
           {error && <span role="alert" className="text-bad">{error}</span>}
         </div>
       </div>

@@ -9,6 +9,9 @@ import type {
 } from '../types/analysis'
 import { effective, type Reviewable } from './effective'
 import { compStructure, contactOf, repStructure } from './review'
+import { cap } from './labels'
+import { bookTerm } from '../i18n/terms'
+import { t } from '../i18n'
 
 export type Level = 'nominal' | 'ordinal'
 
@@ -48,6 +51,34 @@ export const FIELDS: FieldDef[] = [
   { id: 'txt.logic', label: 'Image–text relation', meta: 'text', level: 'nominal', auto: false },
   { id: 'txt.barthes', label: 'Anchorage or relay', meta: 'text', level: 'nominal', auto: false },
 ]
+
+/**
+ * A field's name in the current language, for display only (`label` stays the
+ * English name). Book terms come from terms.ts.
+ */
+export function fieldLabel(f: FieldDef): string {
+  const textPicture = (code: string) => t('reliability.field.textPicture', { x: bookTerm(code) })
+  switch (f.id) {
+    case 'rep.structure': return cap(t('reliability.field.structure', { meta: bookTerm('meta:representational') }))
+    case 'int.contact': return cap(t('reliability.field.contact', { contact: bookTerm('contact') }))
+    case 'int.distance': return cap(bookTerm('social distance'))
+    case 'int.vertical': return cap(bookTerm('vertical_angle'))
+    case 'int.horizontal': return cap(bookTerm('horizontal_angle'))
+    case 'comp.structure': return t('views.composition')
+    case 'comp.path': return cap(bookTerm('reading path'))
+    case 'mat.technology': return cap(bookTerm('production technology'))
+    case 'mat.surface': return cap(bookTerm('surface'))
+    case 'txt.ideal_real': return textPicture('ideal_real')
+    case 'txt.given_new': return textPicture('given_new')
+    case 'txt.framing': return textPicture('framing')
+    case 'txt.salience': return t('reliability.field.salience')
+    case 'txt.status': return t('reliability.field.status')
+    case 'txt.logic': return t('reliability.field.logic')
+    case 'txt.barthes': return cap(t('reliability.field.or', { a: bookTerm('anchorage'), b: bookTerm('relay') }))
+    case 'int.face.gaze': return t('reliability.field.gaze')
+    default: return f.label
+  }
+}
 
 /** Fields only analysts code (the app gives no value). */
 const ANALYST_ONLY = FIELDS.filter((f) => !f.auto).map((f) => f.id)

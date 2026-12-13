@@ -2,7 +2,8 @@ import { useId, useState } from 'react'
 import { Check, RotateCcw } from 'lucide-react'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { revise } from '../../lib/runner'
-import { fieldMeta, isTextless, type Option } from '../../lib/review'
+import { enTitle, fieldMeta, isTextless, type Option } from '../../lib/review'
+import { t } from '../../i18n'
 import { useBook } from '../../lib/glossary'
 import type { Meta } from '../../types/analysis'
 
@@ -30,7 +31,7 @@ interface Props {
 }
 
 /** A classification the analyst can confirm or change. */
-export function ReviewField({ entry, field, label, auto, options, headline, suffix, autoStatus, autoName = 'Automatic label' }: Props) {
+export function ReviewField({ entry, field, label, auto, options, headline, suffix, autoStatus, autoName = t('inspector.review.autoLabel') }: Props) {
   const id = useId()
   const setOverride = useStore((s) => s.setOverride)
   const confirm = useStore((s) => s.confirm)
@@ -41,8 +42,10 @@ export function ReviewField({ entry, field, label, auto, options, headline, suff
   const imageId = entry.meta.image_id
   const changed = entry.overrides[field]
   const value = changed ?? auto
-  const labelOf = (v: string) => options.find((o) => o.value === v)?.label ?? v
-  const status = changed ? 'Changed by you' : entry.confirmed[field] ? 'Confirmed by you' : autoStatus ?? 'Automatic'
+  const optOf = (v: string) => options.find((o) => o.value === v)
+  const labelOf = (v: string) => optOf(v)?.label ?? v
+  const titleOf = (v: string) => enTitle(labelOf(v), optOf(v)?.en)
+  const status = changed ? t('inspector.review.changed') : entry.confirmed[field] ? t('inspector.review.confirmed') : autoStatus ?? t('inspector.review.automatic')
 
   const choose = (v: string) => {
     setOverride(imageId, field, v === auto ? null : v)
@@ -66,15 +69,15 @@ export function ReviewField({ entry, field, label, auto, options, headline, suff
             id={id} autoFocus className="field" value={value}
             onChange={(e) => choose(e.target.value)} onBlur={() => setEditing(false)}
           >
-            {options.map((o) => <option key={o.value} value={o.value}>{o.label}{o.value === auto ? ' (automatic)' : ''}</option>)}
+            {options.map((o) => <option key={o.value} value={o.value}>{o.label}{o.value === auto ? t('inspector.review.autoTag') : ''}</option>)}
           </select>
         </div>
       ) : (
-        <div className={headline ? 'font-serif text-[26px] font-semibold leading-tight' : 'text-[14px] text-fg font-medium'}>
+        <div className={headline ? 'font-serif text-[26px] font-semibold leading-tight' : 'text-[14px] text-fg font-medium'} title={titleOf(value)}>
           {labelOf(value)}{suffix && <span className="text-fg-3 font-normal text-[13px] font-sans"> · {suffix}</span>}
         </div>
       )}
-      {changed && <div className="text-[12px] text-fg-3">{autoName}: {labelOf(auto)}</div>}
+      {changed && <div className="text-[12px] text-fg-3">{t('inspector.colon', { label: autoName })} {labelOf(auto)}</div>}
       {gloss && headline && <p className="m-0 text-fg-2 leading-snug">{gloss}</p>}
       <div className={`flex gap-2 ${headline ? 'mt-1.5' : ''}`}>
         {!changed && !entry.confirmed[field] && (
@@ -82,14 +85,14 @@ export function ReviewField({ entry, field, label, auto, options, headline, suff
             onClick={() => confirm(imageId, field)}
             className={headline ? `flex-1 min-h-[40px] rounded-lg font-semibold inline-flex items-center justify-center gap-1.5 ${tone.bg}` : 'btn min-h-[30px] px-2.5'}
           >
-            <Check className="w-4 h-4" /> Confirm
+            <Check className="w-4 h-4" /> {t('inspector.review.confirm')}
           </button>
         )}
         <button onClick={() => setEditing(true)} className={headline ? 'btn flex-1 min-h-[40px]' : 'btn min-h-[30px] px-2.5'}>
-          Change…
+          {t('inspector.review.change')}
         </button>
         {changed && (
-          <button onClick={reset} className={headline ? 'btn min-h-[40px]' : 'btn min-h-[30px] px-2.5'} aria-label="Back to the automatic label">
+          <button onClick={reset} className={headline ? 'btn min-h-[40px]' : 'btn min-h-[30px] px-2.5'} aria-label={t('inspector.review.reset')}>
             <RotateCcw className="w-4 h-4" />
           </button>
         )}

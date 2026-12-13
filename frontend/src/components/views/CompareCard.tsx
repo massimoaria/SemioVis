@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import type { ImageEntry } from '../../store/analysisStore'
 import { summarise } from '../../lib/summary'
 import { useBook } from '../../lib/glossary'
+import { num, t, tn } from '../../i18n'
 
 const TONE = { representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp' } as const
 
@@ -15,10 +16,10 @@ export function CompareCard({ a, b, onClose }: { a: ImageEntry; b: ImageEntry; o
   const differ = keys.filter((k) => byA[k]?.value !== fb[k]?.value).length
 
   return (
-    <section className="card flex flex-col gap-3" aria-label="Comparison">
+    <section className="card flex flex-col gap-3" aria-label={t('views.compare.label')}>
       <div className="flex items-center justify-between">
-        <h2 className="m-0 text-[14px] font-semibold">Side by side · {differ} of {keys.length} labels differ</h2>
-        <button className="text-fg-3 hover:text-fg" aria-label="Close the comparison" onClick={onClose}><X className="w-4 h-4" /></button>
+        <h2 className="m-0 text-[14px] font-semibold">{tn('views.compare.title', keys.length, { differ: num(differ) })}</h2>
+        <button className="text-fg-3 hover:text-fg" aria-label={t('views.compare.close')} onClick={onClose}><X className="w-4 h-4" /></button>
       </div>
       <div className="grid grid-cols-[140px_1fr_1fr] gap-x-4 gap-y-1.5 items-center text-[13px]">
         <span />
@@ -42,7 +43,7 @@ export function CompareCard({ a, b, onClose }: { a: ImageEntry; b: ImageEntry; o
           ]
         })}
       </div>
-      <p className="m-0 text-fg-3 text-[12px]">Labels that differ are in bold; shared ones are dimmed.</p>
+      <p className="m-0 text-fg-3 text-[12px]">{t('views.compare.note')}</p>
     </section>
   )
 }

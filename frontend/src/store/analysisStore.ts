@@ -6,6 +6,8 @@ import type {
 import type { Confirmed, Overrides } from '../lib/review'
 import type { RepEdits } from '../lib/editor'
 import { isLang, systemLang } from '../i18n/core'
+import { t } from '../i18n'
+import { bookTerm } from '../i18n/terms'
 
 export type RunState = 'idle' | 'running' | 'done' | 'error'
 
@@ -44,18 +46,29 @@ export type LayerId =
   | 'participants' | 'vectors' | 'lines' | 'gaze' | 'vanishing'
   | 'grid' | 'path' | 'frames' | 'saliency' | 'text'
 
-export const LAYERS: { id: LayerId; label: string; meta: Meta }[] = [
-  { id: 'participants', label: 'Participants', meta: 'representational' },
-  { id: 'vectors', label: 'Process vectors', meta: 'representational' },
-  { id: 'lines', label: 'Diagonal lines', meta: 'representational' },
-  { id: 'gaze', label: 'Faces & gaze', meta: 'interactive' },
-  { id: 'vanishing', label: 'Vanishing point', meta: 'interactive' },
-  { id: 'grid', label: 'Semiotic grid', meta: 'compositional' },
-  { id: 'path', label: 'Reading path', meta: 'compositional' },
-  { id: 'frames', label: 'Frame lines', meta: 'compositional' },
-  { id: 'saliency', label: 'Saliency heatmap', meta: 'compositional' },
-  { id: 'text', label: 'Verbal text', meta: 'compositional' },
+export const LAYERS: { id: LayerId; meta: Meta }[] = [
+  { id: 'participants', meta: 'representational' },
+  { id: 'vectors', meta: 'representational' },
+  { id: 'lines', meta: 'representational' },
+  { id: 'gaze', meta: 'interactive' },
+  { id: 'vanishing', meta: 'interactive' },
+  { id: 'grid', meta: 'compositional' },
+  { id: 'path', meta: 'compositional' },
+  { id: 'frames', meta: 'compositional' },
+  { id: 'saliency', meta: 'compositional' },
+  { id: 'text', meta: 'compositional' },
 ]
+
+/** A layer's name in the current language (resolved at render, not at load). */
+export function layerLabel(id: LayerId): string {
+  const up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+  switch (id) {
+    case 'participants': return up(bookTerm('participants'))
+    case 'vectors': return up(t('workspace.layer.vectors', { process: bookTerm('process'), vectors: bookTerm('vectors') }))
+    case 'path': return up(bookTerm('reading path'))
+    default: return t(`workspace.layer.${id}`)
+  }
+}
 
 /**
  * The settings each metafunction depends on: a change makes its result stale.

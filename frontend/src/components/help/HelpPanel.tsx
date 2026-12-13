@@ -4,6 +4,7 @@ import { useHelp } from '../../store/helpStore'
 import { useStore } from '../../store/analysisStore'
 import { loadManual, type Manual } from '../../lib/manual'
 import { Markdown } from './Markdown'
+import { t } from '../../i18n'
 
 /** Side panel with the manual chapter that holds the requested section. */
 export function HelpPanel() {
@@ -38,18 +39,18 @@ export function HelpPanel() {
   const back = () => { const prev = history[history.length - 1]; setHistory((h) => h.slice(0, -1)); if (prev) show(prev) }
 
   return (
-    <div role="dialog" aria-label="Help" className="fixed inset-y-0 right-0 z-40 w-[520px] max-w-[90vw] flex flex-col bg-ink-850 border-l border-ink-500 shadow-2xl">
+    <div role="dialog" aria-label={t('help.title')} className="fixed inset-y-0 right-0 z-40 w-[520px] max-w-[90vw] flex flex-col bg-ink-850 border-l border-ink-500 shadow-2xl">
       <div className="flex items-center gap-2 px-4 py-3 border-b border-ink-600">
-        {history.length > 0 && <button className="btn min-h-[28px] px-2" onClick={back} aria-label="Back"><ArrowLeft className="w-4 h-4" /></button>}
-        <div className="eyebrow flex-1">Help{chapter ? ` · ${chapter.title}` : ''}</div>
+        {history.length > 0 && <button className="btn min-h-[28px] px-2" onClick={back} aria-label={t('help.back')}><ArrowLeft className="w-4 h-4" /></button>}
+        <div className="eyebrow flex-1">{chapter ? t('help.titleChapter', { chapter: chapter.title }) : t('help.title')}</div>
         <button className="btn min-h-[28px] px-2.5" onClick={() => { setGuideSection(section); setView('guide'); close() }}>
-          <BookOpen className="w-4 h-4" /> Open the manual
+          <BookOpen className="w-4 h-4" /> {t('help.openManual')}
         </button>
-        <button className="btn min-h-[28px] px-2" onClick={close} aria-label="Close help"><X className="w-4 h-4" /></button>
+        <button className="btn min-h-[28px] px-2" onClick={close} aria-label={t('help.close')}><X className="w-4 h-4" /></button>
       </div>
       <div ref={body} className="flex-1 overflow-y-auto px-6 py-5">
-        {!manual && <p className="text-fg-3">Loading…</p>}
-        {manual && !chapter && <p className="text-fg-3">This part of the manual was not found.</p>}
+        {!manual && <p className="text-fg-3">{t('help.loading')}</p>}
+        {manual && !chapter && <p className="text-fg-3">{t('help.notFound')}</p>}
         {chapter && <Markdown blocks={chapter.blocks} onLink={(id) => (manual!.sections.has(id) ? go(id) : undefined)} />}
       </div>
     </div>

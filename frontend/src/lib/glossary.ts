@@ -13,6 +13,7 @@ import type { Edition } from '../types/analysis'
 import { DEF, NOTE_3RD, PAGES } from './glossaryData'
 import { bookTerm, bookTermEn, hasTerm } from '../i18n/terms'
 import { cap } from './labels'
+import { lang } from '../i18n'
 
 /** Page reference for a concept, e.g. "pp. 64–66", or "" when unknown. */
 export const pageOf = (key: string, ed: Edition) => PAGES[ed][key] ?? ''
@@ -20,10 +21,11 @@ export const pageOf = (key: string, ed: Edition) => PAGES[ed][key] ?? ''
 /** " (pp. 64–66)" or "". */
 export const cite = (key: string, ed: Edition) => (pageOf(key, ed) ? ` (${pageOf(key, ed)})` : '')
 
-/** Definition followed by its page, or the edition's note. */
+/** Definition followed by its page, or the edition's note, in the current language. */
 export function gloss(key: string, ed: Edition): string | undefined {
-  if (ed === '3rd' && NOTE_3RD[key]) return NOTE_3RD[key]
-  const d = DEF[key]
+  const l = lang()
+  if (ed === '3rd' && NOTE_3RD[l][key]) return NOTE_3RD[l][key]
+  const d = DEF[l][key]
   if (!d) return undefined
   const p = pageOf(key, ed)
   return p ? `${d.slice(0, -1)} (${p}).` : d

@@ -6,6 +6,7 @@ import { ImageStage } from './ImageStage'
 import { Filmstrip } from './Filmstrip'
 import { EmptyState } from './EmptyState'
 import { Inspector } from '../inspector/Inspector'
+import { t } from '../../i18n'
 
 export function Workspace() {
   const entry = useCurrent()
@@ -42,7 +43,7 @@ export function Workspace() {
               <ImageStage entry={entry} />
               {dragging && (
                 <div className="absolute inset-0 flex items-center justify-center bg-ink-900/70 text-[15px] pointer-events-none">
-                  Drop to add images
+                  {t('workspace.dropToAdd')}
                 </div>
               )}
             </figure>

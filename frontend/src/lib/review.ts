@@ -27,21 +27,33 @@ import type {
   CompositionalResult, Edition, FaceAnalysis, InteractiveResult, RepresentationalResult, Technology, VerbalText,
 } from '../types/analysis'
 import { cap, human } from './labels'
-import { term } from './glossary'
+import { t } from '../i18n'
+import { bookTerm, bookTermEn } from '../i18n/terms'
 
 export type Overrides = Record<string, string>
 export type Confirmed = Record<string, boolean>
-export interface Option { value: string; label: string }
+/** An option; `en` is the English original of a translated book term (tooltip). */
+export interface Option { value: string; label: string; en?: string }
 
-const opt = (value: string, label: string): Option => ({ value, label })
+const opt = (value: string, label: string, en?: string): Option => ({ value, label, en })
+/** An option labelled with a book term, its English original kept for the tooltip. */
+const termOpt = (code: string, ed?: Edition): Option => opt(code, cap(bookTerm(code, ed)), cap(bookTermEn(code, ed)))
+
+/** The English original to show as a tooltip, or undefined when it reads the same. */
+export const enTitle = (shown: string, en: string | undefined) =>
+  en && en.toLowerCase() !== shown.toLowerCase() ? en : undefined
+
+// Option lists are functions: their labels follow the current language.
 
 // ---- Representational (ch. 2-3) ----
 
 export const repStructureOptions = (ed: Edition): Option[] => [
   ...['transactional', 'non_transactional', 'bidirectional', 'reactional', 'event', 'mental', 'verbal', 'conversion']
-    .map((s) => opt(`narrative:${s}`, `Narrative · ${term(human(s), ed)}`)),
+    .map((s) => opt(`narrative:${s}`, `${cap(bookTerm('narrative'))} · ${bookTerm(s, ed)}`,
+      `${cap(bookTermEn('narrative'))} · ${bookTermEn(s, ed)}`)),
   ...['classificational', 'analytical', 'symbolic']
-    .map((s) => opt(`conceptual:${s}`, `Conceptual · ${human(s)}`)),
+    .map((s) => opt(`conceptual:${s}`, `${cap(bookTerm('conceptual'))} · ${bookTerm(s)}`,
+      `${cap(bookTermEn('conceptual'))} · ${bookTermEn(s)}`)),
 ]
 
 export function repStructure(r: RepresentationalResult): string {
@@ -64,11 +76,10 @@ export function applyRep(r: RepresentationalResult, o: Overrides): Representatio
 
 // ---- Interactive (ch. 4-5) ----
 
-export const GAZE_OPTIONS = [opt('demand', 'Demand'), opt('offer', 'Offer')]
-export const DISTANCE_OPTIONS = ['intimate', 'personal', 'social', 'public', 'very_public']
-  .map((d) => opt(d, cap(human(d))))
-export const VERTICAL_OPTIONS = [opt('high', 'High angle'), opt('eye_level', 'Eye level'), opt('low', 'Low angle')]
-export const HORIZONTAL_OPTIONS = [opt('frontal', 'Frontal'), opt('oblique', 'Oblique')]
+export const gazeOptions = () => ['demand', 'offer'].map((g) => termOpt(g))
+export const distanceOptions = () => ['intimate', 'personal', 'social', 'public', 'very_public'].map((d) => termOpt(d))
+export const verticalOptions = () => ['high', 'eye_level', 'low'].map((v) => termOpt(v))
+export const horizontalOptions = () => ['frontal', 'oblique'].map((h) => termOpt(h))
 
 const POWER = { high: 'viewer_power', eye_level: 'equality', low: 'subject_power' } as const
 const INVOLVEMENT = { frontal: 'high', oblique: 'low' } as const
@@ -110,18 +121,28 @@ export function applyInt(r: InteractiveResult, o: Overrides): InteractiveResult 
 
 // ---- Compositional (ch. 6) ----
 
-export const compStructureOptions = (ed: Edition): Option[] => [
-  opt('centred:centre_margin', 'Centred · centre–margin'),
-  opt('centred:circular', ed === '3rd' ? 'Centred · circular (2nd ed.)' : 'Centred · circular'),
-  opt('centred:triptych', 'Centred · triptych'),
-  opt('polarized:given_new', `${term('Polarized', ed)} · Given–New`),
-  opt('polarized:ideal_real', `${term('Polarized', ed)} · Ideal–Real`),
-  opt('polarized:given_new+ideal_real', `${term('Polarized', ed)} · Given–New and Ideal–Real`),
-]
+export function compStructureOptions(ed: Edition): Option[] {
+  const centred = cap(bookTerm('centred'))
+  const centredEn = cap(bookTermEn('centred'))
+  const pol = cap(bookTerm('polarized', ed))
+  const polEn = cap(bookTermEn('polarized', ed))
+  const c = (sub: string, note = '') =>
+    opt(`centred:${sub}`, `${centred} · ${bookTerm(sub)}${note}`, `${centredEn} · ${bookTermEn(sub)}`)
+  const p = (axes: string, label: string, en: string) => opt(`polarized:${axes}`, `${pol} · ${label}`, `${polEn} · ${en}`)
+  return [
+    c('centre_margin'),
+    c('circular', ed === '3rd' ? ` ${t('inspector.ed2')}` : ''),
+    c('triptych'),
+    p('given_new', bookTerm('given_new'), bookTermEn('given_new')),
+    p('ideal_real', bookTerm('ideal_real'), bookTermEn('ideal_real')),
+    p('given_new+ideal_real', t('inspector.and', { a: bookTerm('given_new'), b: bookTerm('ideal_real') }),
+      `${bookTermEn('given_new')} and ${bookTermEn('ideal_real')}`),
+  ]
+}
 
 /** Reading-path shapes; the rules never assign "spiral", which the analyst can set. */
-export const PATH_OPTIONS = ['linear_lr', 'linear_rl', 'linear_tb', 'z_pattern', 'circular', 'spiral', 'irregular']
-  .map((p) => opt(p, p === 'spiral' ? 'Spiral (set by you; not detected)' : human(p)))
+export const pathOptions = () => ['linear_lr', 'linear_rl', 'linear_tb', 'z_pattern', 'circular', 'spiral', 'irregular']
+  .map((p) => opt(p, p === 'spiral' ? t('inspector.path.spiral', { spiral: cap(bookTerm(p)) }) : human(p), bookTermEn(p)))
 
 export function compStructure(r: CompositionalResult): string {
   if (r.composition_type === 'centred') return `centred:${r.centred_subtype ?? 'centre_margin'}`
@@ -180,52 +201,64 @@ export function applyComp(r: CompositionalResult, o: Overrides): CompositionalRe
 
 // ---- Materiality (ch. 7) ----
 
-export const TECH_OPTIONS = [opt('hand', 'Hand'), opt('recording', 'Recording'), opt('synthesizing', 'Synthesizing')]
+export const techOptions = () => ['hand', 'recording', 'synthesizing'].map((x) => termOpt(x))
 
 /** Surfaces of production or reception the analyst can record; the book does not fix a list. */
-export const SURFACE_OPTIONS = ['', 'paper', 'canvas', 'wall', 'screen', 'billboard', 'packaging', 'textile', 'other']
-  .map((s) => opt(s, s ? cap(s) : 'Not set'))
+export const surfaceOptions = () => ['', 'paper', 'canvas', 'wall', 'screen', 'billboard', 'packaging', 'textile', 'other']
+  .map((s) => opt(s, s ? t(`inspector.surface.${s}` as 'inspector.surface.paper') : t('inspector.notSet')))
 
 // ---- Verbal text (ch. 6) and image–text relations (Martinec & Salway 2005; Barthes) ----
 
-export const TXT_IDEAL_REAL = [
-  opt('image_ideal_text_real', 'Picture Ideal (top), text Real (bottom)'),
-  opt('text_ideal_image_real', 'Text Ideal (top), picture Real (bottom)'),
-  opt('none', 'Neither above the other'),
-]
-/** Given comes first in the reading direction: on the left, or on the right for right-to-left scripts. */
-export function txtGivenNew(rtl: boolean) {
-  const [first, then] = rtl ? ['right', 'left'] : ['left', 'right']
+export const txtIdealRealOptions = () => {
+  const p = { ideal: bookTerm('Ideal'), real: bookTerm('Real') }
   return [
-    opt('image_given_text_new', `Picture Given (${first}), text New (${then})`),
-    opt('text_given_image_new', `Text Given (${first}), picture New (${then})`),
-    opt('none', 'Neither beside the other'),
+    opt('image_ideal_text_real', t('inspector.txt.imageIdeal', p)),
+    opt('text_ideal_image_real', t('inspector.txt.textIdeal', p)),
+    opt('none', t('inspector.txt.neitherAbove')),
   ]
 }
-export const TXT_FRAMING = [
-  opt('segregated', 'Segregated: a line divides them'),
-  opt('separated', 'Separated: empty space between them'),
-  opt('integrated', 'Integrated: text set over the picture'),
-]
-export const TXT_SALIENCE = [opt('image', 'The picture'), opt('text', 'The text')]
+/** Given comes first in the reading direction: on the left, or on the right for right-to-left scripts. */
+export function txtGivenNew(rtl: boolean) {
+  const [left, right] = [t('inspector.side.left'), t('inspector.side.right')]
+  const [first, then] = rtl ? [right, left] : [left, right]
+  const p = { given: bookTerm('Given'), new: bookTerm('New'), first, then }
+  return [
+    opt('image_given_text_new', t('inspector.txt.imageGiven', p)),
+    opt('text_given_image_new', t('inspector.txt.textGiven', p)),
+    opt('none', t('inspector.txt.neitherBeside')),
+  ]
+}
+export const txtFramingOptions = () => (['segregated', 'separated', 'integrated'] as const)
+  .map((f) => opt(f, t(`inspector.txt.${f}`, { term: cap(bookTerm(f)) }), bookTermEn(f)))
+export const txtSalienceOptions = () => [opt('image', t('inspector.txt.thePicture')), opt('text', t('inspector.txt.theText'))]
 
-export const TXT_STATUS = [
-  opt('equal_independent', 'Equal · independent'),
-  opt('equal_complementary', 'Equal · complementary'),
-  opt('image_subordinate', 'Unequal · picture subordinate to text'),
-  opt('text_subordinate', 'Unequal · text subordinate to picture'),
-]
-export const TXT_LOGIC = [
-  opt('exposition', 'Elaboration · exposition'),
-  opt('exemplification', 'Elaboration · exemplification'),
-  opt('extension', 'Extension'),
-  opt('enhancement_time', 'Enhancement · time'),
-  opt('enhancement_place', 'Enhancement · place'),
-  opt('enhancement_reason', 'Enhancement · reason or purpose'),
-  opt('projection_locution', 'Projection · locution (speech)'),
-  opt('projection_idea', 'Projection · idea (thought)'),
-]
-export const TXT_BARTHES = [opt('anchorage', 'Anchorage'), opt('relay', 'Relay')]
+/** Martinec & Salway's status; terms missing from terms.ts fall back to their English code. */
+export const txtStatusOptions = () => {
+  const equal = cap(bookTerm('equal'))
+  const unequal = cap(bookTerm('unequal'))
+  return [
+    opt('equal_independent', `${equal} · ${bookTerm('independent')}`),
+    opt('equal_complementary', `${equal} · ${bookTerm('complementary')}`),
+    opt('image_subordinate', t('inspector.status.imageSub', { unequal })),
+    opt('text_subordinate', t('inspector.status.textSub', { unequal })),
+  ]
+}
+export const txtLogicOptions = () => {
+  const elab = cap(bookTerm('elaboration'))
+  const enh = cap(bookTerm('enhancement'))
+  const proj = cap(bookTerm('projection'))
+  return [
+    opt('exposition', `${elab} · ${bookTerm('exposition')}`),
+    opt('exemplification', `${elab} · ${bookTerm('exemplification')}`),
+    opt('extension', cap(bookTerm('extension'))),
+    opt('enhancement_time', `${enh} · ${t('inspector.logic.time')}`),
+    opt('enhancement_place', `${enh} · ${t('inspector.logic.place')}`),
+    opt('enhancement_reason', `${enh} · ${t('inspector.logic.reason')}`),
+    opt('projection_locution', `${proj} · ${t('inspector.logic.locution', { term: bookTerm('locution') })}`),
+    opt('projection_idea', `${proj} · ${t('inspector.logic.idea', { term: bookTerm('idea') })}`),
+  ]
+}
+export const txtBarthesOptions = () => [termOpt('anchorage'), termOpt('relay')]
 
 /** Image–text relation fields: coded by the analyst, outside every interpretation text. */
 export const RELATION_FIELDS = ['txt.status', 'txt.logic', 'txt.barthes'] as const

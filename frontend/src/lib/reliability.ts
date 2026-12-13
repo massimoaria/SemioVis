@@ -14,6 +14,8 @@
  *   choice; units are resampled, as recommended by Zapf et al. 2016).
  */
 
+import { num, t } from '../i18n'
+
 export type Matrix = (string | null)[][]
 
 export interface ScaleOpts {
@@ -181,19 +183,19 @@ export function alphaInterval(data: Matrix, opts: ScaleOpts, reps = 1000, seed =
 
 /** Krippendorff's conventions for alpha (2004/2018): not a rule, a reading aid. */
 export function alphaReading(a: number | null): string {
-  if (a == null) return 'Not defined'
-  if (a >= 0.8) return 'Reliable (α ≥ 0.800)'
-  if (a >= 0.667) return 'Tentative conclusions only (0.667–0.800)'
-  return 'Not reliable (α < 0.667)'
+  if (a == null) return t('reliability.notDefined')
+  if (a >= 0.8) return t('reliability.alpha.reliable', { a: num(0.8, 3) })
+  if (a >= 0.667) return t('reliability.alpha.tentative', { lo: num(0.667, 3), hi: num(0.8, 3) })
+  return t('reliability.alpha.unreliable', { lo: num(0.667, 3) })
 }
 
 /** Landis & Koch (1977) bands for kappa: a convention, not a rule. */
 export function kappaReading(k: number | null): string {
-  if (k == null) return 'Not defined'
-  if (k < 0) return 'Poor'
-  if (k <= 0.2) return 'Slight'
-  if (k <= 0.4) return 'Fair'
-  if (k <= 0.6) return 'Moderate'
-  if (k <= 0.8) return 'Substantial'
-  return 'Almost perfect'
+  if (k == null) return t('reliability.notDefined')
+  if (k < 0) return t('reliability.kappa.poor')
+  if (k <= 0.2) return t('reliability.kappa.slight')
+  if (k <= 0.4) return t('reliability.kappa.fair')
+  if (k <= 0.6) return t('reliability.kappa.moderate')
+  if (k <= 0.8) return t('reliability.kappa.substantial')
+  return t('reliability.kappa.almostPerfect')
 }

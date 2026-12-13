@@ -3,6 +3,7 @@ import { FolderOpen, Loader2, Save } from 'lucide-react'
 import { useStore } from '../../store/analysisStore'
 import { buildProject, openProject, parseProject } from '../../lib/project'
 import { errorText } from '../../lib/runner'
+import { t } from '../../i18n'
 
 /** Save the session as a project file, or open one. */
 export function ProjectButtons({ save = true }: { save?: boolean }) {
@@ -45,12 +46,12 @@ export function ProjectButtons({ save = true }: { save?: boolean }) {
       <div className="flex gap-2">
         {save && (
           <button className="btn" disabled={!count || busy != null} onClick={doSave}
-            title="Images, results and your review in one file, to reopen or to give to a second coder">
-            {busy === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save project
+            title={t('project.saveTitle')}>
+            {busy === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} {t('project.save')}
           </button>
         )}
         <button className="btn" disabled={busy != null} onClick={() => input.current?.click()}>
-          {busy === 'open' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FolderOpen className="w-4 h-4" />} Open project
+          {busy === 'open' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FolderOpen className="w-4 h-4" />} {t('project.open')}
         </button>
       </div>
       {notes.length > 0 && <div role="status" className="text-[12px] text-fg-2">{notes.join(' · ')}</div>}

@@ -1,4 +1,5 @@
-import { useStore, LAYERS, useCurrent } from '../../store/analysisStore'
+import { useStore, LAYERS, layerLabel, useCurrent } from '../../store/analysisStore'
+import { t } from '../../i18n'
 import { META_HEX } from '../../lib/labels'
 import { HelpButton } from '../help/HelpButton'
 import { gridLabel, orientationLabel, readingLabel, saliencyLabel } from '../../lib/settingsLabels'
@@ -15,8 +16,8 @@ export function LayersPanel() {
   const entry = useCurrent()
 
   return (
-    <aside aria-label="Layers" className="w-[220px] shrink-0 border-r border-ink-600 bg-ink-850 p-4 flex flex-col gap-4 overflow-y-auto">
-      <div className="flex items-center justify-between -my-1"><div className="eyebrow">Layers</div><HelpButton topic="layers" label="Layers" /></div>
+    <aside aria-label={t('workspace.layers')} className="w-[220px] shrink-0 border-r border-ink-600 bg-ink-850 p-4 flex flex-col gap-4 overflow-y-auto">
+      <div className="flex items-center justify-between -my-1"><div className="eyebrow">{t('workspace.layers')}</div><HelpButton topic="layers" label={t('workspace.layers')} /></div>
       <div className="flex flex-col gap-1 -mt-2">
         {LAYERS.map((l) => (
           <label key={l.id} className={`flex items-center gap-2.5 min-h-[30px] cursor-pointer ${layers[l.id] ? 'text-fg' : 'text-fg-3'}`}>
@@ -25,13 +26,13 @@ export function LayersPanel() {
               className="w-4 h-4" style={{ accentColor: META_HEX[l.meta] }}
             />
             <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: META_HEX[l.meta] }} aria-hidden="true" />
-            {l.label}
+            {layerLabel(l.id)}
           </label>
         ))}
       </div>
 
       <div className="border-t border-ink-600 pt-4 flex flex-col gap-2">
-        <label htmlFor="heat-opacity" className="text-fg-3">Heatmap opacity</label>
+        <label htmlFor="heat-opacity" className="text-fg-3">{t('workspace.heatOpacity')}</label>
         <input
           id="heat-opacity" type="range" min={0} max={100} value={Math.round(opacity * 100)}
           onChange={(e) => setOpacity(Number(e.target.value) / 100)} style={{ accentColor: '#ECECEE' }}
@@ -39,22 +40,22 @@ export function LayersPanel() {
       </div>
 
       <div className="border-t border-ink-600 pt-4 flex flex-col gap-2 text-fg-3">
-        <div className="eyebrow">Analysis settings</div>
-        <Row k="Reading" v={readingLabel(settings.readingDirection)} />
-        <Row k="Coding" v={orientationLabel(settings.codingOrientation)} />
-        <Row k="Grid" v={gridLabel(settings.gridSize)} />
-        <Row k="Saliency" v={saliencyLabel(settings.saliencyMethod)} />
+        <div className="eyebrow">{t('workspace.analysisSettings')}</div>
+        <Row k={t('workspace.row.reading')} v={readingLabel(settings.readingDirection)} />
+        <Row k={t('workspace.row.coding')} v={orientationLabel(settings.codingOrientation)} />
+        <Row k={t('settings.grid')} v={gridLabel(settings.gridSize)} />
+        <Row k={t('settings.saliency')} v={saliencyLabel(settings.saliencyMethod)} />
         <button onClick={() => openSettings(true)} className="self-start text-fg-2 hover:text-fg underline underline-offset-2 mt-1">
-          Change…
+          {t('workspace.change')}
         </button>
       </div>
 
       {entry && (
         <div className="border-t border-ink-600 pt-4 flex flex-col gap-2">
-          <label htmlFor="img-desc" className="eyebrow">Context for the interpreter</label>
+          <label htmlFor="img-desc" className="eyebrow">{t('workspace.context')}</label>
           <textarea
             id="img-desc" rows={4} className="field resize-none text-[12px]"
-            placeholder="Optional: where the image comes from, who made it, for whom."
+            placeholder={t('workspace.contextPlaceholder')}
             value={entry.meta.description ?? ''}
             onChange={(e) => setDescription(entry.meta.image_id, e.target.value)}
           />

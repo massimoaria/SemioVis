@@ -8,7 +8,7 @@ import type { ImageEntry } from '../store/analysisStore'
 import type { CompositionalResult, InteractiveResult, RepresentationalResult } from '../types/analysis'
 import { effective } from './effective'
 import { contactOf } from './review'
-import { describeEdits } from './editor'
+import { describeEditsEn } from './editor'
 import { reviewState } from './summary'
 
 export type Row = Record<string, string | number | null>
@@ -68,7 +68,7 @@ export function rowOf(e: ImageEntry): Row {
     ...textColumns(e, comp),
     review: reviewState(e),
     changed_fields: Object.keys(e.overrides).join(' '),
-    editor_changes: e.repEdits && autoRep ? describeEdits(e.repEdits, autoRep) : '',
+    editor_changes: e.repEdits && autoRep ? describeEditsEn(e.repEdits, autoRep) : '',
     context: e.meta.description ?? '',
   }
 }

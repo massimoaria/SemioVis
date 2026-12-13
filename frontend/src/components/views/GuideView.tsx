@@ -4,6 +4,7 @@ import { loadManual, search, type Manual } from '../../lib/manual'
 import { MANUAL_PDF_URL } from '../../lib/help'
 import { useHelp } from '../../store/helpStore'
 import { Markdown } from '../help/Markdown'
+import { t } from '../../i18n'
 
 /** The user manual: contents, search and one chapter at a time. */
 export function GuideView() {
@@ -32,16 +33,16 @@ export function GuideView() {
 
   return (
     <div className="flex-1 flex min-h-0">
-      <nav aria-label="Manual contents" className="w-[280px] shrink-0 border-r border-ink-600 bg-ink-850 flex flex-col min-h-0">
+      <nav aria-label={t('views.guide.contents')} className="w-[280px] shrink-0 border-r border-ink-600 bg-ink-850 flex flex-col min-h-0">
         <div className="p-4 pb-3 flex flex-col gap-3 border-b border-ink-600">
-          <div className="font-serif text-[22px] font-semibold text-fg">Manual</div>
+          <div className="font-serif text-[22px] font-semibold text-fg">{t('views.guide.manual')}</div>
           <label className="relative block">
-            <span className="sr-only">Search the manual</span>
+            <span className="sr-only">{t('views.guide.search')}</span>
             <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-3" />
-            <input className="field pl-8" placeholder="Search the manual" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input className="field pl-8" placeholder={t('views.guide.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
           <a className="text-[12px] text-fg-3 hover:text-fg inline-flex items-center gap-1.5" href={MANUAL_PDF_URL} target="_blank" rel="noreferrer">
-            <Download className="w-3.5 h-3.5" /> PDF of this manual (release page)
+            <Download className="w-3.5 h-3.5" /> {t('views.guide.pdf')}
           </a>
         </div>
         <div className="flex-1 overflow-y-auto p-2 text-[13px]">
@@ -67,11 +68,11 @@ export function GuideView() {
       </nav>
       <div ref={body} className="flex-1 overflow-y-auto">
         <div className="max-w-3xl mx-auto px-8 py-6">
-          {!manual && <p className="text-fg-3">Loading…</p>}
+          {!manual && <p className="text-fg-3">{t('views.guide.loading')}</p>}
           {query.trim() ? (
-            <section aria-label="Search results">
-              <h1 className="font-serif text-[22px] font-semibold text-fg mb-3">Results for “{query.trim()}”</h1>
-              {hits.length === 0 && <p className="text-fg-3">Nothing found.</p>}
+            <section aria-label={t('views.guide.results')}>
+              <h1 className="font-serif text-[22px] font-semibold text-fg mb-3">{t('views.guide.resultsFor', { query: query.trim() })}</h1>
+              {hits.length === 0 && <p className="text-fg-3">{t('views.guide.nothing')}</p>}
               <ul className="flex flex-col gap-2">
                 {hits.map((h) => (
                   <li key={h.id}>

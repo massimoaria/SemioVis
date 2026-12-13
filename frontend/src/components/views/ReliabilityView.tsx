@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, FilePlus2, Loader2, X } from 'lucide-react'
 import { useStore } from '../../store/analysisStore'
 import { useReliability } from '../../store/reliabilityStore'
-import { codeImage, type FieldDef } from '../../lib/coding'
+import { codeImage, fieldLabel, type FieldDef } from '../../lib/coding'
 import {
   analyse, buildUnits, CODING_COLUMNS, codingRows, coderFromProject, hashUrl, pairTable, RESULT_COLUMNS, resultRows,
   settingsConflicts, type Coder, type FieldResult,
@@ -13,12 +13,19 @@ import { toCsv } from '../../lib/corpus'
 import { useBook } from '../../lib/glossary'
 import { cap, human } from '../../lib/labels'
 import { HelpButton } from '../help/HelpButton'
+import { num, t, tn } from '../../i18n'
 
 const TONE: Record<FieldDef['meta'], string> = {
   representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', materiality: 'text-comp', text: 'text-comp',
 }
-const num = (v: number | null, d = 3) => (v == null ? 'n/d' : v.toFixed(d))
-const pct = (v: number | null) => (v == null ? 'n/d' : `${Math.round(v * 100)}%`)
+const stat = (v: number | null, d = 3) => (v == null ? t('reliability.nd') : num(v, d))
+const pct = (v: number | null) => (v == null ? t('reliability.nd') : t('reliability.pct', { n: num(Math.round(v * 100)) }))
+/** Names stored in English (they are written to the exports); shown in the current language. */
+const APP_CODER = 'SemioVis (automatic)'
+const SESSION_CODER = 'This session'
+const coderName = (c: Coder) =>
+  c.kind === 'app' && c.name === APP_CODER ? t('reliability.coder.app')
+    : c.kind === 'session' && c.name === SESSION_CODER ? t('reliability.coder.session') : c.name
 
 function download(text: string, kind: string, ext: 'csv' | 'json') {
   const url = URL.createObjectURL(new Blob([text], { type: ext === 'csv' ? 'text/csv;charset=utf-8' : 'application/json' }))
@@ -38,7 +45,7 @@ export function ReliabilityView() {
   const select = useStore((s) => s.select)
   const setView = useStore((s) => s.setView)
   const rel = useReliability()
-  const { t } = useBook()
+  const { t: bt } = useBook()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [notes, setNotes] = useState<string[]>([])
@@ -73,10 +80,10 @@ export function ReliabilityView() {
   const coders: Coder[] = useMemo(() => {
     const out: Coder[] = []
     if (rel.useApp && appSource.length) {
-      out.push({ id: 'app', name: 'SemioVis (automatic)', kind: 'app', images: appSource })
+      out.push({ id: 'app', name: APP_CODER, kind: 'app', images: appSource })
     }
     if (rel.useSession && sessionImages.length) {
-      out.push({ id: 'session', name: rel.sessionName || 'This session', kind: 'session', images: sessionImages, settings: sessionSettings })
+      out.push({ id: 'session', name: rel.sessionName || SESSION_CODER, kind: 'session', images: sessionImages, settings: sessionSettings })
     }
     return [...out, ...rel.files]
   }, [sessionImages, appSource, rel.files, rel.useApp, rel.useSession, rel.sessionName, sessionSettings])
@@ -100,7 +107,7 @@ export function ReliabilityView() {
         const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
         rel.addFile(await coderFromProject(parseProject(await f.text()), id, name))
       } catch (e) {
-        errs.push(`${f.name}: ${e instanceof Error ? e.message : String(e)}`)
+        errs.push(t('errors.item', { name: f.name, error: e instanceof Error ? e.message : String(e) }))
       }
     }
     setNotes(errs); setBusy(false)
@@ -110,8 +117,8 @@ export function ReliabilityView() {
   const codeLabel = (v: string | null) => {
     if (v == null) return '—'
     const [a, b] = v.split(':')
-    if (b == null) return cap(t(human(v)))
-    return `${cap(t(cap(a)))} · ${b.split('+').map((x) => t(human(x))).join(' + ')}`
+    if (b == null) return cap(bt(human(v)))
+    return `${cap(bt(cap(a)))} · ${b.split('+').map((x) => bt(human(x))).join(' + ')}`
   }
 
   const detail = results.find((r) => r.field.id === open) ?? null
@@ -120,41 +127,40 @@ export function ReliabilityView() {
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-[1200px] mx-auto px-8 py-8 flex flex-col gap-5">
         <div>
-          <div className="flex items-center gap-2"><h1 className="m-0 font-serif text-[34px] font-semibold">Reliability</h1><HelpButton topic="reliability" label="Reliability" /></div>
+          <div className="flex items-center gap-2"><h1 className="m-0 font-serif text-[34px] font-semibold">{t('shell.view.reliability')}</h1><HelpButton topic="reliability" label={t('shell.view.reliability')} /></div>
           <p className="m-0 mt-1 text-fg-2 max-w-[780px]">
-            How far coders agree on the same images: SemioVis against an analyst, or two or more analysts.
-            Save the session as a project, let a second analyst review it, then add their project file here.
+            {t('reliability.intro')}
           </p>
         </div>
 
-        <section className="card flex flex-col gap-3" aria-label="Coders">
-          <h2 className="m-0 text-[14px] font-semibold">Coders</h2>
+        <section className="card flex flex-col gap-3" aria-label={t('reliability.coders')}>
+          <h2 className="m-0 text-[14px] font-semibold">{t('reliability.coders')}</h2>
           <div className="flex flex-col gap-2 text-[13px]">
             {appSource.length > 0 && (
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={rel.useApp} onChange={(e) => rel.set({ useApp: e.target.checked })} />
-                <span>SemioVis, automatic labels</span>
+                <span>{t('reliability.appLabels')}</span>
                 <span className="text-fg-3 text-[12px]">
-                  {appSource.length} image{appSource.length === 1 ? '' : 's'}{sessionImages.length ? '' : ` · from ${rel.files[0]?.name}`}
+                  {tn('views.images', appSource.length)}{sessionImages.length ? '' : ` · ${t('reliability.from', { name: rel.files[0]?.name ?? '' })}`}
                 </span>
               </label>
             )}
             {sessionImages.length > 0 && (
               <div className="flex items-center gap-2">
-                <input type="checkbox" aria-label="Include this session" checked={rel.useSession}
+                <input type="checkbox" aria-label={t('reliability.includeSession')} checked={rel.useSession}
                   onChange={(e) => rel.set({ useSession: e.target.checked })} />
-                <input className="field w-[260px] flex-none" aria-label="Name of this session's coder" value={rel.sessionName}
+                <input className="field w-[260px] flex-none" aria-label={t('reliability.sessionCoderName')} value={rel.sessionName === SESSION_CODER ? t('reliability.coder.session') : rel.sessionName}
                   onChange={(e) => rel.set({ sessionName: e.target.value })} />
-                <span className="text-fg-3 text-[12px]">this session · {sessionImages.length} image{sessionImages.length === 1 ? '' : 's'}</span>
+                <span className="text-fg-3 text-[12px]">{t('reliability.thisSession')} · {tn('views.images', sessionImages.length)}</span>
               </div>
             )}
             {rel.files.map((c) => (
               <div key={c.id} className="flex items-center gap-2">
                 <span className="w-[13px]" />
-                <input className="field w-[260px] flex-none" aria-label="Coder name" value={c.name}
+                <input className="field w-[260px] flex-none" aria-label={t('reliability.coderName')} value={c.name}
                   onChange={(e) => rel.renameFile(c.id, e.target.value)} />
-                <span className="text-fg-3 text-[12px]">project file · {c.images.length} image{c.images.length === 1 ? '' : 's'}</span>
-                <button className="text-fg-3 hover:text-fg" aria-label={`Remove ${c.name}`} onClick={() => rel.removeFile(c.id)}>
+                <span className="text-fg-3 text-[12px]">{t('reliability.projectFile')} · {tn('views.images', c.images.length)}</span>
+                <button className="text-fg-3 hover:text-fg" aria-label={t('reliability.remove', { name: c.name })} onClick={() => rel.removeFile(c.id)}>
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -162,30 +168,30 @@ export function ReliabilityView() {
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <button className="btn" disabled={busy} onClick={() => input.current?.click()}>
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FilePlus2 className="w-4 h-4" />} Add a coder's project file
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FilePlus2 className="w-4 h-4" />} {t('reliability.addFile')}
             </button>
             <input ref={input} type="file" accept=".json,application/json" multiple className="hidden"
               onChange={(e) => addFiles(e.target.files)} />
-            <span className="text-[12px] text-fg-3">Project files are read for comparison only: they are not added to the session.</span>
+            <span className="text-[12px] text-fg-3">{t('reliability.addFileNote')}</span>
           </div>
           <label className="flex items-center gap-2 text-[13px]">
             <input type="checkbox" checked={rel.includeUnreviewed} onChange={(e) => rel.set({ includeUnreviewed: e.target.checked })} />
-            Also count labels the analyst did not review
+            {t('reliability.includeUnreviewed')}
           </label>
           <p className="m-0 text-[12px] text-fg-3 max-w-[820px]">
             {rel.includeUnreviewed
-              ? 'An untouched field counts as the analyst accepting the automatic label: agreement with SemioVis is then higher than what was actually checked.'
-              : 'Only labels the analyst confirmed or changed are counted (an untouched field is not a judgement). Agreement between analysts uses the images both reviewed.'}
+              ? t('reliability.unreviewedOn')
+              : t('reliability.unreviewedOff')}
           </p>
           {notes.map((n) => <p key={n} className="m-0 text-[12px] text-red-400">{n}</p>)}
           {conflicts.length > 0 && (
             <p className="m-0 text-[12px] text-amber-400">
-              The coders used different analysis settings ({conflicts.join(', ')}): their automatic labels may differ for that reason.
+              {t('reliability.conflicts', { list: conflicts.join(', ') })}
             </p>
           )}
           {coders.length >= 2 && unmatched > 0 && (
             <p className="m-0 text-[12px] text-fg-3">
-              {unmatched} image{unmatched === 1 ? ' was' : 's were'} coded by one coder only and {unmatched === 1 ? 'is' : 'are'} left out.
+              {tn('reliability.unmatched', unmatched)}
             </p>
           )}
         </section>
@@ -193,23 +199,23 @@ export function ReliabilityView() {
         {coders.length < 2 && (
           <p className="text-fg-3 m-0">
             {humans === 0 && !sessionImages.length
-              ? 'Add images in Analyse, or add two project files, to compare coders.'
-              : 'Two coders are needed: keep SemioVis and this session, or add a project file.'}
+              ? t('reliability.needImages')
+              : t('reliability.needTwo')}
           </p>
         )}
 
         {results.length > 0 && (
           <>
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <h2 className="m-0 text-[16px] font-semibold">Agreement by field</h2>
+              <h2 className="m-0 text-[16px] font-semibold">{t('reliability.byField')}</h2>
               <div className="flex gap-2">
-                <button className="btn" title={`One row per field, ${RESULT_COLUMNS.length} columns`}
+                <button className="btn" title={t('reliability.resultsTitle', { n: num(RESULT_COLUMNS.length) })}
                   onClick={() => download(toCsv(resultRows(results, coders), RESULT_COLUMNS), 'reliability', 'csv')}>
-                  <Download className="w-4 h-4" /> Results CSV
+                  <Download className="w-4 h-4" /> {t('reliability.resultsCsv')}
                 </button>
-                <button className="btn" title="One row per image, field and coder: to recompute the statistics in R or Python"
+                <button className="btn" title={t('reliability.codingsTitle')}
                   onClick={() => download(toCsv(codingRows(results, units, coders), CODING_COLUMNS), 'codings', 'csv')}>
-                  <Download className="w-4 h-4" /> Codings CSV
+                  <Download className="w-4 h-4" /> {t('reliability.codingsCsv')}
                 </button>
                 <button className="btn"
                   onClick={() => download(JSON.stringify({
@@ -225,12 +231,12 @@ export function ReliabilityView() {
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr className="text-left text-fg-3 text-[12px] border-b border-ink-600">
-                  <th className="py-2 pr-3 font-medium">Field</th>
-                  <th className="py-2 pr-3 font-medium">Images</th>
-                  <th className="py-2 pr-3 font-medium">Agreement</th>
-                  <th className="py-2 pr-3 font-medium">Krippendorff's α (95% CI)</th>
-                  <th className="py-2 pr-3 font-medium">Cohen's κ{coders.length > 2 ? ' (mean of pairs)' : ''}</th>
-                  <th className="py-2 font-medium">Reading of α</th>
+                  <th className="py-2 pr-3 font-medium">{t('reliability.field')}</th>
+                  <th className="py-2 pr-3 font-medium">{t('views.imagesHeading')}</th>
+                  <th className="py-2 pr-3 font-medium">{t('reliability.agreement')}</th>
+                  <th className="py-2 pr-3 font-medium">{t('reliability.alphaCol')}</th>
+                  <th className="py-2 pr-3 font-medium">{t(coders.length > 2 ? 'reliability.kappaMeanCol' : 'reliability.kappaCol')}</th>
+                  <th className="py-2 font-medium">{t('reliability.alphaReading')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -239,33 +245,27 @@ export function ReliabilityView() {
                     className={`border-b border-ink-700 hover:bg-ink-850 cursor-pointer ${open === r.field.id ? 'bg-ink-850' : ''}`}
                     onClick={() => { setOpen(open === r.field.id ? null : r.field.id); setPair(0) }}>
                     <td className="py-2 pr-3">
-                      <span className={TONE[r.field.meta]}>{r.field.label}</span>
-                      {r.field.level === 'ordinal' && <span className="text-fg-3 text-[11px]"> · ordinal</span>}
+                      <span className={TONE[r.field.meta]}>{fieldLabel(r.field)}</span>
+                      {r.field.level === 'ordinal' && <span className="text-fg-3 text-[11px]"> · {t('reliability.ordinal')}</span>}
                     </td>
-                    <td className="py-2 pr-3">{r.units}{r.gaze ? ' faces' : ''}</td>
+                    <td className="py-2 pr-3">{r.gaze ? tn('reliability.faces', r.units) : num(r.units)}</td>
                     <td className="py-2 pr-3">{pct(r.agreement)}</td>
                     <td className="py-2 pr-3">
-                      {num(r.alpha)}{r.ci && <span className="text-fg-3"> ({num(r.ci[0], 2)} to {num(r.ci[1], 2)})</span>}
+                      {stat(r.alpha)}{r.ci && <span className="text-fg-3"> ({t('reliability.interval', { lo: stat(r.ci[0], 2), hi: stat(r.ci[1], 2) })})</span>}
                     </td>
-                    <td className="py-2 pr-3">{num(r.kappaMean)}</td>
-                    <td className="py-2 text-fg-2">{r.units ? alphaReading(r.alpha) : 'No image coded by two coders'}</td>
+                    <td className="py-2 pr-3">{stat(r.kappaMean)}</td>
+                    <td className="py-2 text-fg-2">{r.units ? alphaReading(r.alpha) : t('reliability.noPair')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {detail && (
               <FieldDetail r={detail} coders={coders} units={units} pair={pair} setPair={setPair}
-                codeLabel={codeLabel} onClose={() => setOpen(null)}
+                codeLabel={codeLabel} coderName={coderName} onClose={() => setOpen(null)}
                 openImage={(id) => { select(id); setView('analyse') }} />
             )}
             <p className="m-0 text-[12px] text-fg-3 max-w-[860px]">
-              Kress &amp; van Leeuwen give no reliability figures: these are added for empirical work. α handles any
-              number of coders and missing labels; the interval resamples images (1,000 times). The readings are
-              conventions, not rules: α ≥ 0.800 reliable and 0.667–0.800 for tentative conclusions (Krippendorff);
-              κ bands after Landis &amp; Koch (1977). Ordinal fields use ordinal α and quadratic-weighted κ. When nearly
-              every image gets the same label, α and κ can be low even with high agreement: one disagreement weighs a
-              lot against so little variation. n/d: not defined (fewer than two coded images, or a single label used
-              by everyone).
+              {t('reliability.footnote', { reps: num(1000), hi: num(0.8, 3), lo: num(0.667, 3), nd: t('reliability.nd') })}
             </p>
           </>
         )}
@@ -274,13 +274,14 @@ export function ReliabilityView() {
   )
 }
 
-function FieldDetail({ r, coders, units, pair, setPair, codeLabel, onClose, openImage }: {
+function FieldDetail({ r, coders, units, pair, setPair, codeLabel, coderName, onClose, openImage }: {
   r: FieldResult
   coders: Coder[]
   units: ReturnType<typeof buildUnits>
   pair: number
   setPair: (i: number) => void
   codeLabel: (v: string | null) => string
+  coderName: (c: Coder) => string
   onClose: () => void
   openImage: (imageId: string) => void
 }) {
@@ -292,30 +293,30 @@ function FieldDetail({ r, coders, units, pair, setPair, codeLabel, onClose, open
   const MAX = 60
 
   return (
-    <section className="card flex flex-col gap-4" aria-label={`${r.field.label}: details`}>
+    <section className="card flex flex-col gap-4" aria-label={t('reliability.details', { field: fieldLabel(r.field) })}>
       <div className="flex items-center justify-between">
-        <h2 className="m-0 text-[14px] font-semibold">{r.field.label}</h2>
-        <button className="text-fg-3 hover:text-fg" aria-label="Close the details" onClick={onClose}><X className="w-4 h-4" /></button>
+        <h2 className="m-0 text-[14px] font-semibold">{fieldLabel(r.field)}</h2>
+        <button className="text-fg-3 hover:text-fg" aria-label={t('reliability.closeDetails')} onClick={onClose}><X className="w-4 h-4" /></button>
       </div>
 
       <table className="border-collapse text-[13px] w-fit">
         <thead>
           <tr className="text-left text-fg-3 text-[12px] border-b border-ink-600">
-            <th className="py-1.5 pr-4 font-medium">Pair of coders</th>
-            <th className="py-1.5 pr-4 font-medium">Images</th>
-            <th className="py-1.5 pr-4 font-medium">Agreement</th>
-            <th className="py-1.5 pr-4 font-medium">κ{r.field.level === 'ordinal' ? ' (weighted)' : ''}</th>
-            <th className="py-1.5 font-medium">Reading of κ</th>
+            <th className="py-1.5 pr-4 font-medium">{t('reliability.pair')}</th>
+            <th className="py-1.5 pr-4 font-medium">{t('views.imagesHeading')}</th>
+            <th className="py-1.5 pr-4 font-medium">{t('reliability.agreement')}</th>
+            <th className="py-1.5 pr-4 font-medium">κ{r.field.level === 'ordinal' ? ` (${t('reliability.weighted')})` : ''}</th>
+            <th className="py-1.5 font-medium">{t('reliability.kappaReading')}</th>
           </tr>
         </thead>
         <tbody>
           {r.pairs.map((x, i) => (
             <tr key={`${x.a}-${x.b}`} onClick={() => setPair(i)}
               className={`border-b border-ink-700 cursor-pointer hover:bg-ink-850 ${i === pair ? 'font-semibold' : ''}`}>
-              <td className="py-1.5 pr-4">{coders[x.a].name} ~ {coders[x.b].name}</td>
-              <td className="py-1.5 pr-4">{x.n}</td>
+              <td className="py-1.5 pr-4">{coderName(coders[x.a])} ~ {coderName(coders[x.b])}</td>
+              <td className="py-1.5 pr-4">{num(x.n)}</td>
               <td className="py-1.5 pr-4">{pct(x.agreement)}</td>
-              <td className="py-1.5 pr-4">{num(x.kappa)}</td>
+              <td className="py-1.5 pr-4">{stat(x.kappa)}</td>
               <td className="py-1.5 text-fg-2">{x.n ? kappaReading(x.kappa) : '—'}</td>
             </tr>
           ))}
@@ -325,7 +326,7 @@ function FieldDetail({ r, coders, units, pair, setPair, codeLabel, onClose, open
       {p && cats.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <h3 className="m-0 text-[13px] font-semibold">
-            Cross-tabulation: {coders[p.a].name} (rows) × {coders[p.b].name} (columns)
+            {t('reliability.crossTab', { a: coderName(coders[p.a]), b: coderName(coders[p.b]) })}
           </h3>
           <div className="overflow-x-auto">
             <table className="border-collapse text-[12px]">
@@ -354,9 +355,9 @@ function FieldDetail({ r, coders, units, pair, setPair, codeLabel, onClose, open
 
       <div className="flex flex-col gap-1.5">
         <h3 className="m-0 text-[13px] font-semibold">
-          Disagreements: {r.disagreements.length}{r.disagreements.length > MAX ? ` (first ${MAX} shown)` : ''}
+          {t('reliability.disagreements', { n: num(r.disagreements.length) })}{r.disagreements.length > MAX ? ` (${t('reliability.firstShown', { n: num(MAX) })})` : ''}
         </h3>
-        {r.disagreements.length === 0 && <p className="m-0 text-[12px] text-fg-3">The coders agree on every image they both coded.</p>}
+        {r.disagreements.length === 0 && <p className="m-0 text-[12px] text-fg-3">{t('reliability.allAgree')}</p>}
         <ul className="m-0 p-0 list-none flex flex-col gap-1">
           {r.disagreements.slice(0, MAX).map((row) => {
             const g = r.gaze?.[row]
@@ -365,12 +366,12 @@ function FieldDetail({ r, coders, units, pair, setPair, codeLabel, onClose, open
               <li key={row}>
                 <button disabled={!u.imageId} onClick={() => u.imageId && openImage(u.imageId)}
                   className="w-full flex items-center gap-3 text-left text-[13px] py-1 px-1 rounded hover:bg-ink-850 disabled:hover:bg-transparent"
-                  title={u.imageId ? 'Open in Analyse' : 'Not in this session'}>
+                  title={u.imageId ? t('reliability.openInAnalyse') : t('reliability.notInSession')}>
                   <img src={u.src} alt="" className="w-12 h-9 object-cover rounded border border-ink-600" />
-                  <span className="w-[180px] truncate">{u.filename}{g ? ` · face ${g.face + 1}` : ''}</span>
+                  <span className="w-[180px] truncate">{u.filename}{g ? ` · ${t('reliability.face', { n: num(g.face + 1) })}` : ''}</span>
                   <span className="flex flex-wrap gap-x-4 gap-y-0.5">
                     {r.data[row].map((v, ci) => (
-                      <span key={ci}><span className="text-fg-3">{coders[ci].name}:</span> {codeLabel(v)}</span>
+                      <span key={ci}><span className="text-fg-3">{t('reliability.coderSays', { name: coderName(coders[ci]) })}</span> {codeLabel(v)}</span>
                     ))}
                   </span>
                 </button>

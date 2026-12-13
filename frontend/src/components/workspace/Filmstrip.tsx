@@ -5,6 +5,7 @@ import { useStore } from '../../store/analysisStore'
 import { cancelAll, runMissing } from '../../lib/runner'
 import { METAS } from '../../lib/labels'
 import { useUpload } from './useUpload'
+import { t } from '../../i18n'
 
 export function Filmstrip() {
   const order = useStore((s) => s.order)
@@ -19,7 +20,7 @@ export function Filmstrip() {
   const setNotes = useStore((s) => s.setProjectNotes)
 
   return (
-    <div aria-label="Images in this session" className="flex gap-2.5 overflow-x-auto pb-1 shrink-0">
+    <div aria-label={t('workspace.film.label')} className="flex gap-2.5 overflow-x-auto pb-1 shrink-0">
       {order.map((id) => {
         const e = images[id]
         const running = METAS.some((m) => e.runs[m].state === 'running')
@@ -28,7 +29,7 @@ export function Filmstrip() {
         return (
           <div key={id} className="relative group shrink-0">
             <button
-              aria-label={`Open ${e.meta.filename}`} aria-current={active}
+              aria-label={t('workspace.film.open', { name: e.meta.filename })} aria-current={active}
               onClick={() => { select(id); runMissing(id) }}
               className={`block w-24 h-16 rounded-lg overflow-hidden border-2 ${active ? 'border-fg' : 'border-transparent hover:border-ink-500'}`}
             >
@@ -36,12 +37,12 @@ export function Filmstrip() {
             </button>
             {(running || failed) && (
               <span className="absolute bottom-1 left-1 rounded bg-ink-900/85 p-0.5">
-                {running ? <Loader2 className="w-3.5 h-3.5 animate-spin text-fg-2" aria-label="Analysing" />
-                  : <AlertCircle className="w-3.5 h-3.5 text-bad" aria-label="An analysis failed" />}
+                {running ? <Loader2 className="w-3.5 h-3.5 animate-spin text-fg-2" aria-label={t('workspace.film.analysing')} />
+                  : <AlertCircle className="w-3.5 h-3.5 text-bad" aria-label={t('workspace.film.failed')} />}
               </span>
             )}
             <button
-              aria-label={`Remove ${e.meta.filename}`}
+              aria-label={t('workspace.film.remove', { name: e.meta.filename })}
               onClick={() => { cancelAll(id); remove(id) }}
               className="absolute -top-1.5 -right-1.5 hidden group-hover:flex group-focus-within:flex w-5 h-5 items-center justify-center rounded-full bg-ink-700 border border-ink-500 text-fg-2 hover:text-fg"
             >
@@ -51,13 +52,13 @@ export function Filmstrip() {
         )
       })}
       <button
-        aria-label="Add images" onClick={() => input.current?.click()} disabled={busy}
+        aria-label={t('workspace.film.add')} onClick={() => input.current?.click()} disabled={busy}
         className="shrink-0 w-24 h-16 rounded-lg border border-dashed border-ink-500 text-fg-3 hover:text-fg hover:border-fg-3 flex items-center justify-center"
       >
         {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
       </button>
       <button
-        aria-label="Add a folder of images" title="Add a folder of images" onClick={() => folder.current?.click()} disabled={busy}
+        aria-label={t('workspace.film.addFolder')} title={t('workspace.film.addFolder')} onClick={() => folder.current?.click()} disabled={busy}
         className="shrink-0 w-12 h-16 rounded-lg border border-dashed border-ink-500 text-fg-3 hover:text-fg hover:border-fg-3 flex items-center justify-center"
       >
         <FolderPlus className="w-5 h-5" />
@@ -66,13 +67,13 @@ export function Filmstrip() {
       {notes.length > 0 && (
         <div role="status" className="shrink-0 self-center max-w-sm text-[12px] text-fg-2 flex items-start gap-1.5">
           <span>{notes.join(' · ')}</span>
-          <button aria-label="Dismiss" onClick={() => setNotes([])} className="text-fg-3 hover:text-fg"><X className="w-3.5 h-3.5" /></button>
+          <button aria-label={t('common.dismiss')} onClick={() => setNotes([])} className="text-fg-3 hover:text-fg"><X className="w-3.5 h-3.5" /></button>
         </div>
       )}
       {errors.length > 0 && (
         <div role="alert" className="shrink-0 self-center max-w-xs text-[12px] text-bad flex items-start gap-1.5">
           <span>{errors.join(' · ')}</span>
-          <button aria-label="Dismiss" onClick={clearErrors} className="text-fg-3 hover:text-fg"><X className="w-3.5 h-3.5" /></button>
+          <button aria-label={t('common.dismiss')} onClick={clearErrors} className="text-fg-3 hover:text-fg"><X className="w-3.5 h-3.5" /></button>
         </div>
       )}
       <input

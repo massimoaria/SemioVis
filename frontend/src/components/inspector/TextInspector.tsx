@@ -4,15 +4,20 @@ import { useQuery } from '@tanstack/react-query'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { useBook } from '../../lib/glossary'
 import {
-  TXT_BARTHES, TXT_FRAMING, txtGivenNew, TXT_IDEAL_REAL, TXT_LOGIC, TXT_SALIENCE, TXT_STATUS, type Option,
+  txtBarthesOptions, txtFramingOptions, txtGivenNew, txtIdealRealOptions, txtLogicOptions, txtSalienceOptions,
+  txtStatusOptions, type Option,
 } from '../../lib/review'
+import { cap } from '../../lib/labels'
+import { num, t, tn } from '../../i18n'
+import { bookTerm } from '../../i18n/terms'
 import { errorText, suggestRelations, textEngines, type RelationSuggestion } from '../../lib/runner'
 import type { CompositionalResult } from '../../types/analysis'
 import { ReviewField } from './ReviewField'
 
 const ENGINE: Record<string, string> = {
-  local_llm: 'the local model', anthropic: 'Claude', openai: 'OpenAI', gemini: 'Gemini', mistral: 'Mistral',
+  anthropic: 'Claude', openai: 'OpenAI', gemini: 'Gemini', mistral: 'Mistral',
 }
+const engineName = (e: string) => (e === 'local_llm' ? t('inspector.engine.localModel') : ENGINE[e] ?? e)
 const label = (opts: Option[], v: string) => opts.find((o) => o.value === v)?.label ?? v
 
 /**
@@ -28,23 +33,21 @@ export function TextInspector({ entry }: { entry: ImageEntry }) {
   // Direction the result was computed with (third part of the run key).
   const rtl = entry.runs.compositional.key?.split('|')[2] === 'rtl'
 
-  if (!v) return <div className="card text-fg-2">Run the analysis again to look for verbal text in this image.</div>
+  if (!v) return <div className="card text-fg-2">{t('inspector.txt.rerun')}</div>
   if (!v.available) {
     return (
       <div className="card text-fg-2">
-        The text reader (OCR model) is not installed, so verbal text cannot be found. It ships with the app; reinstall SemioVis to get it back.
+        {t('inspector.txt.noOcr')}
       </div>
     )
   }
   if (!v.has_text) {
     return (
       <div className="card flex flex-col gap-1.5">
-        <h2 className="m-0 text-[13px] font-semibold">No verbal text found</h2>
+        <h2 className="m-0 text-[13px] font-semibold">{t('inspector.txt.none')}</h2>
         <p className="m-0 text-fg-2 leading-snug">
-          {v.blocks.length
-            ? 'Only a few characters were read, too little to count as text in the composition.'
-            : 'No writing was detected in this image.'}{' '}
-          Stylised, curved or very small lettering can be missed.
+          {v.blocks.length ? t('inspector.txt.fewChars') : t('inspector.txt.noWriting')}{' '}
+          {t('inspector.txt.missed')}
         </p>
       </div>
     )
@@ -52,33 +55,33 @@ export function TextInspector({ entry }: { entry: ImageEntry }) {
 
   return (
     <>
-      <section className="card flex flex-col gap-2" aria-label="Text found">
+      <section className="card flex flex-col gap-2" aria-label={t('inspector.txt.found')}>
         <h2 className="m-0 text-[13px] font-semibold">
-          Text in the composition{book.cite('verbal_composition')}
+          {t('inspector.txt.inComposition', { cite: book.cite('verbal_composition') })}
         </h2>
         <p className="m-0 text-fg-3 text-[12px] leading-snug">
-          About {Math.max(1, Math.round(v.text_share * 100))}% of the image, in {v.blocks.length} block{v.blocks.length === 1 ? '' : 's'}.
-          The book reads writing as one of the elements of the page, by information value, salience and framing.
+          {tn('inspector.txt.share', v.blocks.length, { pct: num(Math.max(1, Math.round(v.text_share * 100))) })}{' '}
+          {t('inspector.txt.bookReads', { infoValue: bookTerm('information value'), salience: bookTerm('salience'), framing: bookTerm('framing') })}
         </p>
         <ol className="m-0 pl-5 flex flex-col gap-0.5 text-[13px] max-h-48 overflow-y-auto">
           {v.blocks.map((b, i) => (
-            <li key={i} className={b.confidence < 0.8 ? 'text-fg-3' : 'text-fg'} title={`Read with confidence ${Math.round(b.confidence * 100)}%`}>
+            <li key={i} className={b.confidence < 0.8 ? 'text-fg-3' : 'text-fg'} title={t('inspector.txt.readConfidence', { pct: num(Math.round(b.confidence * 100)) })}>
               {b.text}
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="card flex flex-col gap-4" aria-label="Text and picture in the composition">
-        <ReviewField entry={entry} field="txt.ideal_real" label={`Ideal–Real${book.cite('verbal_ideal_real')}`}
-          auto={v.ideal_real ?? 'none'} options={TXT_IDEAL_REAL} />
+      <section className="card flex flex-col gap-4" aria-label={t('inspector.txt.pictureAria')}>
+        <ReviewField entry={entry} field="txt.ideal_real" label={`${bookTerm('ideal_real')}${book.cite('verbal_ideal_real')}`}
+          auto={v.ideal_real ?? 'none'} options={txtIdealRealOptions()} />
         <ReviewField entry={entry} field="txt.given_new"
-          label={`Given–New${book.ed === '2nd' ? book.cite('verbal_given_new') : ' (2nd ed. p. 183)'}`}
+          label={`${bookTerm('given_new')}${book.ed === '2nd' ? book.cite('verbal_given_new') : t('inspector.txt.givenNew2nd')}`}
           auto={v.given_new ?? 'none'} options={txtGivenNew(rtl)} />
-        <ReviewField entry={entry} field="txt.framing" label={`Framing between text and picture${book.cite('verbal_framing')}`}
-          auto={v.framing ?? 'separated'} options={TXT_FRAMING} />
-        <ReviewField entry={entry} field="txt.salience" label={`Most salient element${book.cite('verbal_salience')}`}
-          auto={v.salience ?? 'image'} options={TXT_SALIENCE} />
+        <ReviewField entry={entry} field="txt.framing" label={t('inspector.txt.framing', { framing: cap(bookTerm('framing')), cite: book.cite('verbal_framing') })}
+          auto={v.framing ?? 'separated'} options={txtFramingOptions()} />
+        <ReviewField entry={entry} field="txt.salience" label={t('inspector.txt.salient', { cite: book.cite('verbal_salience') })}
+          auto={v.salience ?? 'image'} options={txtSalienceOptions()} />
       </section>
 
       <RelationCard entry={entry} />
@@ -112,42 +115,44 @@ function RelationCard({ entry }: { entry: ImageEntry }) {
     setSuggestion(null)
   }
   const canSuggest = (engines.data?.length ?? 0) > 0
+  const [statusOpts, logicOpts, barthesOpts] = [txtStatusOptions(), txtLogicOptions(), txtBarthesOptions()]
+  const [introA, introB] = t('inspector.rel.intro').split('{book}')
 
   return (
-    <section className="card flex flex-col gap-3" aria-label="Image–text relation">
+    <section className="card flex flex-col gap-3" aria-label={t('inspector.rel.title')}>
       <div>
-        <h2 className="m-0 text-[13px] font-semibold">Image–text relation</h2>
+        <h2 className="m-0 text-[13px] font-semibold">{t('inspector.rel.title')}</h2>
         <p className="m-0 mt-1 text-fg-3 text-[12px] leading-snug">
-          Not in <i>Reading Images</i>: status and logico-semantic relation follow Martinec &amp; Salway (2005).
-          Anchorage and relay are Barthes’ terms, which the book discusses{book.cite('barthes')}. You code these; no rule sets them.
+          {introA}<i>Reading Images</i>{introB}{' '}
+          {t('inspector.rel.barthes', { anchorage: cap(bookTerm('anchorage')), relay: bookTerm('relay'), cite: book.cite('barthes') })}
         </p>
       </div>
-      <RelationSelect label="Status" value={entry.overrides['txt.status'] ?? ''} options={TXT_STATUS} onChange={(x) => set('txt.status', x)} />
-      <RelationSelect label="Logico-semantic relation" value={entry.overrides['txt.logic'] ?? ''} options={TXT_LOGIC} onChange={(x) => set('txt.logic', x)} />
-      <RelationSelect label="Barthes" value={entry.overrides['txt.barthes'] ?? ''} options={TXT_BARTHES} onChange={(x) => set('txt.barthes', x)} />
-      {by && <p className="m-0 text-[12px] text-ok">Suggested by {ENGINE[by] ?? by}, accepted by you.</p>}
+      <RelationSelect label={t('inspector.rel.status')} value={entry.overrides['txt.status'] ?? ''} options={statusOpts} onChange={(x) => set('txt.status', x)} />
+      <RelationSelect label={t('inspector.rel.logic')} value={entry.overrides['txt.logic'] ?? ''} options={logicOpts} onChange={(x) => set('txt.logic', x)} />
+      <RelationSelect label="Barthes" value={entry.overrides['txt.barthes'] ?? ''} options={barthesOpts} onChange={(x) => set('txt.barthes', x)} />
+      {by && <p className="m-0 text-[12px] text-ok">{t('inspector.rel.accepted', { engine: engineName(by) })}</p>}
 
       {canSuggest ? (
         <button className="btn self-start" disabled={busy} onClick={ask}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          {busy ? 'Asking the model…' : 'Suggest'}
+          {busy ? t('inspector.rel.asking') : t('inspector.rel.suggest')}
         </button>
       ) : (
         <p className="m-0 text-[12px] text-fg-3">
-          To get a suggestion, install the local model (Models) or add a cloud key (Settings).
+          {t('inspector.rel.howTo', { models: t('shell.view.models'), settings: t('shell.settings') })}
         </p>
       )}
       {error && <p role="alert" className="m-0 text-[12px] text-bad">{error}</p>}
       {suggestion && (
         <div className="rounded-lg border border-ink-500 bg-ink-800 p-3 flex flex-col gap-1.5 text-[13px]">
-          <div className="text-fg-3 text-[12px]">Suggested by {ENGINE[suggestion.engine] ?? suggestion.engine}: check it before accepting.</div>
-          <div><span className="text-fg-3">Status:</span> {label(TXT_STATUS, suggestion.status)}</div>
-          <div><span className="text-fg-3">Relation:</span> {label(TXT_LOGIC, suggestion.logic)}</div>
-          <div><span className="text-fg-3">Barthes:</span> {label(TXT_BARTHES, suggestion.barthes)}</div>
+          <div className="text-fg-3 text-[12px]">{t('inspector.rel.check', { engine: engineName(suggestion.engine) })}</div>
+          <div><span className="text-fg-3">{t('inspector.colon', { label: t('inspector.rel.status') })}</span> {label(statusOpts, suggestion.status)}</div>
+          <div><span className="text-fg-3">{t('inspector.colon', { label: t('inspector.rel.relation') })}</span> {label(logicOpts, suggestion.logic)}</div>
+          <div><span className="text-fg-3">{t('inspector.colon', { label: 'Barthes' })}</span> {label(barthesOpts, suggestion.barthes)}</div>
           {suggestion.reason && <p className="m-0 text-fg-2 leading-snug">{suggestion.reason}</p>}
           <div className="flex gap-2 mt-1">
-            <button className="btn btn-primary min-h-[30px] px-2.5" onClick={() => accept(suggestion)}>Accept</button>
-            <button className="btn min-h-[30px] px-2.5" onClick={() => setSuggestion(null)}>Dismiss</button>
+            <button className="btn btn-primary min-h-[30px] px-2.5" onClick={() => accept(suggestion)}>{t('inspector.rel.accept')}</button>
+            <button className="btn min-h-[30px] px-2.5" onClick={() => setSuggestion(null)}>{t('common.dismiss')}</button>
           </div>
         </div>
       )}
@@ -163,7 +168,7 @@ function RelationSelect({ label: l, value, options, onChange }: {
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-fg-3 text-[13px]">{l}</label>
       <select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Not set</option>
+        <option value="">{t('inspector.notSet')}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>

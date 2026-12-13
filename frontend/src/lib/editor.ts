@@ -6,6 +6,8 @@
  * backend's.
  */
 import type { Participant, RepresentationalResult, Vector } from '../types/analysis'
+import { num, t, tEn, tn, type MsgKey } from '../i18n'
+import { bookTerm, bookTermEn } from '../i18n/terms'
 
 export interface RepEdits {
   participants: Participant[]
@@ -117,20 +119,39 @@ export function removeVector(e: RepEdits, i: number): RepEdits {
 /** A vector that realises a process: arm, eyeline, or a line joining participants. */
 export const isProcess = (v: Vector) => v.source !== 'line' || v.from_participant != null || v.to_participant != null
 
-/** One-line account of the edits, for the report. */
-export function describeEdits(e: RepEdits, auto: RepresentationalResult): string {
+type Say = {
+  term: (code: string) => string
+  n: (key: string, n: number, params?: Record<string, string | number>) => string
+  t: (key: MsgKey, params?: Record<string, string | number>) => string
+}
+const LOCAL: Say = { term: bookTerm, n: tn, t }
+const ENGLISH: Say = {
+  term: bookTermEn,
+  n: (key, n, params) => tEn(`${key}.${n === 1 ? 'one' : 'other'}` as MsgKey, { n, ...params }),
+  t: tEn,
+}
+
+/** One-line account of the edits, in the current language (Inspector, report view). */
+export function describeEdits(e: RepEdits, auto: RepresentationalResult, say: Say = LOCAL): string {
   const added = e.participants.filter((p) => p.added).length
   const removed = auto.participants.length - (e.participants.length - added)
   const drawn = e.vectors.filter((v) => v.drawn).length
   const autoVectors = auto.vectors.filter(isProcess).length
   const keptVectors = e.vectors.filter((v) => !v.drawn && isProcess(v)).length
   const roles = e.participants.filter((p) => p.roles_by_analyst).length
+  const terms = {
+    participant: say.term('participant'), participants: say.term('participants'),
+    vector: say.term('vector'), vectors: say.term('vectors'),
+  }
   const parts = [
-    added && `${added} participant${added > 1 ? 's' : ''} added`,
-    removed > 0 && `${removed} removed`,
-    drawn && `${drawn} vector${drawn > 1 ? 's' : ''} drawn`,
-    autoVectors - keptVectors > 0 && `${autoVectors - keptVectors} automatic vector${autoVectors - keptVectors > 1 ? 's' : ''} removed`,
-    roles && `roles set by hand for ${roles}`,
+    added && say.n('workspace.edits.added', added, terms),
+    removed > 0 && say.n('workspace.edits.removed', removed),
+    drawn && say.n('workspace.edits.drawn', drawn, terms),
+    autoVectors - keptVectors > 0 && say.n('workspace.edits.autoRemoved', autoVectors - keptVectors, terms),
+    roles && say.t('workspace.edits.roles', { n: say === LOCAL ? num(roles) : roles }),
   ].filter(Boolean)
-  return parts.length ? parts.join(', ') : 'no change'
+  return parts.length ? parts.join(', ') : say.t('workspace.edits.none')
 }
+
+/** The same in English, for files (CSV/JSON exports keep English text whatever the language). */
+export const describeEditsEn = (e: RepEdits, auto: RepresentationalResult) => describeEdits(e, auto, ENGLISH)

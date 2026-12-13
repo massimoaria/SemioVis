@@ -12,6 +12,8 @@ import { TextInspector } from './TextInspector'
 import { AcrossCard } from './AcrossCard'
 import { HelpButton } from '../help/HelpButton'
 import { TAB_TOPIC } from '../../lib/help'
+import { t } from '../../i18n'
+import { bookTerm } from '../../i18n/terms'
 
 const EYEBROW: Record<string, string> = {
   representational: 'text-rep', interactive: 'text-int', compositional: 'text-comp', colour: 'text-fg-2', materiality: 'text-fg-2', text: 'text-fg-2',
@@ -22,7 +24,7 @@ export function Inspector({ entry }: { entry: ImageEntry }) {
   const meta = metaOf(tab)
 
   return (
-    <aside aria-label="Inspector" className="w-[380px] shrink-0 border-l border-ink-600 bg-ink-850 p-5 flex flex-col gap-4 overflow-y-auto">
+    <aside aria-label={t('inspector.aria')} className="w-[380px] shrink-0 border-l border-ink-600 bg-ink-850 p-5 flex flex-col gap-4 overflow-y-auto">
       <div className="flex items-center justify-between -my-1">
         <div className={`eyebrow ${EYEBROW[tab]}`}>{metaLabel(tab)} · {metaChapter(tab)}</div>
         <HelpButton topic={TAB_TOPIC[tab]} label={metaLabel(tab)} />
@@ -48,9 +50,9 @@ function RunGate({ entry, meta, children }: { entry: ImageEntry; meta: Meta; chi
   if (run.state === 'error') {
     return (
       <div role="alert" className="card flex flex-col gap-3 border-bad/40">
-        <div className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle className="w-4 h-4" /> The analysis failed</div>
+        <div className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle className="w-4 h-4" /> {t('inspector.failed')}</div>
         <p className="m-0 text-fg-2">{run.error}</p>
-        <button className="btn self-start" onClick={() => runMeta(id, meta)}><RefreshCw className="w-4 h-4" /> Try again</button>
+        <button className="btn self-start" onClick={() => runMeta(id, meta)}><RefreshCw className="w-4 h-4" /> {t('inspector.retry')}</button>
       </div>
     )
   }
@@ -59,12 +61,12 @@ function RunGate({ entry, meta, children }: { entry: ImageEntry; meta: Meta; chi
       <div className="card flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-fg-2">
           <Loader2 className="w-4 h-4 animate-spin" />
-          {run.state === 'running' ? `Analysing ${metaLabel(meta).toLowerCase()} meaning…` : 'Waiting…'}
+          {run.state === 'running' ? t('inspector.analysing', { meta: bookTerm(`meta:${meta}`) }) : t('inspector.waiting')}
         </div>
         {run.state === 'running' && (
-          <button className="btn min-h-[30px] px-2.5" onClick={() => cancelMeta(id, meta)}><X className="w-4 h-4" /> Cancel</button>
+          <button className="btn min-h-[30px] px-2.5" onClick={() => cancelMeta(id, meta)}><X className="w-4 h-4" /> {t('common.cancel')}</button>
         )}
-        {run.state === 'idle' && <button className="btn min-h-[30px] px-2.5" onClick={() => runMeta(id, meta)}>Analyse</button>}
+        {run.state === 'idle' && <button className="btn min-h-[30px] px-2.5" onClick={() => runMeta(id, meta)}>{t('inspector.analyse')}</button>}
       </div>
     )
   }
@@ -72,14 +74,14 @@ function RunGate({ entry, meta, children }: { entry: ImageEntry; meta: Meta; chi
     <>
       {run.state === 'running' && (
         <div className="flex items-center justify-between gap-2 rounded-lg bg-ink-800 border border-ink-600 px-3 py-2 text-fg-2">
-          <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Updating…</span>
-          <button className="text-fg-3 hover:text-fg" onClick={() => cancelMeta(id, meta)}>Cancel</button>
+          <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {t('inspector.updating')}</span>
+          <button className="text-fg-3 hover:text-fg" onClick={() => cancelMeta(id, meta)}>{t('common.cancel')}</button>
         </div>
       )}
       {run.state === 'done' && isStale(entry, meta) && (
         <div className="flex items-center justify-between gap-2 rounded-lg bg-ink-800 border border-ink-500 px-3 py-2 text-fg-2">
-          <span>Settings changed since this analysis.</span>
-          <button className="btn min-h-[28px] px-2" onClick={() => runMeta(id, meta)}>Update</button>
+          <span>{t('inspector.stale')}</span>
+          <button className="btn min-h-[28px] px-2" onClick={() => runMeta(id, meta)}>{t('inspector.update')}</button>
         </div>
       )}
       {children}

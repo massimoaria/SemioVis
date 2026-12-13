@@ -1,6 +1,7 @@
 /** The project file format (pure, no network): see project.ts. */
 import type { ImageEntry, MetaRun } from '../store/analysisStore'
 import type { AppSettings, Meta } from '../types/analysis'
+import { t } from '../i18n'
 
 export const PROJECT_VERSION = 1
 export const ANALYSIS_SETTINGS = ['edition', 'saliencyMethod', 'gridSize', 'codingOrientation', 'readingDirection'] as const
@@ -27,9 +28,9 @@ export interface Project {
 
 export function parseProject(text: string): Project {
   let p: Project
-  try { p = JSON.parse(text) } catch { throw new Error('This is not a SemioVis project file') }
-  if (p?.app !== 'SemioVis' || p.kind !== 'project' || !Array.isArray(p.images)) throw new Error('This is not a SemioVis project file')
-  if (p.version > PROJECT_VERSION) throw new Error('This project was saved by a newer SemioVis')
+  try { p = JSON.parse(text) } catch { throw new Error(t('project.notProject')) }
+  if (p?.app !== 'SemioVis' || p.kind !== 'project' || !Array.isArray(p.images)) throw new Error(t('project.notProject'))
+  if (p.version > PROJECT_VERSION) throw new Error(t('project.newer'))
   return p
 }
 

@@ -330,15 +330,15 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 **Cosa resta in inglese (scelta tecnica, non negoziabile):** i codici nei dati — CSV, JSON, file di progetto, override (`rep.*` …). Così corpus e affidabilità restano confrontabili tra analisti che usano lingue diverse; un progetto salvato in italiano si apre in francese. Cambiano solo le etichette visibili.
 
 **Infrastruttura (frontend, senza nuove dipendenze).**
-- [ ] `src/i18n/`: un catalogo per lingua (`en.ts` fonte, `it.ts`, `fr.ts`, `es.ts`), tipizzato sull'inglese: una chiave mancante è un errore di `tsc`.
-- [ ] `t(key, params)` con segnaposto e plurali (`Intl.PluralRules`); numeri e date con `Intl` nella lingua scelta (κ = 0,72 in italiano).
-- [ ] `settings.language` nello store e in Settings; cambia lingua senza riavviare.
+- [x] `src/i18n/`: un catalogo per area con le quattro lingue affiancate (`defineMessages`): una chiave mancante o in più è un errore di `tsc`; termini del libro in `i18n/terms.ts` (una riga per termine, righe `@3rd`). Convenzioni in `docs/i18n/README.md`.
+- [x] `t(key, params)` con segnaposto e plurali (`Intl.PluralRules`); numeri e date con `Intl` nella lingua scelta (κ = 0,72 in italiano).
+- [x] `settings.language` nello store e in Settings; cambia lingua senza riavviare.
 - [ ] Sostituire ogni testo fisso dei componenti (circa 40 componenti, 700–900 stringhe) con `t()`.
 - [ ] Etichette dei codici (`label(code, edition, lang)`): una tabella per lingua ed edizione, che sostituisce le mappe attuali (review.ts, settingsLabels.ts, glossary.ts).
 - [ ] Glossario: definizioni nelle quattro lingue; i numeri di pagina restano quelli del libro (edizione inglese).
 
 **Backend.**
-- [ ] `language` nelle impostazioni inviate al backend e nel `settingsKey` (come l'edizione): cambiare lingua segna i risultati come da aggiornare.
+- [ ] `language` nelle impostazioni inviate al backend. **Non** nel `settingsKey`: la lingua cambia solo il testo dell'interpretazione, non le etichette; i risultati portano `interpretation_language` e al cambio di lingua si riscrive solo l'interpretazione (così i progetti 2.2 non risultano tutti da rianalizzare).
 - [ ] Interpretazione a regole (`local_interpretation.py`): modelli di frase per lingua, non traduzione parola per parola (accordi e ordine delle parole).
 - [ ] Interpretazione con modelli linguistici (locale e cloud): il prompt chiede la lingua scelta.
 - [ ] Report PDF, DOCX e HTML: titoli, didascalie, tabelle e figure di riferimento nella lingua scelta.

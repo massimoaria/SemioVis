@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { Block, Inline } from '../../lib/markdown'
 import { imageUrl } from '../../lib/manual'
+import { t } from '../../i18n'
 
 /** Renders the manual's Markdown blocks; links to #ids call onLink. */
 export function Markdown({ blocks, onLink }: { blocks: Block[]; onLink: (id: string) => void }) {
@@ -46,7 +47,7 @@ function BlockView({ b, onLink }: { b: Block; onLink: (id: string) => void }) {
       return (
         <figure className="my-4">
           {url ? <img src={url} alt={b.alt} className="rounded-lg border border-ink-600 max-w-full" />
-               : <div className="rounded-lg border border-dashed border-ink-500 p-6 text-center text-fg-3 text-[12px]">Picture: {b.src}</div>}
+               : <div className="rounded-lg border border-dashed border-ink-500 p-6 text-center text-fg-3 text-[12px]">{t('help.picture', { src: b.src })}</div>}
           {b.alt && <figcaption className="text-[12px] text-fg-3 mt-1.5">{b.alt}</figcaption>}
         </figure>
       )

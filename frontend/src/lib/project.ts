@@ -12,6 +12,7 @@ import { errorText, pushSettings } from './runner'
 import { ANALYSIS_SETTINGS, PROJECT_VERSION, type Project, type SavedImage } from './projectFile'
 import { settingText } from './settingsLabels'
 import { hashUrl } from './coders'
+import { t } from '../i18n'
 
 export { parseProject, PROJECT_VERSION, type Project } from './projectFile'
 
@@ -93,13 +94,13 @@ export async function openProject(p: Project): Promise<string[]> {
       })
       first ??= data.image_id
     } catch (e) {
-      errors.push(`${img.file?.name ?? 'image'}: ${errorText(e)}`)
+      errors.push(t('errors.item', { name: img.file?.name ?? t('project.image'), error: errorText(e) }))
     }
   }
   if (first) useStore.getState().select(first)
   if (skipped.length) {
-    errors.unshift(`Already in this session, not added again (kept as they are): ${skipped.join(', ')}`)
+    errors.unshift(t('project.skipped', { files: skipped.join(', ') }))
   }
-  if (changed.length) errors.unshift(`Analysis settings taken from the project: ${changed.map((k) => settingText(k, p.settings[k])).join(', ')}`)
+  if (changed.length) errors.unshift(t('project.settingsTaken', { list: changed.map((k) => settingText(k, p.settings[k])).join(', ') }))
   return errors
 }

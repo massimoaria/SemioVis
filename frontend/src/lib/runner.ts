@@ -11,6 +11,7 @@ import { effective } from './effective'
 
 export { effective }
 import { METAS } from './labels'
+import { t, tn } from '../i18n'
 import { startEdits, type RepEdits } from './editor'
 
 const controllers = new Map<string, AbortController>()
@@ -39,9 +40,9 @@ export function errorText(e: unknown): string {
   if (axios.isAxiosError(e)) {
     const detail = (e.response?.data as { detail?: unknown } | undefined)?.detail
     if (typeof detail === 'string') return detail
-    if (e.code === 'ECONNABORTED') return 'The analysis took too long and was stopped.'
-    if (!e.response) return 'The analysis engine is not answering.'
-    return `The analysis engine answered with an error (${e.response.status}).`
+    if (e.code === 'ECONNABORTED') return t('errors.timeout')
+    if (!e.response) return t('errors.noAnswer')
+    return t('errors.status', { status: e.response.status })
   }
   return e instanceof Error ? e.message : String(e)
 }
@@ -217,11 +218,11 @@ export async function uploadFiles(files: File[], { folder = false } = {}): Promi
   const images = folder
     ? files.filter((f) => f.type.startsWith('image/')).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
     : files
-  if (folder && images.length < files.length) errors.push(`${files.length - images.length} other files in the folder skipped`)
-  if (folder && !images.length) return ['No images in that folder']
+  if (folder && images.length < files.length) errors.push(tn('errors.skipped', files.length - images.length))
+  if (folder && !images.length) return [t('errors.noImages')]
   for (const file of images) {
     if (!file.type.startsWith('image/')) {
-      errors.push(`${file.name}: not an image`)
+      errors.push(t('errors.notImage', { name: file.name }))
       continue
     }
     try {
@@ -235,7 +236,7 @@ export async function uploadFiles(files: File[], { folder = false } = {}): Promi
         runMissing(first)
       }
     } catch (e) {
-      errors.push(`${file.name}: ${errorText(e)}`)
+      errors.push(t('errors.item', { name: file.name, error: errorText(e) }))
     }
   }
   // A folder is a batch: analyse every image in the background.
