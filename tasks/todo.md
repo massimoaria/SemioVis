@@ -427,3 +427,9 @@ Le citazioni marcate come non verificate dalla ricerca vanno controllate prima d
 
 ## Review
 _(da compilare a fine lavori)_
+
+### v2.3.0 pubblicata (13/12/2026)
+- [x] Versione 2.3.0 (`aaea4f0`), `main` fast-forward, tag `v2.3.0`; CI verde (test, macOS arm64, Windows x64).
+- [x] Release Latest con DMG, EXE e quattro manuali PDF (en, it, fr, es); note in inglese.
+- [x] Sito https://massimoaria.github.io/semiovis-site/ (repo `semiovis-site`): sezione Autore, firma nell'hero, link a massimoaria.com; i download leggono la 2.3.0.
+- Aperte: revisione dei madrelingua; plurali dei termini inglesi; titoli misti nei report; "Linee di cornice"/"Azione" ancora tradotti; "Statut"/"Estatus".
