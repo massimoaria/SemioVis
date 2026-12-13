@@ -1,8 +1,6 @@
 <h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/semiovis-orizzontale-negativo.svg">
-    <img src="docs/brand/semiovis-orizzontale-colore.svg" alt="SemioVis" width="240">
-  </picture>
+  <img src="docs/brand/semiovis-orizzontale-colore.svg#gh-light-mode-only" alt="SemioVis" width="240">
+  <img src="docs/brand/semiovis-orizzontale-negativo.svg#gh-dark-mode-only" alt="SemioVis" width="240">
 </h1>
 
 **Visual social semiotics on your desktop.** SemioVis reads an image with the
