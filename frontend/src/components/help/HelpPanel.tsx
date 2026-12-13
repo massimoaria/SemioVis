@@ -4,7 +4,7 @@ import { useHelp } from '../../store/helpStore'
 import { useStore } from '../../store/analysisStore'
 import { loadManual, type Manual } from '../../lib/manual'
 import { Markdown } from './Markdown'
-import { t } from '../../i18n'
+import { t, lang } from '../../i18n'
 
 /** Side panel with the manual chapter that holds the requested section. */
 export function HelpPanel() {
@@ -15,7 +15,7 @@ export function HelpPanel() {
   const [history, setHistory] = useState<string[]>([])
   const body = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { if (section && !manual) loadManual().then(setManual) }, [section, manual])
+  useEffect(() => { if (section && !manual) loadManual(lang()).then(setManual) }, [section, manual])
   useEffect(() => { if (!section) setHistory([]) }, [section])
   useEffect(() => {
     if (!section) return

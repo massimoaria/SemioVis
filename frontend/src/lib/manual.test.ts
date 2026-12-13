@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildManual, imageUrl, manualTexts } from './manual'
+import { buildManual, hasManual, imageUrl, manualTexts } from './manual'
 import { HELP_TOPICS } from './help'
 import { glossaryMarkdown } from './glossaryMarkdown'
 import { parse, type Block } from './markdown'
@@ -31,4 +31,18 @@ describe('user manual (docs/manual)', () => {
   it('has a current glossary (npm run manual:glossary)', () => {
     expect(texts.find((t) => t.startsWith('# Glossary'))).toBe(glossaryMarkdown())
   })
+})
+
+describe('translated manuals (docs/manual/<lang>)', () => {
+  const ids = (m: typeof manual) => [...m.sections.keys()].sort()
+  for (const lang of ['it', 'fr', 'es'] as const) {
+    it.runIf(hasManual(lang))(`${lang}: same sections and links as English, pictures, current glossary`, async () => {
+      const tx = await manualTexts(lang)
+      const m = buildManual(tx)
+      expect(ids(m)).toEqual(ids(manual))
+      expect(tx.flatMap(links).filter((id) => !m.sections.has(id))).toEqual([])
+      expect(m.chapters.flatMap((c) => images(c.blocks)).filter((src) => !imageUrl(src, lang))).toEqual([])
+      expect(tx[tx.length - 1]).toBe(glossaryMarkdown(lang))
+    })
+  }
 })

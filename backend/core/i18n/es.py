@@ -356,9 +356,9 @@ MESSAGES: dict[str, str] = {
     "err.unsupported_format": "Formato de imagen no admitido: {fmt}",
     "err.unknown": "desconocido",
     "err.too_many_pixels": "Imagen demasiado grande (máximo 100 megapíxeles)",
-    "err.loading": "Los motores de análisis se están cargando, vuelva a intentarlo en unos instantes",
-    "err.no_model": ("No hay ningún modelo de lenguaje disponible: instale el modelo local o añada una "
+    "err.loading": "Los motores de análisis se están cargando, vuelve a intentarlo en unos instantes",
+    "err.no_model": ("No hay ningún modelo de lenguaje disponible: instala el modelo local o añade una "
                      "clave en la nube"),
     "err.no_answer": "Ningún modelo de lenguaje respondió",
-    "err.bad_answer": "La respuesta del modelo no es una opción válida; inténtelo de nuevo o codifíquela usted",
+    "err.bad_answer": "La respuesta del modelo no es una opción válida; inténtalo de nuevo o codifícala tú",
 }

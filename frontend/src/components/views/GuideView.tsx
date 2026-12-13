@@ -4,7 +4,7 @@ import { loadManual, search, type Manual } from '../../lib/manual'
 import { MANUAL_PDF_URL } from '../../lib/help'
 import { useHelp } from '../../store/helpStore'
 import { Markdown } from '../help/Markdown'
-import { t } from '../../i18n'
+import { t, lang } from '../../i18n'
 
 /** The user manual: contents, search and one chapter at a time. */
 export function GuideView() {
@@ -15,7 +15,7 @@ export function GuideView() {
   const [current, setCurrent] = useState<string>('introduction')
   const body = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { loadManual().then(setManual) }, [])
+  useEffect(() => { loadManual(lang()).then(setManual) }, [])
   useEffect(() => { if (target) { setCurrent(target); setQuery(''); setTarget(null) } }, [target, setTarget])
 
   const sec = manual?.sections.get(current)

@@ -1,6 +1,6 @@
-// Writes docs/manual/19-glossary.md from frontend/src/lib/glossaryData.ts.
+// Writes the glossary chapter of the manual (each language) from frontend/src/lib/glossaryData.ts.
 import { build } from 'esbuild'
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -10,6 +10,11 @@ const out = await build({
   bundle: true, write: false, format: 'esm', platform: 'node',
 })
 const mod = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'))
-const target = path.join(here, '../../docs/manual/19-glossary.md')
-writeFileSync(target, mod.glossaryMarkdown())
-console.log('wrote', path.relative(process.cwd(), target))
+// English in docs/manual, translations in docs/manual/<lang>/ (only where a translated manual exists).
+for (const lang of ['en', 'it', 'fr', 'es']) {
+  const dir = path.join(here, '../../docs/manual', lang === 'en' ? '' : lang)
+  if (!existsSync(dir)) continue
+  const target = path.join(dir, '19-glossary.md')
+  writeFileSync(target, mod.glossaryMarkdown(lang))
+  console.log('wrote', path.relative(process.cwd(), target))
+}

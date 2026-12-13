@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import type { Block, Inline } from '../../lib/markdown'
 import { imageUrl } from '../../lib/manual'
-import { t } from '../../i18n'
+import { t, lang } from '../../i18n'
 
 /** Renders the manual's Markdown blocks; links to #ids call onLink. */
 export function Markdown({ blocks, onLink }: { blocks: Block[]; onLink: (id: string) => void }) {
@@ -43,7 +43,7 @@ function BlockView({ b, onLink }: { b: Block; onLink: (id: string) => void }) {
     }
     case 'para': return <p className="text-fg-2 leading-relaxed my-2.5"><Inlines xs={b.c} onLink={onLink} /></p>
     case 'image': {
-      const url = imageUrl(b.src)
+      const url = imageUrl(b.src, lang())
       return (
         <figure className="my-4">
           {url ? <img src={url} alt={b.alt} className="rounded-lg border border-ink-600 max-w-full" />
