@@ -60,3 +60,6 @@ docker-compose.override.yml
 
 # Books / large files
 *.pdf
+
+# The designer's logo kit stays local; the files used are in docs/brand and desktop/src-tauri/icons
+Logo-Kit/

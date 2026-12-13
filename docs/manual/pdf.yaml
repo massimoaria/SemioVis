@@ -1,6 +1,5 @@
 # Pandoc settings for the PDF of the manual (docs/manual/build_pdf.sh).
-title: "SemioVis"
-subtitle: "User manual"
+title: "SemioVis user manual"
 author: "Massimo Aria"
 documentclass: scrreprt
 classoption:
