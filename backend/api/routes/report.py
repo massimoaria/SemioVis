@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from api.models.common import ImageId
+from api.models.common import ImageId, Language
 from core.report_generator import generate_report
 
 router = APIRouter()
@@ -22,6 +22,9 @@ class ReportRequest(BaseModel):
     image_id: ImageId
     analysis_results: dict
     format: Literal["pdf", "docx", "html"] = "pdf"
+    # Language of the report; None: the language set in Settings. Interpretations
+    # written in another language (interpretation_language) are written again.
+    language: Language | None = None
 
 
 @router.post("/report")
@@ -31,6 +34,7 @@ async def create_report(req: ReportRequest):
         image_id=req.image_id,
         results=req.analysis_results,
         format=req.format,
+        language=req.language,
     )
     return FileResponse(
         path=str(output_path),

@@ -20,6 +20,7 @@ from api.models.interactive import (
 from api.deps import get_models
 from core import vision
 from core.heuristics import interactive as hi
+from core.i18n import current as current_language, tr
 from core.image_utils import load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
@@ -174,7 +175,7 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
             _compute, req.image_id, req.coding_orientation, get_models(request)
         )
     except FileNotFoundError:
-        raise HTTPException(404, f"Image not found: {req.image_id}")
+        raise HTTPException(404, tr("err.image_not_found", image_id=req.image_id))
 
     faces_out = c["faces_out"]
     vertical_angle, horizontal_angle = c["vertical_angle"], c["horizontal_angle"]
@@ -184,6 +185,7 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
 
     # 7. Generate interpretation
     from core.interpretation import interpret_with_engine
+    lang = current_language()
 
     interp_data = {
         "faces": [
@@ -207,6 +209,7 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
     interpretation, engine = await interpret_with_engine(
         "interactive", interp_data, c["img_b64"],
         image_description=req.image_description,
+        language=lang,
     )
 
     return InteractiveResult(
@@ -223,4 +226,5 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
         main_social_distance=hi.social_distance(c["main_shot"]) if c["main_shot"] else None,
         interpretation=interpretation,
         interpretation_engine=engine,
+        interpretation_language=lang,
     )

@@ -55,3 +55,4 @@ class InteractiveResult(BaseModel):
     main_social_distance: Optional[str] = None
     interpretation: str
     interpretation_engine: str = "rules"  # local_llm, a cloud provider, or rules
+    interpretation_language: str = "en"   # language the interpretation is written in

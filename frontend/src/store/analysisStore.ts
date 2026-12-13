@@ -34,7 +34,8 @@ export interface ImageEntry {
   repEdits: RepEdits | null
   /** Interpretation rewritten after the analyst's changes, per metafunction. */
   /** Interpretation rewritten after the analyst's changes; engine: the one that wrote it. */
-  revised: Partial<Record<Meta, { state: 'running' | 'done' | 'error'; text: string; engine?: string }>>
+  /** Interpretations rewritten after the analyst's changes or in another language (language = that of the text). */
+  revised: Partial<Record<Meta, { state: 'running' | 'done' | 'error'; text: string; engine?: string; language?: string }>>
 }
 
 export type View = 'analyse' | 'corpus' | 'reliability' | 'report' | 'models' | 'guide'

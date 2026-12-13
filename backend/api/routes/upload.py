@@ -8,6 +8,7 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from PIL import Image
 
 from api.models.image import ImageUploadResponse
+from core.i18n import tr
 from core.image_utils import UPLOAD_DIR
 
 router = APIRouter()
@@ -27,7 +28,7 @@ async def upload_image(file: UploadFile = File(...)):
     """
     data = await file.read(MAX_SIZE + 1)
     if len(data) > MAX_SIZE:
-        raise HTTPException(413, "File too large (max 50 MB)")
+        raise HTTPException(413, tr("err.file_too_large"))
 
     try:
         with Image.open(BytesIO(data)) as probe:
@@ -36,14 +37,14 @@ async def upload_image(file: UploadFile = File(...)):
         img.load()
     except Exception:  # any decoder failure means "not a readable image"
         # (third-party plugins patch Image.open and may raise other types)
-        raise HTTPException(415, "The file is not a readable image")
+        raise HTTPException(415, tr("err.not_an_image"))
 
     fmt = img.format or ""
     if fmt not in ALLOWED_FORMATS:
-        raise HTTPException(415, f"Unsupported image format: {fmt or 'unknown'}")
+        raise HTTPException(415, tr("err.unsupported_format", fmt=fmt or tr("err.unknown")))
     width, height = img.size
     if width * height > MAX_PIXELS:
-        raise HTTPException(413, "Image too large (max 100 megapixels)")
+        raise HTTPException(413, tr("err.too_many_pixels"))
 
     image_id = str(uuid.uuid4())
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

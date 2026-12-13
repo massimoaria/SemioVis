@@ -78,8 +78,9 @@ export async function runMeta(id: string, meta: Meta): Promise<void> {
       }
     }
     // The analyst's changes still apply to the new result: rewrite its text.
+    // A text in another language (settings changed while it ran) is rewritten as well.
     const after = useStore.getState().images[id]
-    if (after && Object.keys(after.overrides).some((f) => fieldMeta(f) === meta)) await revise(id, meta)
+    if (after && (Object.keys(after.overrides).some((f) => fieldMeta(f) === meta) || textLanguage(after, meta) !== useStore.getState().settings.language)) await revise(id, meta)
     else useStore.getState().setRevised(id, meta, null)
   } catch (e) {
     const cancelled = axios.isCancel(e) || (e instanceof DOMException && e.name === 'AbortError')
@@ -89,6 +90,23 @@ export async function runMeta(id: string, meta: Meta): Promise<void> {
       : { state: 'error', error: errorText(e) })
   } finally {
     if (controllers.get(ck(id, meta)) === ctrl) controllers.delete(ck(id, meta))
+  }
+}
+
+/** Language of the interpretation shown for a metafunction: the rewritten one if any, else the result's. */
+export function textLanguage(e: ImageEntry, meta: Meta): string {
+  const r = e.revised[meta]
+  if (r?.state === 'done' && r.language) return r.language
+  return (e.runs[meta].result as { interpretation_language?: string } | null)?.interpretation_language ?? 'en'
+}
+
+/** After a language change: rewrite the interpretations of an image that are in another language. */
+export function retranslate(id: string): void {
+  const e = useStore.getState().images[id]
+  if (!e) return
+  const lang = useStore.getState().settings.language
+  for (const m of METAS) {
+    if (e.runs[m].state === 'done' && e.runs[m].result && e.revised[m]?.state !== 'running' && textLanguage(e, m) !== lang) void revise(id, m)
   }
 }
 
@@ -135,13 +153,21 @@ export function isStale(e: ImageEntry, meta: Meta): boolean {
 const reviseSeq = new Map<string, number>()
 
 /** Rewrite one interpretation from the corrected result. */
+/** Has the analyst changed something that the interpretation of this metafunction describes? */
+export const hasTextChanges = (e: ImageEntry, meta: Meta) =>
+  Object.keys(e.overrides).some((f) => fieldMeta(f) === meta && !isTextless(f))
+  || (meta === 'representational' && e.repEdits != null)
+
 export async function revise(id: string, meta: Meta): Promise<void> {
   const e = useStore.getState().images[id]
   const data = e && effective(e, meta)
   if (!e || !data) return
-  const changed = Object.keys(e.overrides).some((f) => fieldMeta(f) === meta && !isTextless(f))
-    || (meta === 'representational' && e.repEdits != null)
-  if (!changed) {
+  const changed = hasTextChanges(e, meta)
+  const language = useStore.getState().settings.language
+  // The automatic text is in another language (the language was changed since): rewrite it too.
+  const autoLanguage = (e.runs[meta].result as { interpretation_language?: string } | null)?.interpretation_language ?? 'en'
+  const otherLanguage = autoLanguage !== language
+  if (!changed && !otherLanguage) {
     useStore.getState().setRevised(id, meta, null)
     return
   }
@@ -152,9 +178,9 @@ export async function revise(id: string, meta: Meta): Promise<void> {
   useStore.getState().setRevised(id, meta, { state: 'running', text: e.revised[meta]?.text ?? '' })
   try {
     const { data: out } = await apiClient.post('/interpret', {
-      analysis_type: meta, data, image_description: e.meta.description ?? '',
+      analysis_type: meta, data, image_description: e.meta.description ?? '', language,
     })
-    if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'done', text: out.interpretation, engine: out.engine })
+    if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'done', text: out.interpretation, engine: out.engine, language: out.language ?? language })
   } catch {
     if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'error', text: '' })
   }
@@ -247,7 +273,7 @@ export async function uploadFiles(files: File[], { folder = false } = {}): Promi
 /** Send keys and the interpretation engine to the backend. */
 export async function pushSettings(): Promise<void> {
   const s = useStore.getState().settings
-  await apiClient.post('/settings/keys', { ...s.apiKeys, engine: s.interpretationLLM, edition: s.edition })
+  await apiClient.post('/settings/keys', { ...s.apiKeys, engine: s.interpretationLLM, edition: s.edition, language: s.language })
 }
 
 /** A model's suggestion for the image–text relation (POST /api/text/relations). */
@@ -270,7 +296,7 @@ export async function suggestRelations(id: string): Promise<RelationSuggestion> 
   const comp = e?.runs.compositional.result
   const text = (comp?.verbal_text?.blocks ?? []).map((b) => b.text).join('\n')
   const { data } = await apiClient.post<RelationSuggestion>('/text/relations', {
-    image_id: id, text, image_description: e?.meta.description ?? '',
+    image_id: id, text, image_description: e?.meta.description ?? '', language: useStore.getState().settings.language,
   }, { timeout: 200_000 })
   return data
 }

@@ -8,7 +8,7 @@ import { describeEdits } from '../../lib/editor'
 import type { Meta } from '../../types/analysis'
 import { HelpButton } from '../help/HelpButton'
 import { bookTerm } from '../../i18n/terms'
-import { num, t, tn } from '../../i18n'
+import { num, t, tn, lang } from '../../i18n'
 
 type Format = 'pdf' | 'docx' | 'html'
 const FORMATS: { f: Format; label: string }[] = [
@@ -46,11 +46,13 @@ export function ReportView() {
       for (const m of ready) {
         const r = effective(entry, m) as unknown as Record<string, unknown>
         const revised = entry.revised[m]
-        results[m] = revised?.state === 'done' ? { ...r, interpretation: revised.text } : r
+        results[m] = revised?.state === 'done'
+          ? { ...r, interpretation: revised.text, interpretation_language: revised.language ?? r.interpretation_language } : r
       }
       const res = await apiClient.post('/report', {
         image_id: entry.meta.image_id,
         format,
+        language: lang(),
         analysis_results: {
           ...results,
           thumbnail_base64: entry.meta.thumbnail_base64,

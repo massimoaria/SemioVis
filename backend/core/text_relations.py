@@ -57,9 +57,18 @@ barthes, one of:
 Judge the image itself; the OCR text is a cue."""
 
 
-def build_prompt(text: str, image_description: str = "") -> str:
+def build_prompt(text: str, image_description: str = "", language: str | None = None) -> str:
+    """The prompt; for a language other than English the "reason" is asked in it,
+    while keys and values stay the English codes above."""
+    from core.i18n import LANGUAGE_NAMES, resolve
     context = f"\nContext given by the analyst: {image_description}\n" if image_description else ""
-    return PROMPT.format(text=text.strip()[:1500] or "(none found)", context=context)
+    prompt = PROMPT.format(text=text.strip()[:1500] or "(none found)", context=context)
+    lang = resolve(language)
+    if lang != "en":
+        name = LANGUAGE_NAMES[lang]
+        prompt += (f"\n\nWrite the \"reason\" sentence in {name}. Keep the JSON keys and the values of "
+                   "status, logic and barthes exactly as listed above (English codes).")
+    return prompt
 
 
 def parse_answer(answer: str) -> dict:

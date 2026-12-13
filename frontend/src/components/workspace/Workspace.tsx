@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useStore, useCurrent } from '../../store/analysisStore'
-import { runMissing, uploadFiles } from '../../lib/runner'
+import { retranslate, runMissing, uploadFiles } from '../../lib/runner'
 import { LayersPanel } from './LayersPanel'
 import { ImageStage } from './ImageStage'
 import { Filmstrip } from './Filmstrip'
@@ -19,6 +19,12 @@ export function Workspace() {
     if (entry) runMissing(entry.meta.image_id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry?.meta.image_id, settings.edition, settings.codingOrientation, settings.saliencyMethod, settings.gridSize, settings.readingDirection])
+
+  // Interpretations written in another language are rewritten in the current one.
+  useEffect(() => {
+    if (entry) retranslate(entry.meta.image_id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entry?.meta.image_id, settings.language])
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault()

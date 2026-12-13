@@ -49,6 +49,8 @@ export interface RepresentationalResult {
   interpretation: string
   /** Engine that wrote the interpretation: local_llm, a cloud provider or rules (absent in old projects). */
   interpretation_engine?: string
+  /** Language of the interpretation text (absent in older results: English). */
+  interpretation_language?: string
 }
 
 // --- Interactive ---
@@ -90,6 +92,8 @@ export interface InteractiveResult {
   interpretation: string
   /** Engine that wrote the interpretation: local_llm, a cloud provider or rules (absent in old projects). */
   interpretation_engine?: string
+  /** Language of the interpretation text (absent in older results: English). */
+  interpretation_language?: string
 }
 
 // --- Compositional ---
@@ -209,6 +213,8 @@ export interface CompositionalResult {
   interpretation: string
   /** Engine that wrote the interpretation: local_llm, a cloud provider or rules (absent in old projects). */
   interpretation_engine?: string
+  /** Language of the interpretation text (absent in older results: English). */
+  interpretation_language?: string
 }
 
 // --- Settings ---

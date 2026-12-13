@@ -42,8 +42,8 @@ The features were measured automatically and may be wrong: treat them as cues,
 and say so where the image contradicts them.
 
 {edition_note}
-
-Write in academic English, approximately 150-200 words."""
+{language_note}
+Write in academic {language_name}, approximately 150-200 words."""
 
 CLOUD_PROVIDERS = ("anthropic", "openai", "gemini", "mistral")
 
@@ -68,16 +68,53 @@ def _get_key(provider: str) -> str:
     return _runtime_keys.get(provider) or os.getenv(_ENV_KEYS[provider], "").strip()
 
 
+# Book terms a model is given for each analysis, in the user's language.
+_PROMPT_TERMS = {
+    "representational": ("narrative", "conceptual", "transactional", "non_transactional",
+                         "bidirectional", "reactional", "event", "mental", "verbal", "conversion",
+                         "classificational", "analytical", "symbolic", "process", "participant",
+                         "vector", "Actor", "Goal", "Reacter", "Phenomenon", "Senser", "Sayer",
+                         "Carrier", "Possessive Attributes", "Symbolic Attribute"),
+    "interactive": ("demand", "offer", "contact", "social distance", "intimate", "personal", "social",
+                    "public", "close_up", "medium", "long", "attitude", "power", "involvement", "high",
+                    "eye_level", "low", "frontal", "oblique", "viewer_power", "equality",
+                    "subject_power", "modality", "coding orientation", "naturalistic", "sensory",
+                    "technological", "abstract"),
+    "compositional": ("information value", "salience", "framing", "centred", "polarized",
+                      "centre_margin", "triptych", "given_new", "ideal_real", "Given", "New", "Ideal",
+                      "Real", "Centre", "Margin", "Mediator", "reading path", "segregated", "separated",
+                      "integrated", "colour:value", "colour:saturation", "colour:modulation",
+                      "colour:differentiation", "colour:hue", "production technology"),
+}
+
+
+def language_note(lang: str, analysis_type: str | None = None, edition: str | None = None) -> str:
+    """For a language other than English: write in it, with the agreed renderings of the terms.
+
+    Empty for English, so the English prompt is unchanged. JSON keys and codes
+    a model must return stay English (said where a prompt asks for JSON).
+    """
+    from core.i18n import LANGUAGE_NAMES, term
+    if lang == "en":
+        return ""
+    codes = _PROMPT_TERMS.get(analysis_type or "", ()) or tuple(dict.fromkeys(
+        c for group in _PROMPT_TERMS.values() for c in group))
+    pairs = "; ".join(f"{term(c, 'en', edition)} = {term(c, lang, edition)}" for c in codes)
+    return (f"Write the whole answer in {LANGUAGE_NAMES[lang]}. Render the book's terms with these "
+            f"established {LANGUAGE_NAMES[lang]} equivalents (English = {LANGUAGE_NAMES[lang]}): {pairs}.\n")
+
+
 async def generate_interpretation(
     analysis_type: str,
     data: dict,
     img_base64: str | None = None,
     preferred_llm: str | None = None,
     image_description: str = "",
+    language: str | None = None,
 ) -> str:
     """Return an interpretation from the best available engine (text only)."""
     text, _ = await interpret_with_engine(analysis_type, data, img_base64,
-                                          preferred_llm, image_description)
+                                          preferred_llm, image_description, language)
     return text
 
 
@@ -87,14 +124,18 @@ async def interpret_with_engine(
     img_base64: str | None = None,
     preferred_llm: str | None = None,
     image_description: str = "",
+    language: str | None = None,
 ) -> tuple[str, str]:
     """An interpretation and the engine that wrote it ("rules" when no model answered).
 
     preferred_llm: "auto", "local_llm", a cloud provider name, or "rules".
     Defaults to settings.interpretation_llm.
+    language: "en", "it", "fr" or "es"; defaults to the language set in Settings.
     """
     from core.edition import prompt_note
+    from core.i18n import LANGUAGE_NAMES, resolve
 
+    lang = resolve(language)
     preferred = preferred_llm or settings.interpretation_llm
     context_info = (
         f"Image context provided by the user: {image_description}\n"
@@ -106,6 +147,8 @@ async def interpret_with_engine(
         analysis_type=analysis_type,
         context_info=context_info,
         edition_note=prompt_note(),
+        language_note=language_note(lang, analysis_type),
+        language_name=LANGUAGE_NAMES[lang],
     )
 
     for engine in engine_order(preferred):
@@ -114,7 +157,35 @@ async def interpret_with_engine(
             return text, engine
 
     from core.local_interpretation import generate_local_interpretation
-    return generate_local_interpretation(analysis_type, data), "rules"
+    return generate_local_interpretation(analysis_type, data, lang), "rules"
+
+
+_NOT_FOR_TEXT = ("saliency_map", "interpretation", "interpretation_engine", "interpretation_language")
+
+
+def interpretation_features(analysis_type: str, data: dict) -> dict:
+    """The part of a (corrected) result the interpretation is written from."""
+    data = {k: v for k, v in data.items() if k not in _NOT_FOR_TEXT}
+    return _representational_features(data) if analysis_type == "representational" else data
+
+
+def _representational_features(data: dict) -> dict:
+    """Same features as the analysis route: process vectors, not every edge.
+
+    Vectors that realise a process are arms, eyelines and lines joining two
+    participants; other diagonal lines are only counted.
+    """
+    vectors = data.pop("vectors", None)
+    if not isinstance(vectors, list):
+        return data
+    process = [v for v in vectors if isinstance(v, dict)
+               and (v.get("source") != "line" or v.get("to_participant") is not None)]
+    data["vector_count"] = len(process)
+    data["diagonal_lines"] = len(vectors) - len(process)
+    data["process_vectors"] = [{"source": v.get("source"), "from": v.get("from_participant"),
+                                "to": v.get("to_participant"), "drawn": bool(v.get("drawn"))}
+                               for v in process]
+    return data
 
 
 def engine_order(preferred: str | None = None) -> list[str]:

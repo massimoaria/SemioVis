@@ -2,7 +2,7 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { apiClient } from '../../api/client'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
-import { revise, runMeta } from '../../lib/runner'
+import { hasTextChanges, revise, runMeta } from '../../lib/runner'
 import type { Meta } from '../../types/analysis'
 import { engineNote } from '../../lib/engine'
 import { t } from '../../i18n'
@@ -35,7 +35,7 @@ export function InterpretationCard({ entry, meta }: { entry: ImageEntry; meta: M
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />} {t('inspector.interp.regenerate')}
         </button>
       </div>
-      {revised?.state === 'done' && <div className="text-[12px] text-fg-3">{t('inspector.interp.rewritten')}</div>}
+      {revised?.state === 'done' && hasTextChanges(entry, meta) && <div className="text-[12px] text-fg-3">{t('inspector.interp.rewritten')}</div>}
       {revised?.state === 'error' && <div className="text-[12px] text-bad">{t('inspector.interp.rewriteFailed')}</div>}
       <p className={`m-0 serif-text whitespace-pre-line ${busy ? 'opacity-50' : ''}`}>{text || '—'}</p>
       <div className="text-[12px] text-fg-3">{note}</div>

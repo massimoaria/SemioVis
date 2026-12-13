@@ -22,6 +22,7 @@ from api.models.representational import (
 from api.deps import get_models
 from core import vision
 from core.heuristics import representational as hr
+from core.i18n import current as current_language, tr
 from core.image_utils import load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
@@ -96,7 +97,7 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
     try:
         c = await run_in_threadpool(_compute, req.image_id, get_models(request))
     except FileNotFoundError:
-        raise HTTPException(404, f"Image not found: {req.image_id}")
+        raise HTTPException(404, tr("err.image_not_found", image_id=req.image_id))
 
     vectors, participants, faces = c["vectors"], c["participants"], c["faces"]
     structure_type = c["structure_type"]
@@ -107,6 +108,7 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
 
     # 6. Generate interpretation
     from core.interpretation import interpret_with_engine
+    lang = current_language()
 
     # Vectors that realise a process: arms, eyelines, lines joining participants
     process = [v for v in vectors if v.source != "line" or v.to_participant is not None]
@@ -130,6 +132,7 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
     interpretation, engine = await interpret_with_engine(
         "representational", interp_data, c["img_b64"],
         image_description=req.image_description,
+        language=lang,
     )
 
     return RepresentationalResult(
@@ -142,6 +145,7 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
         dominant_direction=dom_dir,
         interpretation=interpretation,
         interpretation_engine=engine,
+        interpretation_language=lang,
     )
 
 

@@ -38,8 +38,10 @@ from config import settings
 from fastapi.concurrency import run_in_threadpool
 
 from core.edition import current as current_edition, localise, reference
+from core.i18n import (MESSAGES, cap, date_time, has_term, num, object_name, pct, resolve, term, tr, tr_ed,
+                       trn)
 from core.image_utils import load_image
-from core.report_figures import CAPTIONS, build_figures
+from core.report_figures import build_figures, captions
 
 REPORT_DIR = settings.report_dir
 
@@ -189,15 +191,6 @@ def _safe_get(data: dict | None, *keys: str, default: Any = "") -> Any:
     return current
 
 
-def _fmt(value: Any, precision: int = 2) -> str:
-    """Format a numeric value for display."""
-    if value is None:
-        return "N/A"
-    if isinstance(value, float):
-        return f"{value:.{precision}f}"
-    return str(value)
-
-
 def _section_separator() -> Table:
     """Return a thin horizontal line as a section separator."""
     t = Table([[""]], colWidths=[16 * cm])
@@ -268,20 +261,21 @@ def _thumbnail_image(base64_str: str | None, max_width: float = 8 * cm) -> Image
 
 
 def _colour_swatch_table(
-    palette: list[dict], styles_dict: dict
+    palette: list[dict], styles_dict: dict, w: "Words"
 ) -> Table | None:
     """Build a small table showing colour swatches from the palette."""
     if not palette:
         return None
 
-    header = ["Colour", "Hex", "Proportion", "Zone"]
+    header = [w("rep.col.colour"), w("rep.col.hex"), w("rep.col.proportion"), w("rep.col.zone")]
     rows: list[list[Any]] = []
     for swatch in palette[:8]:
         hex_val = swatch.get("hex", "#000000")
         proportion = swatch.get("proportion", 0)
         zone = swatch.get("zone_association", "")
         # A small coloured rectangle represented as a tiny table cell
-        rows.append([hex_val, hex_val, f"{proportion:.1%}", zone])
+        rows.append([hex_val, hex_val, pct(proportion, 1, w.lang),
+                     zone if w.en else w.msg_or_code("pos", zone)])
 
     data = [[Paragraph(h, styles_dict["cell_header"]) for h in header]]
     for row in rows:
@@ -337,7 +331,7 @@ def _title_page_decorator(canvas, doc):
     canvas.restoreState()
 
 
-def _body_page_decorator(canvas, doc):
+def _body_page_decorator(canvas, doc, w: "Words"):
     """Draw header line and page number on body pages."""
     canvas.saveState()
     # Header line
@@ -347,10 +341,10 @@ def _body_page_decorator(canvas, doc):
     # Header text
     canvas.setFont("Helvetica", 8)
     canvas.setFillColor(colors.grey)
-    canvas.drawString(2 * cm, A4[1] - 1.3 * cm, "SemioVis — Semiotic Image Analysis Report")
+    canvas.drawString(2 * cm, A4[1] - 1.3 * cm, w("rep.header"))
     # Page number
     canvas.drawRightString(
-        A4[0] - 2 * cm, 1.2 * cm, f"Page {doc.page}"
+        A4[0] - 2 * cm, 1.2 * cm, w("rep.page", n=doc.page)
     )
     # Bottom accent line
     canvas.setStrokeColor(BRAND_HIGHLIGHT)
@@ -380,133 +374,196 @@ def _escape_tree(value: Any) -> Any:
 
 
 # ---------------------------------------------------------------------------
+# Words in the report's language. Codes in the results stay as they are;
+# only the words shown change. English shows the codes themselves (as
+# before); other languages show the book's terms (core/i18n/terms.py).
+# ---------------------------------------------------------------------------
+
+class Words:
+    """Labels, values and numbers in one language, for one report."""
+
+    def __init__(self, lang: str | None = None):
+        self.lang = resolve(lang)
+        self.en = self.lang == "en"
+
+    @property
+    def colon(self) -> str:
+        """Colon after a label: French puts a non-breaking space before it."""
+        return "\u00a0:" if self.lang == "fr" else ":"
+
+    def __call__(self, key: str, **params) -> str:
+        return tr(key, self.lang, **params)
+
+    def ed(self, key: str, **params) -> str:
+        return tr_ed(key, self.lang, **params)
+
+    def num(self, value: Any, precision: int = 2) -> str:
+        """Numbers in the language's format; other values as text."""
+        if value is None:
+            return self("rep.na")
+        if isinstance(value, float):
+            return num(value, precision, self.lang)
+        return str(value)
+
+    def v(self, code: Any, term_code: str | None = None) -> str:
+        """A coded value: the code in English, the book's term elsewhere."""
+        if code is None or code == "":
+            return self("rep.na")
+        code = str(code)
+        if self.en:
+            return code.replace("_", " ")
+        key = term_code or code
+        return term(key, self.lang) if has_term(key) else code.replace("_", " ")
+
+    def msg_or_code(self, prefix: str, code: Any) -> str:
+        """A value with its own message (directions, positions, emotions)."""
+        if code is None or code == "":
+            return self("rep.na")
+        key = f"{prefix}.{code}"
+        return self(key) if key in MESSAGES[self.lang] else str(code).replace("_", " ")
+
+    def labels(self, label: str) -> str:
+        """Semiotic zone labels like "Given / Ideal"."""
+        if self.en or not label:
+            return label
+        return " / ".join(term(p, self.lang) if has_term(p) else p for p in label.split(" / "))
+
+    def comp_type(self, code: Any) -> str:
+        if self.en:
+            return localise(str(code if code is not None else self("rep.na")))
+        return self.v(code)
+
+    def modality(self) -> str:
+        """The word for modality (validity in the 3rd edition), as a label's head."""
+        return localise("Modality") if self.en else term("modality", self.lang)
+
+    def yes_no(self, flag: Any) -> str:
+        return self("rep.yes") if flag else self("rep.no")
+
+    def level(self, val: float) -> str:
+        return self("level.low" if val < 0.33 else "level.medium" if val < 0.66 else "level.high")
+
+    def marker(self, key: str) -> str:
+        """The eight modality markers: English labels, or the book's terms."""
+        if self.en:
+            return self(f"marker.{key}")
+        short = key.removeprefix("colour_")
+        return cap(term(f"marker:{short}", self.lang))
+
+    def generated(self) -> str:
+        return date_time(datetime.now(timezone.utc), self.lang)
+
+
+MODALITY_MARKERS = ("colour_saturation", "colour_differentiation", "colour_modulation",
+                    "contextualization", "representation", "depth", "illumination", "brightness")
+
+
+# ---------------------------------------------------------------------------
 # Analyst review: which labels the analyst changed or confirmed in the app
 # ---------------------------------------------------------------------------
 
-_REVIEW_FIELDS = {
-    "rep.edits": "Participants and vectors",
-    "rep.structure": "Representational structure",
-    "int.distance": "Social distance",
-    "int.vertical": "Vertical angle",
-    "int.horizontal": "Horizontal angle",
-    "comp.structure": "Composition",
-    "comp.path": "Reading path",
-    "mat.technology": "Production technology",
-    "mat.surface": "Surface",
-    "txt.ideal_real": "Text and picture: Ideal–Real",
-    "txt.given_new": "Text and picture: Given–New",
-    "txt.framing": "Text and picture: framing",
-    "txt.salience": "Most salient element",
-    "txt.status": "Image–text status",
-    "txt.logic": "Image–text relation",
-    "txt.barthes": "Anchorage or relay",
-    "txt.suggested_by": "Relation suggested by",
-}
-
-REVIEW_NOTE = (
-    "The labels in this report were produced automatically, then reviewed by the "
-    "analyst. Changed labels replace the automatic ones in the sections above; "
-    "labels not listed here were neither changed nor confirmed."
-)
-
-
-def _review_label(field: str) -> str:
+def _review_label(field: str, w: Words) -> str:
     if field.startswith("int.face.") and field.endswith(".gaze"):
-        return f"Gaze, face {int(field.split('.')[2]) + 1}"
-    return _REVIEW_FIELDS.get(field, field)
+        return w("rf.gaze_face", n=int(field.split(".")[2]) + 1)
+    key = f"rf.{field}"
+    return w(key) if key in MESSAGES["en"] else field
 
 
-def _review_value(value: str) -> str:
-    return value.replace(":", " · ").replace("+", " + ").replace("_", " ")
+def _review_value(field: str, value: str, w: Words) -> str:
+    if w.en:
+        return value.replace(":", " · ").replace("+", " + ").replace("_", " ")
+    if field == "txt.suggested_by":
+        return _engine_name(value, w)
+    for prefix in ("vv", "rv"):
+        if f"{prefix}.{value}" in MESSAGES["en"]:
+            return w(f"{prefix}.{value}")
+    return " · ".join(" + ".join(w.v(p) for p in part.split("+")) for part in value.split(":"))
 
 
-def review_rows(results: dict) -> list[list[str]]:
+def review_rows(results: dict, lang: str | None = None) -> list[list[str]]:
     """Rows (label, value, status) for the analyst's review, changed first."""
+    w = Words(lang)
     review = results.get("analyst_review") or {}
-    rows = [[_review_label(c.get("field", "")), _review_value(str(c.get("value", ""))), "changed by the analyst"]
+    rows = [[_review_label(c.get("field", ""), w), _review_value(c.get("field", ""), str(c.get("value", "")), w), w("rep.changed")]
             for c in review.get("changed") or []]
     changed = {r[0] for r in rows}
-    rows += [[_review_label(f), "automatic label", "confirmed by the analyst"]
-             for f in review.get("confirmed") or [] if _review_label(f) not in changed]
+    rows += [[_review_label(f, w), w("rep.automatic_label"), w("rep.confirmed")]
+             for f in review.get("confirmed") or [] if _review_label(f, w) not in changed]
     return rows
 
 
 COLOUR_FEATURES = [
-    ("value", "Value", "dark", "light"),
-    ("saturation", "Saturation", "pale", "intense"),
-    ("purity", "Purity", "hybrid", "pure"),
-    ("modulation", "Modulation", "flat", "modulated"),
-    ("differentiation", "Differentiation", "monochrome", "varied"),
-    ("hue", "Hue", "blue, cool", "red, warm"),
-    ("luminosity", "Luminosity", "matt", "glowing"),
+    ("value", "dark", "light"),
+    ("saturation", "pale", "intense"),
+    ("purity", "hybrid", "pure"),
+    ("modulation", "flat", "modulated"),
+    ("differentiation", "monochrome", "varied"),
+    ("hue", "cool", "warm"),
+    ("luminosity", "matt", "glowing"),
 ]
 
 
-def colour_rows(comp: dict) -> list[list[str]]:
+def colour_rows(comp: dict, lang: str | None = None) -> list[list[str]]:
     """The distinctive features of colour as table rows (luminosity: 3rd ed. only)."""
+    w = Words(lang)
     prof = (comp or {}).get("colour_profile") or {}
     rows = []
-    for key, name, low, high in COLOUR_FEATURES:
+    for key, low, high in COLOUR_FEATURES:
         if key == "luminosity" and current_edition() != "3rd":
             continue
         v = prof.get(key)
-        rows.append([name, "n/a" if v is None else f"{v:.2f}", f"{low} (0) to {high} (1)"])
+        name = w(f"colour.{key}") if w.en else cap(term(f"colour:{key}", w.lang))
+        rows.append([name, w("rep.na_lower") if v is None else w.num(float(v), 2),
+                     w("rep.scale", low=w(f"pole.{low}"), high=w(f"pole.{high}"))])
     return rows
 
 
-def materiality_lines(results: dict) -> list[str]:
+def materiality_lines(results: dict, lang: str | None = None) -> list[str]:
     """Production technology and surface, as sentences."""
+    from core.heuristics.materiality import cue_text
+    w = Words(lang)
     m = (results.get("compositional") or {}).get("materiality") or {}
     if not m:
         return []
     changed = {c.get("field"): c.get("value") for c in (results.get("analyst_review") or {}).get("changed", [])}
     tech = m.get("technology", "")
-    by = ("set by the analyst" if "mat.technology" in changed
-          else f"suggested from the file, {m.get('confidence', 'low')} confidence")
-    out = [f"Production technology: {tech} ({by})."]
-    if m.get("cues") and "mat.technology" not in changed:
-        out.append("Cues: " + "; ".join(m["cues"]) + ".")
+    by = (w("rep.mat.set") if "mat.technology" in changed
+          else w("rep.mat.suggested", confidence=w.msg_or_code("conf", m.get("confidence", "low"))))
+    out = [w("rep.mat.technology", tech=tech if w.en else w.v(tech), by=by)]
+    # Cues as codes are written in the report's language; older results only have the phrases.
+    cues = [cue_text(c, w.lang) for c in m["cue_keys"]] if m.get("cue_keys") else m.get("cues")
+    if cues and "mat.technology" not in changed:
+        out.append(w("rep.mat.cues", cues=("\u00a0; " if w.lang == "fr" else "; ").join(cues)))
     if changed.get("mat.surface"):
-        out.append(f"Surface: {changed['mat.surface']} (set by the analyst).")
+        out.append(w("rep.mat.surface", surface=changed["mat.surface"]))
     return out
 
 
-_VERBAL_VALUES = {
-    "image_ideal_text_real": "the picture is Ideal (top), the text Real (bottom)",
-    "text_ideal_image_real": "the text is Ideal (top), the picture Real (bottom)",
-    "image_given_text_new": "the picture is Given, the text New",
-    "text_given_image_new": "the text is Given, the picture New",
-    "segregated": "segregated, a line divides them",
-    "separated": "separated by empty space",
-    "integrated": "integrated, the text set over the picture",
-    "text": "the text", "image": "the picture",
-}
-_RELATION_VALUES = {
-    "equal_independent": "equal, independent", "equal_complementary": "equal, complementary",
-    "image_subordinate": "unequal, the picture subordinate to the text",
-    "text_subordinate": "unequal, the text subordinate to the picture",
-    "exposition": "elaboration (exposition)", "exemplification": "elaboration (exemplification)",
-    "extension": "extension", "enhancement_time": "enhancement (time)", "enhancement_place": "enhancement (place)",
-    "enhancement_reason": "enhancement (reason or purpose)", "projection_locution": "projection (locution)",
-    "projection_idea": "projection (idea)", "anchorage": "anchorage", "relay": "relay",
-}
-_ENGINES = {"local_llm": "the local model", "anthropic": "Claude", "openai": "OpenAI",
-            "gemini": "Gemini", "mistral": "Mistral"}
+_ENGINE_NAMES = {"anthropic": "Claude", "openai": "OpenAI", "gemini": "Gemini", "mistral": "Mistral"}
 MARTINEC_SALWAY = ("Martinec, R., & Salway, A. (2005). A system for image–text relations in new "
                    "(and old) media. Visual Communication, 4(3), 337–371. https://doi.org/10.1177/1470357205055928")
 
 
-def verbal_lines(results: dict) -> tuple[list[str], list[str]]:
+def _engine_name(engine: str, w: Words) -> str:
+    return w("engine.local_llm") if engine == "local_llm" else _ENGINE_NAMES.get(engine, engine)
+
+
+def verbal_lines(results: dict, lang: str | None = None) -> tuple[list[str], list[str]]:
     """Verbal text in the composition (Ch. 6) and the image–text relation, as sentences:
     (composition lines, relation lines). Empty when no text was found and nothing was coded."""
+    w = Words(lang)
     v = (results.get("compositional") or {}).get("verbal_text") or {}
     review = results.get("analyst_review") or {}
     changed = {c.get("field"): c.get("value") for c in review.get("changed") or []}
     confirmed = set(review.get("confirmed") or [])
 
     def who(field: str) -> str:
-        return ("set by the analyst" if field in changed
-                else "confirmed by the analyst" if field in confirmed else "automatic")
+        return (w("who.set") if field in changed
+                else w("who.confirmed") if field in confirmed else w("who.automatic"))
+
+    def value(code: str, prefix: str) -> str:
+        key = f"{prefix}.{code}"
+        return w(key) if key in MESSAGES["en"] else code
 
     comp_lines: list[str] = []
     if v.get("has_text"):
@@ -514,65 +571,61 @@ def verbal_lines(results: dict) -> tuple[list[str], list[str]]:
         quoted = " / ".join(texts)
         if len(quoted) > 300:
             quoted = quoted[:300].rsplit(" ", 1)[0] + " …"
-        comp_lines.append(f"Text found ({len(texts)} blocks, about {round(v.get('text_share', 0) * 100)}% "
-                          f"of the image): \u201c{quoted}\u201d.")
-        for key, name in (("ideal_real", "Ideal–Real"), ("given_new", "Given–New"),
-                          ("framing", "Framing between text and picture"), ("salience", "Most salient element")):
+        comp_lines.append(w("rep.v.text_found", blocks=trn("rep.v.blocks", len(texts), w.lang),
+                            pct=pct(v.get("text_share", 0), 0, w.lang), quoted=quoted))
+        names = (("ideal_real", term("ideal_real", w.lang)), ("given_new", term("given_new", w.lang)),
+                 ("framing", w("rep.v.framing_name")), ("salience", w("rep.v.salience_name")))
+        for key, name in names:
             val = v.get(key)
             if val and val != "none":
-                comp_lines.append(f"{name}: {_VERBAL_VALUES.get(val, val)} ({who('txt.' + key)}).")
+                comp_lines.append(w("rep.v.line", name=name, value=value(val, "vv"), who=who("txt." + key)))
             elif val == "none":
-                comp_lines.append(f"{name}: neither text nor picture clearly on one side ({who('txt.' + key)}).")
+                comp_lines.append(w("rep.v.none", name=name, who=who("txt." + key)))
 
     rel_lines: list[str] = []
-    for field, name in (("txt.status", "Status"), ("txt.logic", "Logico-semantic relation"),
-                        ("txt.barthes", "Barthes")):
+    for field, name in (("txt.status", w("rep.rel.status")), ("txt.logic", w("rep.rel.logic")),
+                        ("txt.barthes", w("rep.rel.barthes"))):
         if changed.get(field):
-            rel_lines.append(f"{name}: {_RELATION_VALUES.get(changed[field], changed[field])}.")
+            rel_lines.append(w("rep.rel.line", name=name, value=value(changed[field], "rv")))
     if rel_lines:
         by = changed.get("txt.suggested_by")
-        rel_lines.append(f"Suggested by {_ENGINES.get(by, by)} and accepted by the analyst." if by
-                         else "Coded by the analyst.")
+        rel_lines.append(w("rep.rel.suggested", engine=_engine_name(by, w)) if by else w("rep.rel.coded"))
     return comp_lines, rel_lines
 
 
-VERBAL_NOTE = ("Status and logico-semantic relation follow Martinec & Salway (2005); they are not "
-               "part of Reading Images. Anchorage and relay are Barthes' terms, discussed in the book.")
-
-
-def _figures_for(image_id: str, results: dict) -> dict:
+def _figures_for(image_id: str, results: dict, lang: str | None = None) -> dict:
     """Overlays and diagrams; diagrams only when the image file is gone."""
     try:
         img = load_image(image_id, 1200)
     except (FileNotFoundError, ValueError):
         img = None
     try:
-        return build_figures(img, results)
+        return build_figures(img, results, lang)
     except Exception as exc:  # a figure must never block the report
         logger.warning("Report figures failed: %s", exc)
         return {}
 
 
-def _pdf_figure(figs: dict | None, key: str, styles: dict, width: float = 15 * cm) -> list:
+def _pdf_figure(figs: dict | None, key: str, styles: dict, w: Words, width: float = 15 * cm) -> list:
     data = (figs or {}).get(key)
     if not data:
         return []
     from reportlab.lib.utils import ImageReader
-    w, h = ImageReader(io.BytesIO(data)).getSize()
-    img = Image(io.BytesIO(data), width=width, height=width * h / w)
-    return [Spacer(1, 2 * mm), img, Paragraph(f"<i>{html.escape(CAPTIONS[key])}</i>", styles["body"]),
+    iw, ih = ImageReader(io.BytesIO(data)).getSize()
+    img = Image(io.BytesIO(data), width=width, height=width * ih / iw)
+    return [Spacer(1, 2 * mm), img, Paragraph(f"<i>{html.escape(captions(w.lang)[key])}</i>", styles["body"]),
             Spacer(1, 3 * mm)]
 
 
-def _docx_figure(doc, figs: dict | None, key: str, width_cm: float = 15) -> None:
+def _docx_figure(doc, figs: dict | None, key: str, w: Words, width_cm: float = 15) -> None:
     data = (figs or {}).get(key)
     if not data:
         return
     from docx.shared import Cm
     doc.add_picture(io.BytesIO(data), width=Cm(width_cm))
-    cap = doc.add_paragraph(CAPTIONS[key])
-    if cap.runs:
-        cap.runs[0].italic = True
+    cap_par = doc.add_paragraph(captions(w.lang)[key])
+    if cap_par.runs:
+        cap_par.runs[0].italic = True
 
 
 def _b64(figs: dict | None, key: str) -> str:
@@ -583,10 +636,18 @@ def _b64(figs: dict | None, key: str) -> str:
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
-def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | None = None) -> Path:
+def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | None = None,
+               lang: str | None = None) -> Path:
     """Build a multi-page PDF report using reportlab."""
+    w = Words(lang)
     styles = _build_styles()
     results = _escape_tree(results)
+
+    def field(label: str, value: Any) -> Paragraph:
+        return Paragraph(f"<b>{html.escape(label)}{w.colon}</b> {value}", styles["body"])
+
+    def esc(text: str) -> str:
+        return html.escape(text, quote=False)
 
     # Configure document with two page templates: title page and body pages
     title_frame = Frame(
@@ -605,12 +666,13 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
         rightMargin=2 * cm,
         topMargin=2 * cm,
         bottomMargin=2 * cm,
-        title="SemioVis — Semiotic Image Analysis Report",
+        title=w("rep.header"),
         author="SemioVis",
+        lang=w.lang,
     )
     doc.addPageTemplates([
         PageTemplate(id="title", frames=[title_frame], onPage=_title_page_decorator),
-        PageTemplate(id="body", frames=[body_frame], onPage=_body_page_decorator),
+        PageTemplate(id="body", frames=[body_frame], onPage=lambda c, d: _body_page_decorator(c, d, w)),
     ])
 
     story: list = []
@@ -623,19 +685,10 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
         "SemioVis",
         ParagraphStyle("BigTitle", parent=styles["title"], fontSize=36, leading=42),
     ))
-    story.append(Paragraph(
-        "Semiotic Image Analysis Report",
-        styles["title"],
-    ))
+    story.append(Paragraph(esc(w("rep.title")), styles["title"]))
     story.append(Spacer(1, 1 * cm))
-    story.append(Paragraph(
-        f"Image ID: {image_id}",
-        styles["subtitle"],
-    ))
-    story.append(Paragraph(
-        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
-        styles["subtitle"],
-    ))
+    story.append(Paragraph(f"{esc(w('rep.image_id'))}{w.colon} {image_id}", styles["subtitle"]))
+    story.append(Paragraph(f"{esc(w('rep.generated'))}{w.colon} {w.generated()}", styles["subtitle"]))
 
     # Thumbnail on title page
     thumbnail_b64 = results.get("thumbnail_base64")
@@ -650,20 +703,18 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
     # ------------------------------------------------------------------
     # 2. Image metadata
     # ------------------------------------------------------------------
-    story.append(Paragraph("1. Image Metadata", styles["heading1"]))
+    story.append(Paragraph(esc(w("rep.s1")), styles["heading1"]))
     story.append(_section_separator())
 
     meta = results.get("image_meta") or {}
     meta_items = [
-        ("Image ID", image_id),
-        ("Width", _safe_get(meta, "width", default="N/A")),
-        ("Height", _safe_get(meta, "height", default="N/A")),
-        ("Format", _safe_get(meta, "format", default="N/A")),
+        (w("rep.image_id"), image_id),
+        (w("rep.width"), _safe_get(meta, "width", default=w("rep.na"))),
+        (w("rep.height"), _safe_get(meta, "height", default=w("rep.na"))),
+        (w("rep.format"), _safe_get(meta, "format", default=w("rep.na"))),
     ]
     for label, value in meta_items:
-        story.append(Paragraph(
-            f"<b>{label}:</b> {value}", styles["body"]
-        ))
+        story.append(field(label, value))
 
     # Thumbnail in metadata section
     if thumb:
@@ -677,120 +728,91 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
     # 3. Representational Analysis
     # ------------------------------------------------------------------
     rep = results.get("representational") or {}
-    story.append(Paragraph("2. Representational Analysis", styles["heading1"]))
+    story.append(Paragraph(esc(w("rep.s2")), styles["heading1"]))
     story.append(_section_separator())
 
-    structure_type = _safe_get(rep, "structure_type", default="N/A")
-    subtype = (
-        _safe_get(rep, "narrative_subtype")
-        or _safe_get(rep, "conceptual_subtype")
-        or "N/A"
-    )
-    story.append(Paragraph(
-        f"<b>Structure type:</b> {structure_type}", styles["body"]
-    ))
-    story.append(Paragraph(
-        f"<b>Subtype:</b> {subtype.replace('_', ' ')}", styles["body"]
-    ))
-    story.append(Paragraph(
-        f"<b>Vector count:</b> {_safe_get(rep, 'vector_count', default=0)}", styles["body"]
-    ))
-    story.append(Paragraph(
-        f"<b>Dominant direction:</b> {_safe_get(rep, 'dominant_direction', default='N/A')}",
-        styles["body"],
-    ))
+    subtype = _safe_get(rep, "narrative_subtype") or _safe_get(rep, "conceptual_subtype") or None
+    story.append(field(w("rep.structure_type"), w.v(_safe_get(rep, "structure_type", default=None))))
+    story.append(field(w("rep.subtype"), w.v(subtype)))
+    story.append(field(w("rep.vector_count"), _safe_get(rep, "vector_count", default=0)))
+    story.append(field(w("rep.dominant_direction"),
+                       w.msg_or_code("dir", _safe_get(rep, "dominant_direction", default=None))))
 
     # Participants table
     participants = _safe_get(rep, "participants", default=[])
     if participants:
-        story.append(Paragraph("Participants", styles["heading2"]))
-        p_headers = ["Label", "Confidence", "Human", "Animal", "BBox"]
+        story.append(Paragraph(esc(w("rep.participants")), styles["heading2"]))
+        p_headers = [w("rep.col.label"), w("rep.col.confidence"), w("rep.col.human"),
+                     w("rep.col.animal"), w("rep.col.bbox")]
         p_rows = []
         for p in participants:
             bbox = p.get("bbox", [])
-            bbox_str = ", ".join(_fmt(v, 3) for v in bbox) if bbox else "N/A"
+            bbox_str = (", " if w.en else "; ").join(w.num(v, 3) for v in bbox) if bbox else w("rep.na")
             p_rows.append([
-                p.get("label", ""),
-                _fmt(p.get("confidence", 0)),
-                "Yes" if p.get("is_human") else "No",
-                "Yes" if p.get("is_animal") else "No",
+                object_name(p.get("label", ""), w.lang),
+                w.num(p.get("confidence", 0)),
+                w.yes_no(p.get("is_human")),
+                w.yes_no(p.get("is_animal")),
                 bbox_str,
             ])
         story.append(_make_table(
-            p_headers, p_rows,
+            _escape_tree(p_headers), p_rows,
             col_widths=[3.5 * cm, 2.5 * cm, 2 * cm, 2 * cm, 4 * cm],
             styles_dict=styles,
         ))
         story.append(Spacer(1, 3 * mm))
 
-    story.extend(_pdf_figure(figs, "representational", styles))
+    story.extend(_pdf_figure(figs, "representational", styles, w))
 
     # Interpretation
     interp_text = _safe_get(rep, "interpretation", default="")
     if interp_text:
-        story.append(Paragraph("Interpretation", styles["heading2"]))
+        story.append(Paragraph(esc(w("rep.interpretation")), styles["heading2"]))
         story.append(Paragraph(interp_text, styles["interpretation"]))
 
     # ------------------------------------------------------------------
     # 4. Interactive Analysis
     # ------------------------------------------------------------------
     inter = results.get("interactive") or {}
-    story.append(Paragraph("3. Interactive Analysis", styles["heading1"]))
+    story.append(Paragraph(esc(w("rep.s3")), styles["heading1"]))
     story.append(_section_separator())
 
-    story.append(Paragraph(
-        f"<b>Vertical angle:</b> {_safe_get(inter, 'vertical_angle', default='N/A').replace('_', ' ')}",
-        styles["body"],
-    ))
-    story.append(Paragraph(
-        f"<b>Horizontal angle:</b> {_safe_get(inter, 'horizontal_angle', default='N/A')}",
-        styles["body"],
-    ))
-    story.append(Paragraph(
-        f"<b>Power relation:</b> {_safe_get(inter, 'power_relation', default='N/A').replace('_', ' ')}",
-        styles["body"],
-    ))
-    story.append(Paragraph(
-        f"<b>Involvement:</b> {_safe_get(inter, 'involvement', default='N/A')}",
-        styles["body"],
-    ))
-    story.append(Paragraph(
-        f"<b>Coding orientation:</b> {_safe_get(inter, 'coding_orientation', default='N/A')}",
-        styles["body"],
-    ))
-    story.append(Paragraph(
-        f"<b>{localise('Modality')} score:</b> {_fmt(_safe_get(inter, 'modality_score', default=None))}",
-        styles["body"],
-    ))
+    story.append(field(w("rep.vertical_angle"), w.v(_safe_get(inter, "vertical_angle", default=None))))
+    story.append(field(w("rep.horizontal_angle"), w.v(_safe_get(inter, "horizontal_angle", default=None))))
+    story.append(field(w("rep.power_relation"), w.v(_safe_get(inter, "power_relation", default=None))))
+    involvement = _safe_get(inter, "involvement", default=None)
+    story.append(field(w("rep.involvement"), w.v(involvement, f"involvement:{involvement}")))
+    story.append(field(w("rep.coding_orientation"), w.v(_safe_get(inter, "coding_orientation", default=None))))
+    story.append(field(w("rep.modality_score", modality=w.modality()),
+                       w.num(_safe_get(inter, "modality_score", default=None))))
 
     vp = _safe_get(inter, "vanishing_point", default=None)
     if vp and isinstance(vp, (list, tuple)) and len(vp) == 2:
-        story.append(Paragraph(
-            f"<b>Vanishing point:</b> ({_fmt(vp[0])}, {_fmt(vp[1])})",
-            styles["body"],
-        ))
+        sep = ", " if w.en else "; "
+        story.append(field(w("rep.vanishing_point"), f"({w.num(vp[0])}{sep}{w.num(vp[1])})"))
 
     # Faces table
     faces = _safe_get(inter, "faces", default=[])
     if faces:
-        story.append(Paragraph("Face Analysis", styles["heading2"]))
-        f_headers = ["ID", "Gaze", "Distance", "Shot", "Pan", "Tilt", "Top Emotion"]
+        story.append(Paragraph(esc(w("rep.face_analysis")), styles["heading2"]))
+        f_headers = [w("rep.col.id"), w("rep.col.gaze"), w("rep.col.distance"), w("rep.col.shot"),
+                     w("rep.col.pan"), w("rep.col.tilt"), w("rep.col.top_emotion")]
         f_rows = []
         for face in faces:
             emotions = face.get("emotions", {})
-            top_emotion = max(emotions, key=emotions.get) if emotions else "N/A"
-            top_score = _fmt(emotions.get(top_emotion, 0)) if emotions else ""
+            top_emotion = max(emotions, key=emotions.get) if emotions else None
+            top_score = w.num(emotions.get(top_emotion, 0)) if emotions else ""
             f_rows.append([
                 str(face.get("face_id", "")),
-                face.get("gaze_type", ""),
-                face.get("social_distance", "").replace("_", " "),
-                face.get("shot_type", "").replace("_", " "),
-                _fmt(face.get("pan_angle", 0), 1) + "\u00b0",
-                _fmt(face.get("tilt_angle", 0), 1) + "\u00b0",
-                f"{top_emotion} ({top_score})",
+                w.v(face.get("gaze_type", "")) if face.get("gaze_type") else "",
+                w.v(face.get("social_distance")) if face.get("social_distance") else "",
+                w.v(face.get("shot_type")) if face.get("shot_type") else "",
+                w.num(face.get("pan_angle", 0), 1) + "°",
+                w.num(face.get("tilt_angle", 0), 1) + "°",
+                f"{w.msg_or_code('emotion', top_emotion)} ({top_score})",
             ])
         story.append(_make_table(
-            f_headers, f_rows,
+            _escape_tree(f_headers), f_rows,
             col_widths=[1.2 * cm, 2 * cm, 2.5 * cm, 2.5 * cm, 1.8 * cm, 1.8 * cm, 3.5 * cm],
             styles_dict=styles,
         ))
@@ -799,97 +821,74 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
     # Modality profile table (8 markers)
     modality = _safe_get(inter, "modality_profile", default={})
     if modality:
-        story.append(Paragraph(localise("Modality Profile (8 Markers)"), styles["heading2"]))
-        marker_names = [
-            ("colour_saturation", "Colour Saturation"),
-            ("colour_differentiation", "Colour Differentiation"),
-            ("colour_modulation", "Colour Modulation"),
-            ("contextualization", "Contextualization"),
-            ("representation", "Representation"),
-            ("depth", "Depth"),
-            ("illumination", "Illumination"),
-            ("brightness", "Brightness"),
-        ]
-        m_headers = ["Marker", "Value (0-1)", "Level"]
+        story.append(Paragraph(esc(w("rep.modality_profile_8", modality=w.modality())), styles["heading2"]))
+        m_headers = [w("rep.col.marker"), w("rep.col.value01"), w("rep.col.level")]
         m_rows = []
-        for key, display_name in marker_names:
+        for key in MODALITY_MARKERS:
             val = modality.get(key)
             if val is not None:
-                level = "Low" if val < 0.33 else ("Medium" if val < 0.66 else "High")
-                m_rows.append([display_name, _fmt(val), level])
+                m_rows.append([w.marker(key), w.num(val), w.level(val)])
         if m_rows:
             story.append(_make_table(
-                m_headers, m_rows,
+                _escape_tree(m_headers), _escape_tree(m_rows),
                 col_widths=[5.5 * cm, 3 * cm, 3 * cm],
                 styles_dict=styles,
             ))
             story.append(Spacer(1, 3 * mm))
 
-    story.extend(_pdf_figure(figs, "interactive", styles))
-    story.extend(_pdf_figure(figs, "interactive_diagram", styles))
+    story.extend(_pdf_figure(figs, "interactive", styles, w))
+    story.extend(_pdf_figure(figs, "interactive_diagram", styles, w))
 
     # Interactive interpretation
     inter_interp = _safe_get(inter, "interpretation", default="")
     if inter_interp:
-        story.append(Paragraph("Interpretation", styles["heading2"]))
+        story.append(Paragraph(esc(w("rep.interpretation")), styles["heading2"]))
         story.append(Paragraph(inter_interp, styles["interpretation"]))
 
     # ------------------------------------------------------------------
     # 5. Compositional Analysis
     # ------------------------------------------------------------------
     comp = results.get("compositional") or {}
-    story.append(Paragraph("4. Compositional Analysis", styles["heading1"]))
+    story.append(Paragraph(esc(w("rep.s4")), styles["heading1"]))
     story.append(_section_separator())
 
-    comp_type = _safe_get(comp, "composition_type", default="N/A")
-    story.append(Paragraph(
-        f"<b>Composition type:</b> {localise(str(comp_type))}", styles["body"]
-    ))
+    comp_type = _safe_get(comp, "composition_type", default=None)
+    story.append(field(w("rep.composition_type"), esc(w.comp_type(comp_type))))
 
     if comp_type == "centred":
-        centred_sub = _safe_get(comp, "centred_subtype", default="N/A")
-        story.append(Paragraph(
-            f"<b>Centred subtype:</b> {centred_sub.replace('_', ' ') if centred_sub else 'N/A'}",
-            styles["body"],
-        ))
+        story.append(field(w("rep.centred_subtype"), w.v(_safe_get(comp, "centred_subtype", default=None))))
     else:
         axes = _safe_get(comp, "polarization_axes", default=[])
         if axes:
-            axes_str = ", ".join(a.replace("_", "/") for a in axes)
-            story.append(Paragraph(
-                f"<b>{localise('Polarization axes')}:</b> {axes_str}", styles["body"]
-            ))
+            axes_str = ", ".join(a.replace("_", "/") if w.en else w.v(a) for a in axes)
+            story.append(field(w.ed("rep.polarization_axes"), esc(axes_str)))
 
-    has_triptych = _safe_get(comp, "has_triptych", default=False)
-    if has_triptych:
+    if _safe_get(comp, "has_triptych", default=False):
         orientation = _safe_get(comp, "triptych_orientation", default="")
-        story.append(Paragraph(
-            f"<b>Triptych:</b> Yes ({orientation})", styles["body"]
-        ))
+        story.append(field(w("rep.triptych"),
+                           w("rep.triptych_yes", orientation=w.msg_or_code("dir", orientation)
+                             if orientation else "")))
 
-    dom_structure = _safe_get(comp, "dominant_structure", default="N/A")
-    story.append(Paragraph(
-        f"<b>Dominant structure:</b> {dom_structure.replace('_', ' ')}",
-        styles["body"],
-    ))
+    story.append(field(w("rep.dominant_structure"), w.v(_safe_get(comp, "dominant_structure", default=None))))
 
     # Zones table
     zones = _safe_get(comp, "zones", default=[])
     if zones:
-        story.append(Paragraph("Spatial Zones", styles["heading2"]))
-        z_headers = ["Zone", "Position", "Semiotic Label", "Saliency", "Weight", "Info Value"]
+        story.append(Paragraph(esc(w("rep.spatial_zones")), styles["heading2"]))
+        z_headers = [w("rep.col.zone"), w("rep.col.position"), w("rep.col.semiotic_label"),
+                     w("rep.col.saliency"), w("rep.col.weight"), w("rep.col.info_value")]
         z_rows = []
         for z in zones:
             z_rows.append([
                 z.get("zone_id", ""),
-                z.get("position_label", ""),
-                z.get("semiotic_label", ""),
-                _fmt(z.get("mean_saliency", 0)),
-                _fmt(z.get("visual_weight", 0)),
-                _fmt(z.get("information_value_score", 0)),
+                z.get("position_label", "") if w.en else w.msg_or_code("pos", z.get("position_label", "")),
+                w.labels(z.get("semiotic_label", "")),
+                w.num(z.get("mean_saliency", 0)),
+                w.num(z.get("visual_weight", 0)),
+                w.num(z.get("information_value_score", 0)),
             ])
         story.append(_make_table(
-            z_headers, z_rows,
+            _escape_tree(z_headers), z_rows,
             col_widths=[1.8 * cm, 2.5 * cm, 3 * cm, 2.2 * cm, 2.2 * cm, 2.5 * cm],
             styles_dict=styles,
         ))
@@ -898,8 +897,8 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
     # Colour palette
     palette = _safe_get(comp, "color_palette", default=[])
     if palette:
-        story.append(Paragraph("Colour Palette", styles["heading2"]))
-        palette_table = _colour_swatch_table(palette, styles)
+        story.append(Paragraph(esc(w("rep.colour_palette")), styles["heading2"]))
+        palette_table = _colour_swatch_table(palette, styles, w)
         if palette_table:
             story.append(palette_table)
             story.append(Spacer(1, 3 * mm))
@@ -907,116 +906,103 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
     # Framing analysis
     framing = _safe_get(comp, "framing", default={})
     if framing:
-        story.append(Paragraph("Framing Analysis", styles["heading2"]))
-        disc = _safe_get(framing, "disconnection_score", default=None)
-        conn = _safe_get(framing, "connection_score", default=None)
+        story.append(Paragraph(esc(w("rep.framing_analysis")), styles["heading2"]))
+        story.append(field(w("rep.disconnection_score"),
+                           w.num(_safe_get(framing, "disconnection_score", default=None))))
+        story.append(field(w("rep.connection_score"), w.num(_safe_get(framing, "connection_score", default=None))))
+        story.append(field(w("rep.frame_lines"), esc(w("rep.n_detected", n=len(framing.get("frame_lines", []))))))
+        bar = " &nbsp;|&nbsp; "
         story.append(Paragraph(
-            f"<b>Disconnection score:</b> {_fmt(disc)}", styles["body"]
-        ))
-        story.append(Paragraph(
-            f"<b>Connection score:</b> {_fmt(conn)}", styles["body"]
-        ))
-        story.append(Paragraph(
-            f"<b>Frame lines:</b> {len(framing.get('frame_lines', []))} detected",
+            f"<b>{esc(w('rep.empty_space'))}{w.colon}</b> {framing.get('empty_space_regions', 0)}"
+            f"{bar}<b>{esc(w('rep.colour_discontinuities'))}{w.colon}</b> {framing.get('colour_discontinuities', 0)}"
+            f"{bar}<b>{esc(w('rep.colour_continuities'))}{w.colon}</b> {framing.get('colour_continuities', 0)}",
             styles["body"],
         ))
         story.append(Paragraph(
-            f"<b>Empty space regions:</b> {framing.get('empty_space_regions', 0)}"
-            f" &nbsp;|&nbsp; <b>Colour discontinuities:</b> {framing.get('colour_discontinuities', 0)}"
-            f" &nbsp;|&nbsp; <b>Colour continuities:</b> {framing.get('colour_continuities', 0)}",
-            styles["body"],
-        ))
-        story.append(Paragraph(
-            f"<b>Visual vectors:</b> {framing.get('visual_vectors', 0)}"
-            f" &nbsp;|&nbsp; <b>Shape rhymes:</b> {framing.get('shape_rhymes', 0)}",
+            f"<b>{esc(w('rep.visual_vectors'))}{w.colon}</b> {framing.get('visual_vectors', 0)}"
+            f"{bar}<b>{esc(w('rep.shape_rhymes'))}{w.colon}</b> {framing.get('shape_rhymes', 0)}",
             styles["body"],
         ))
 
     # Reading path
     reading_path = _safe_get(comp, "reading_path", default={})
     if reading_path:
-        story.append(Paragraph("Reading Path", styles["heading2"]))
-        path_shape = _safe_get(reading_path, "path_shape", default="N/A")
-        is_linear = _safe_get(reading_path, "is_linear", default=False)
+        story.append(Paragraph(esc(w("rep.reading_path")), styles["heading2"]))
         waypoints = _safe_get(reading_path, "waypoints", default=[])
-        story.append(Paragraph(
-            f"<b>Path shape:</b> {path_shape.replace('_', ' ')}", styles["body"]
-        ))
-        story.append(Paragraph(
-            f"<b>Linear:</b> {'Yes' if is_linear else 'No'}", styles["body"]
-        ))
-        story.append(Paragraph(
-            f"<b>Waypoints:</b> {len(waypoints)}", styles["body"]
-        ))
+        story.append(field(w("rep.path_shape"), w.v(_safe_get(reading_path, "path_shape", default=None))))
+        story.append(field(w("rep.linear"), w.yes_no(_safe_get(reading_path, "is_linear", default=False))))
+        story.append(field(w("rep.waypoints"), len(waypoints)))
 
         if waypoints:
-            wp_headers = ["#", "X", "Y", "Saliency", "Label"]
+            wp_headers = ["#", "X", "Y", w("rep.col.saliency"), w("rep.col.label")]
             wp_rows = []
             for i, wp in enumerate(waypoints[:10], start=1):
                 wp_rows.append([
                     str(i),
-                    _fmt(wp.get("x", 0), 3),
-                    _fmt(wp.get("y", 0), 3),
-                    _fmt(wp.get("saliency", 0)),
-                    wp.get("label", ""),
+                    w.num(wp.get("x", 0), 3),
+                    w.num(wp.get("y", 0), 3),
+                    w.num(wp.get("saliency", 0)),
+                    w.labels(wp.get("label", "")),
                 ])
             story.append(_make_table(
-                wp_headers, wp_rows,
+                _escape_tree(wp_headers), wp_rows,
                 col_widths=[1.2 * cm, 2.5 * cm, 2.5 * cm, 2.5 * cm, 5 * cm],
                 styles_dict=styles,
             ))
             story.append(Spacer(1, 3 * mm))
 
-    story.extend(_pdf_figure(figs, "compositional", styles))
-    story.extend(_pdf_figure(figs, "composition_diagram", styles, width=12 * cm))
+    story.extend(_pdf_figure(figs, "compositional", styles, w))
+    story.extend(_pdf_figure(figs, "composition_diagram", styles, w, width=12 * cm))
 
     # Compositional interpretation
     comp_interp = _safe_get(comp, "interpretation", default="")
     if comp_interp:
-        story.append(Paragraph("Interpretation", styles["heading2"]))
+        story.append(Paragraph(esc(w("rep.interpretation")), styles["heading2"]))
         story.append(Paragraph(comp_interp, styles["interpretation"]))
 
-    m_lines = materiality_lines(results)
+    m_lines = materiality_lines(results, w.lang)
     if comp.get("colour_profile") or m_lines:
-        story.append(Paragraph("Colour and materiality", styles["heading1"]))
+        story.append(Paragraph(esc(w("rep.colour_materiality")), styles["heading1"]))
         story.append(_section_separator())
-        story.extend(_pdf_figure(figs, "colour_strip", styles, width=12 * cm))
+        story.extend(_pdf_figure(figs, "colour_strip", styles, w, width=12 * cm))
         if comp.get("colour_profile"):
-            story.append(Paragraph("Distinctive features of colour (Ch. 7)", styles["heading2"]))
-            story.append(_make_table(["Feature", "Score", "Scale"], colour_rows(comp), styles_dict=styles))
+            story.append(Paragraph(esc(w("rep.colour_features")), styles["heading2"]))
+            story.append(_make_table(_escape_tree([w("rep.col.feature"), w("rep.col.score"), w("rep.col.scale")]),
+                                     _escape_tree(colour_rows(comp, w.lang)), styles_dict=styles))
         if m_lines:
-            story.append(Paragraph("Materiality (Ch. 7)", styles["heading2"]))
+            story.append(Paragraph(esc(w("rep.materiality_ch7")), styles["heading2"]))
             for line in m_lines:
                 story.append(Paragraph(line, styles["body"]))
 
-    v_comp, v_rel = verbal_lines(results)
+    v_comp, v_rel = verbal_lines(results, w.lang)
     if v_comp or v_rel:
-        story.append(Paragraph("Verbal text and image", styles["heading1"]))
+        story.append(Paragraph(esc(w("rep.verbal_heading")), styles["heading1"]))
         story.append(_section_separator())
-        story.extend(_pdf_figure(figs, "verbal", styles))
+        story.extend(_pdf_figure(figs, "verbal", styles, w))
         if v_comp:
-            story.append(Paragraph("Text in the composition (Ch. 6)", styles["heading2"]))
+            story.append(Paragraph(esc(w("rep.text_in_composition")), styles["heading2"]))
             for line in v_comp:
                 story.append(Paragraph(html.escape(line), styles["body"]))
         if v_rel:
-            story.append(Paragraph("Image–text relation", styles["heading2"]))
+            story.append(Paragraph(esc(w("rep.image_text_relation")), styles["heading2"]))
             for line in v_rel:
                 story.append(Paragraph(html.escape(line), styles["body"]))
-            story.append(Paragraph(html.escape(VERBAL_NOTE), styles["body"]))
+            story.append(Paragraph(html.escape(w("rep.verbal_note")), styles["body"]))
 
-    rows = review_rows(results)
+    rows = review_rows(results, w.lang)
     if rows:
-        story.append(Paragraph("Analyst review", styles["heading1"]))
+        story.append(Paragraph(esc(w("rep.review")), styles["heading1"]))
         story.append(_section_separator())
-        story.append(Paragraph(REVIEW_NOTE, styles["body"]))
+        story.append(Paragraph(esc(w("rep.review_note")), styles["body"]))
         story.append(Spacer(1, 3 * mm))
-        story.append(_make_table(["Label", "Value", "Status"], _escape_tree(rows), styles_dict=styles))
+        story.append(_make_table(_escape_tree([w("rep.col.label"), w("rep.col.value"), w("rep.col.status")]),
+                                 _escape_tree(rows), styles_dict=styles))
         story.append(Spacer(1, 6 * mm))
 
     # ------------------------------------------------------------------
     # 7. Reference
     # ------------------------------------------------------------------
-    story.append(Paragraph("References", styles["heading1"]))
+    story.append(Paragraph(esc(w("rep.references")), styles["heading1"]))
     story.append(_section_separator())
     story.append(Paragraph(html.escape(reference()), styles["reference"]))
     if v_rel:
@@ -1029,10 +1015,7 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
         styles["reference"],
     ))
     story.append(Spacer(1, 8 * mm))
-    story.append(Paragraph(
-        "Report generated by SemioVis — https://github.com/massimoaria/SemioVis",
-        styles["footer"],
-    ))
+    story.append(Paragraph(esc(w("rep.footer")), styles["footer"]))
 
     # Build the PDF
     doc.build(story)
@@ -1043,12 +1026,15 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
 # DOCX builder
 # ---------------------------------------------------------------------------
 
-def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | None = None) -> Path:
+def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | None = None,
+                lang: str | None = None) -> Path:
     """Build a DOCX report using python-docx."""
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml.ns import qn
     from docx.shared import Inches, Pt, RGBColor
 
+    w = Words(lang)
     doc = Document()
 
     # Style configuration
@@ -1056,21 +1042,37 @@ def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | No
     font = style.font
     font.name = "Calibri"
     font.size = Pt(10)
+    # Proofing language of the text (Word's spell checker and hyphenation).
+    rpr = style.element.get_or_add_rPr()
+    lang_el = rpr.find(qn("w:lang"))
+    if lang_el is None:
+        lang_el = rpr.makeelement(qn("w:lang"), {})
+        rpr.append(lang_el)
+    lang_el.set(qn("w:val"), {"en": "en-GB", "it": "it-IT", "fr": "fr-FR", "es": "es-ES"}[w.lang])
+    doc.core_properties.language = w.lang
+    doc.core_properties.title = w("rep.header")
+
+    def table(headers: list[str], rows: list[list[str]]) -> None:
+        t = doc.add_table(rows=1, cols=len(headers))
+        t.style = "Light Grid Accent 1"
+        for cell, h in zip(t.rows[0].cells, headers):
+            cell.text = h
+        for row in rows:
+            for cell, v in zip(t.add_row().cells, row):
+                cell.text = v
 
     # ------------------------------------------------------------------
     # 1. Title
     # ------------------------------------------------------------------
     title_para = doc.add_heading("SemioVis", level=0)
     title_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    subtitle = doc.add_paragraph("Semiotic Image Analysis Report")
+    subtitle = doc.add_paragraph(w("rep.title"))
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
     subtitle.runs[0].font.size = Pt(14)
     subtitle.runs[0].font.color.rgb = RGBColor(0x66, 0x66, 0x66)
 
-    doc.add_paragraph(f"Image ID: {image_id}").alignment = WD_ALIGN_PARAGRAPH.CENTER
-    doc.add_paragraph(
-        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}"
-    ).alignment = WD_ALIGN_PARAGRAPH.CENTER
+    doc.add_paragraph(f"{w('rep.image_id')}{w.colon} {image_id}").alignment = WD_ALIGN_PARAGRAPH.CENTER
+    doc.add_paragraph(f"{w('rep.generated')}{w.colon} {w.generated()}").alignment = WD_ALIGN_PARAGRAPH.CENTER
 
     # Thumbnail
     thumbnail_b64 = results.get("thumbnail_base64")
@@ -1088,206 +1090,165 @@ def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | No
     # ------------------------------------------------------------------
     # 2. Image Metadata
     # ------------------------------------------------------------------
-    doc.add_heading("1. Image Metadata", level=1)
+    doc.add_heading(w("rep.s1"), level=1)
     meta = results.get("image_meta") or {}
-    doc.add_paragraph(f"Image ID: {image_id}")
+    doc.add_paragraph(f"{w('rep.image_id')}{w.colon} {image_id}")
     for key in ("width", "height", "format"):
-        doc.add_paragraph(f"{key.capitalize()}: {meta.get(key, 'N/A')}")
+        doc.add_paragraph(f"{w('rep.' + key)}{w.colon} {meta.get(key, w('rep.na'))}")
 
     # ------------------------------------------------------------------
     # 3. Representational Analysis
     # ------------------------------------------------------------------
     rep = results.get("representational") or {}
-    doc.add_heading("2. Representational Analysis", level=1)
-    doc.add_paragraph(f"Structure type: {_safe_get(rep, 'structure_type', default='N/A')}")
-    subtype = _safe_get(rep, "narrative_subtype") or _safe_get(rep, "conceptual_subtype") or "N/A"
-    doc.add_paragraph(f"Subtype: {subtype.replace('_', ' ')}")
-    doc.add_paragraph(f"Vector count: {_safe_get(rep, 'vector_count', default=0)}")
-    doc.add_paragraph(f"Dominant direction: {_safe_get(rep, 'dominant_direction', default='N/A')}")
+    doc.add_heading(w("rep.s2"), level=1)
+    doc.add_paragraph(f"{w('rep.structure_type')}{w.colon} {w.v(_safe_get(rep, 'structure_type', default=None))}")
+    subtype = _safe_get(rep, "narrative_subtype") or _safe_get(rep, "conceptual_subtype") or None
+    doc.add_paragraph(f"{w('rep.subtype')}{w.colon} {w.v(subtype)}")
+    doc.add_paragraph(f"{w('rep.vector_count')}{w.colon} {_safe_get(rep, 'vector_count', default=0)}")
+    doc.add_paragraph(f"{w('rep.dominant_direction')}{w.colon} "
+                      f"{w.msg_or_code('dir', _safe_get(rep, 'dominant_direction', default=None))}")
 
     participants = _safe_get(rep, "participants", default=[])
     if participants:
-        doc.add_heading("Participants", level=2)
-        table = doc.add_table(rows=1, cols=4)
-        table.style = "Light Grid Accent 1"
-        hdr = table.rows[0].cells
-        for i, h in enumerate(["Label", "Confidence", "Human", "Animal"]):
-            hdr[i].text = h
-        for p in participants:
-            row = table.add_row().cells
-            row[0].text = p.get("label", "")
-            row[1].text = _fmt(p.get("confidence", 0))
-            row[2].text = "Yes" if p.get("is_human") else "No"
-            row[3].text = "Yes" if p.get("is_animal") else "No"
+        doc.add_heading(w("rep.participants"), level=2)
+        table([w("rep.col.label"), w("rep.col.confidence"), w("rep.col.human"), w("rep.col.animal")],
+              [[object_name(p.get("label", ""), w.lang), w.num(p.get("confidence", 0)), w.yes_no(p.get("is_human")),
+                w.yes_no(p.get("is_animal"))] for p in participants])
 
-    _docx_figure(doc, figs, "representational")
+    _docx_figure(doc, figs, "representational", w)
 
     interp_text = _safe_get(rep, "interpretation", default="")
     if interp_text:
-        doc.add_heading("Interpretation", level=2)
+        doc.add_heading(w("rep.interpretation"), level=2)
         doc.add_paragraph(interp_text)
 
     # ------------------------------------------------------------------
     # 4. Interactive Analysis
     # ------------------------------------------------------------------
     inter = results.get("interactive") or {}
-    doc.add_heading("3. Interactive Analysis", level=1)
-    doc.add_paragraph(f"Vertical angle: {_safe_get(inter, 'vertical_angle', default='N/A')}")
-    doc.add_paragraph(f"Horizontal angle: {_safe_get(inter, 'horizontal_angle', default='N/A')}")
-    doc.add_paragraph(f"Power relation: {_safe_get(inter, 'power_relation', default='N/A')}")
-    doc.add_paragraph(f"Involvement: {_safe_get(inter, 'involvement', default='N/A')}")
-    doc.add_paragraph(f"Coding orientation: {_safe_get(inter, 'coding_orientation', default='N/A')}")
-    doc.add_paragraph(f"{localise('Modality')} score: {_fmt(_safe_get(inter, 'modality_score', default=None))}")
+    doc.add_heading(w("rep.s3"), level=1)
+    involvement = _safe_get(inter, "involvement", default=None)
+    for label, value in (
+        (w("rep.vertical_angle"), w.v(_safe_get(inter, "vertical_angle", default=None))),
+        (w("rep.horizontal_angle"), w.v(_safe_get(inter, "horizontal_angle", default=None))),
+        (w("rep.power_relation"), w.v(_safe_get(inter, "power_relation", default=None))),
+        (w("rep.involvement"), w.v(involvement, f"involvement:{involvement}")),
+        (w("rep.coding_orientation"), w.v(_safe_get(inter, "coding_orientation", default=None))),
+        (w("rep.modality_score", modality=w.modality()), w.num(_safe_get(inter, "modality_score", default=None))),
+    ):
+        doc.add_paragraph(f"{label}{w.colon} {value}")
 
     faces = _safe_get(inter, "faces", default=[])
     if faces:
-        doc.add_heading("Face Analysis", level=2)
-        table = doc.add_table(rows=1, cols=5)
-        table.style = "Light Grid Accent 1"
-        hdr = table.rows[0].cells
-        for i, h in enumerate(["ID", "Gaze", "Distance", "Shot", "Top Emotion"]):
-            hdr[i].text = h
+        doc.add_heading(w("rep.face_analysis"), level=2)
+        rows = []
         for face in faces:
             emotions = face.get("emotions", {})
-            top_emotion = max(emotions, key=emotions.get) if emotions else "N/A"
-            row = table.add_row().cells
-            row[0].text = str(face.get("face_id", ""))
-            row[1].text = face.get("gaze_type", "")
-            row[2].text = face.get("social_distance", "").replace("_", " ")
-            row[3].text = face.get("shot_type", "").replace("_", " ")
-            row[4].text = top_emotion
+            top_emotion = max(emotions, key=emotions.get) if emotions else None
+            rows.append([str(face.get("face_id", "")),
+                         w.v(face.get("gaze_type")) if face.get("gaze_type") else "",
+                         w.v(face.get("social_distance")) if face.get("social_distance") else "",
+                         w.v(face.get("shot_type")) if face.get("shot_type") else "",
+                         w.msg_or_code("emotion", top_emotion)])
+        table([w("rep.col.id"), w("rep.col.gaze"), w("rep.col.distance"), w("rep.col.shot"),
+               w("rep.col.top_emotion")], rows)
 
     modality = _safe_get(inter, "modality_profile", default={})
     if modality:
-        doc.add_heading(localise("Modality Profile"), level=2)
-        table = doc.add_table(rows=1, cols=3)
-        table.style = "Light Grid Accent 1"
-        hdr = table.rows[0].cells
-        for i, h in enumerate(["Marker", "Value", "Level"]):
-            hdr[i].text = h
-        for key, display_name in [
-            ("colour_saturation", "Colour Saturation"),
-            ("colour_differentiation", "Colour Differentiation"),
-            ("colour_modulation", "Colour Modulation"),
-            ("contextualization", "Contextualization"),
-            ("representation", "Representation"),
-            ("depth", "Depth"),
-            ("illumination", "Illumination"),
-            ("brightness", "Brightness"),
-        ]:
-            val = modality.get(key)
-            if val is not None:
-                level = "Low" if val < 0.33 else ("Medium" if val < 0.66 else "High")
-                row = table.add_row().cells
-                row[0].text = display_name
-                row[1].text = _fmt(val)
-                row[2].text = level
+        doc.add_heading(w("rep.modality_profile", modality=w.modality()), level=2)
+        table([w("rep.col.marker"), w("rep.col.value"), w("rep.col.level")],
+              [[w.marker(k), w.num(modality[k]), w.level(modality[k])]
+               for k in MODALITY_MARKERS if modality.get(k) is not None])
 
-    _docx_figure(doc, figs, "interactive")
-    _docx_figure(doc, figs, "interactive_diagram")
+    _docx_figure(doc, figs, "interactive", w)
+    _docx_figure(doc, figs, "interactive_diagram", w)
 
     inter_interp = _safe_get(inter, "interpretation", default="")
     if inter_interp:
-        doc.add_heading("Interpretation", level=2)
+        doc.add_heading(w("rep.interpretation"), level=2)
         doc.add_paragraph(inter_interp)
 
     # ------------------------------------------------------------------
     # 5. Compositional Analysis
     # ------------------------------------------------------------------
     comp = results.get("compositional") or {}
-    doc.add_heading("4. Compositional Analysis", level=1)
-    doc.add_paragraph(f"Composition type: {localise(str(_safe_get(comp, 'composition_type', default='N/A')))}")
-    doc.add_paragraph(f"Dominant structure: {_safe_get(comp, 'dominant_structure', default='N/A')}")
+    doc.add_heading(w("rep.s4"), level=1)
+    doc.add_paragraph(f"{w('rep.composition_type')}{w.colon} "
+                      f"{w.comp_type(_safe_get(comp, 'composition_type', default=None))}")
+    doc.add_paragraph(f"{w('rep.dominant_structure')}{w.colon} "
+                      f"{w.v(_safe_get(comp, 'dominant_structure', default=None))}")
 
     zones = _safe_get(comp, "zones", default=[])
     if zones:
-        doc.add_heading("Spatial Zones", level=2)
-        table = doc.add_table(rows=1, cols=5)
-        table.style = "Light Grid Accent 1"
-        hdr = table.rows[0].cells
-        for i, h in enumerate(["Zone", "Position", "Semiotic Label", "Saliency", "Weight"]):
-            hdr[i].text = h
-        for z in zones:
-            row = table.add_row().cells
-            row[0].text = z.get("zone_id", "")
-            row[1].text = z.get("position_label", "")
-            row[2].text = z.get("semiotic_label", "")
-            row[3].text = _fmt(z.get("mean_saliency", 0))
-            row[4].text = _fmt(z.get("visual_weight", 0))
+        doc.add_heading(w("rep.spatial_zones"), level=2)
+        table([w("rep.col.zone"), w("rep.col.position"), w("rep.col.semiotic_label"),
+               w("rep.col.saliency"), w("rep.col.weight")],
+              [[z.get("zone_id", ""),
+                z.get("position_label", "") if w.en else w.msg_or_code("pos", z.get("position_label", "")),
+                w.labels(z.get("semiotic_label", "")),
+                w.num(z.get("mean_saliency", 0)), w.num(z.get("visual_weight", 0))] for z in zones])
 
     framing = _safe_get(comp, "framing", default={})
     if framing:
-        doc.add_heading("Framing Analysis", level=2)
+        doc.add_heading(w("rep.framing_analysis"), level=2)
         doc.add_paragraph(
-            f"Disconnection: {_fmt(framing.get('disconnection_score'))} | "
-            f"Connection: {_fmt(framing.get('connection_score'))}"
+            f"{w('rep.disconnection')}{w.colon} {w.num(framing.get('disconnection_score'))} | "
+            f"{w('rep.connection')}{w.colon} {w.num(framing.get('connection_score'))}"
         )
 
     reading_path = _safe_get(comp, "reading_path", default={})
     if reading_path:
-        doc.add_heading("Reading Path", level=2)
+        doc.add_heading(w("rep.reading_path"), level=2)
         doc.add_paragraph(
-            f"Shape: {_safe_get(reading_path, 'path_shape', default='N/A').replace('_', ' ')} | "
-            f"Linear: {'Yes' if reading_path.get('is_linear') else 'No'} | "
-            f"Waypoints: {len(reading_path.get('waypoints', []))}"
+            f"{w('rep.shape')}{w.colon} {w.v(_safe_get(reading_path, 'path_shape', default=None))} | "
+            f"{w('rep.linear')}{w.colon} {w.yes_no(reading_path.get('is_linear'))} | "
+            f"{w('rep.waypoints')}{w.colon} {len(reading_path.get('waypoints', []))}"
         )
 
-    _docx_figure(doc, figs, "compositional")
-    _docx_figure(doc, figs, "composition_diagram", 12)
+    _docx_figure(doc, figs, "compositional", w)
+    _docx_figure(doc, figs, "composition_diagram", w, 12)
 
     comp_interp = _safe_get(comp, "interpretation", default="")
     if comp_interp:
-        doc.add_heading("Interpretation", level=2)
+        doc.add_heading(w("rep.interpretation"), level=2)
         doc.add_paragraph(comp_interp)
 
-    m_lines = materiality_lines(results)
+    m_lines = materiality_lines(results, w.lang)
     if comp.get("colour_profile") or m_lines:
-        doc.add_heading("Colour and materiality", level=1)
-        _docx_figure(doc, figs, "colour_strip", 12)
+        doc.add_heading(w("rep.colour_materiality"), level=1)
+        _docx_figure(doc, figs, "colour_strip", w, 12)
         if comp.get("colour_profile"):
-            doc.add_heading("Distinctive features of colour (Ch. 7)", level=2)
-            table = doc.add_table(rows=1, cols=3)
-            table.style = "Light Grid Accent 1"
-            for cell, h in zip(table.rows[0].cells, ("Feature", "Score", "Scale")):
-                cell.text = h
-            for row in colour_rows(comp):
-                for cell, v in zip(table.add_row().cells, row):
-                    cell.text = v
+            doc.add_heading(w("rep.colour_features"), level=2)
+            table([w("rep.col.feature"), w("rep.col.score"), w("rep.col.scale")], colour_rows(comp, w.lang))
         if m_lines:
-            doc.add_heading("Materiality (Ch. 7)", level=2)
+            doc.add_heading(w("rep.materiality_ch7"), level=2)
             for line in m_lines:
                 doc.add_paragraph(line)
 
-    v_comp, v_rel = verbal_lines(results)
+    v_comp, v_rel = verbal_lines(results, w.lang)
     if v_comp or v_rel:
-        doc.add_heading("Verbal text and image", level=1)
-        _docx_figure(doc, figs, "verbal")
+        doc.add_heading(w("rep.verbal_heading"), level=1)
+        _docx_figure(doc, figs, "verbal", w)
         if v_comp:
-            doc.add_heading("Text in the composition (Ch. 6)", level=2)
+            doc.add_heading(w("rep.text_in_composition"), level=2)
             for line in v_comp:
                 doc.add_paragraph(line)
         if v_rel:
-            doc.add_heading("Image–text relation", level=2)
+            doc.add_heading(w("rep.image_text_relation"), level=2)
             for line in v_rel:
                 doc.add_paragraph(line)
-            doc.add_paragraph(VERBAL_NOTE)
+            doc.add_paragraph(w("rep.verbal_note"))
 
-    rows = review_rows(results)
+    rows = review_rows(results, w.lang)
     if rows:
-        doc.add_heading("Analyst review", level=1)
-        doc.add_paragraph(REVIEW_NOTE)
-        table = doc.add_table(rows=1, cols=3)
-        table.style = "Light Grid Accent 1"
-        for cell, h in zip(table.rows[0].cells, ("Label", "Value", "Status")):
-            cell.text = h
-        for row in rows:
-            for cell, v in zip(table.add_row().cells, row):
-                cell.text = v
+        doc.add_heading(w("rep.review"), level=1)
+        doc.add_paragraph(w("rep.review_note"))
+        table([w("rep.col.label"), w("rep.col.value"), w("rep.col.status")], rows)
 
     # ------------------------------------------------------------------
     # 7. Reference
     # ------------------------------------------------------------------
-    doc.add_heading("References", level=1)
+    doc.add_heading(w("rep.references"), level=1)
     doc.add_paragraph(reference())
     if v_rel:
         doc.add_paragraph(MARTINEC_SALWAY)
@@ -1296,7 +1257,7 @@ def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | No
         "https://github.com/massimoaria/SemioVis"
     )
 
-    para = doc.add_paragraph("Report generated by SemioVis — https://github.com/massimoaria/SemioVis")
+    para = doc.add_paragraph(w("rep.footer"))
     para.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
     doc.save(str(output_path))
@@ -1309,11 +1270,11 @@ def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | No
 
 _HTML_TEMPLATE = """\
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ w.lang }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SemioVis Report — {{ image_id }}</title>
+<title>{{ w('rep.html_title', image_id=image_id) }}</title>
 <style>
   body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
          max-width: 900px; margin: 0 auto; padding: 2em; color: #222; }
@@ -1345,85 +1306,85 @@ _HTML_TEMPLATE = """\
 
 <div class="title-block">
   <h1>SemioVis</h1>
-  <p style="font-size:1.2em;">Semiotic Image Analysis Report</p>
-  <p>Image ID: {{ image_id }}</p>
-  <p>Generated: {{ generated_at }}</p>
+  <p style="font-size:1.2em;">{{ w('rep.title') }}</p>
+  <p>{{ w('rep.image_id') }}{{ w.colon }} {{ image_id }}</p>
+  <p>{{ w('rep.generated') }}{{ w.colon }} {{ generated_at }}</p>
 </div>
 
 {% if thumbnail_base64 %}
 <div class="thumbnail">
-  <img src="data:image/jpeg;base64,{{ thumbnail_base64 }}" alt="Analysed image">
+  <img src="data:image/jpeg;base64,{{ thumbnail_base64 }}" alt="{{ w('rep.alt_image') }}">
 </div>
 {% endif %}
 
-<h1>1. Image Metadata</h1>
-<p><strong>Image ID:</strong> {{ image_id }}</p>
+<h1>{{ w('rep.s1') }}</h1>
+<p><strong>{{ w('rep.image_id') }}{{ w.colon }}</strong> {{ image_id }}</p>
 {% if meta %}
-<p><strong>Width:</strong> {{ meta.get('width', 'N/A') }}
-   | <strong>Height:</strong> {{ meta.get('height', 'N/A') }}
-   | <strong>Format:</strong> {{ meta.get('format', 'N/A') }}</p>
+<p><strong>{{ w('rep.width') }}{{ w.colon }}</strong> {{ meta.get('width', w('rep.na')) }}
+   | <strong>{{ w('rep.height') }}{{ w.colon }}</strong> {{ meta.get('height', w('rep.na')) }}
+   | <strong>{{ w('rep.format') }}{{ w.colon }}</strong> {{ meta.get('format', w('rep.na')) }}</p>
 {% endif %}
 
-<h1>2. Representational Analysis</h1>
+<h1>{{ w('rep.s2') }}</h1>
 {% if rep %}
-<p><strong>Structure type:</strong> {{ rep.get('structure_type', 'N/A') }}</p>
-<p><strong>Subtype:</strong> {{ (rep.get('narrative_subtype') or rep.get('conceptual_subtype') or 'N/A')|replace('_', ' ') }}</p>
-<p><strong>Vector count:</strong> {{ rep.get('vector_count', 0) }}
-   | <strong>Dominant direction:</strong> {{ rep.get('dominant_direction', 'N/A') }}</p>
+<p><strong>{{ w('rep.structure_type') }}{{ w.colon }}</strong> {{ w.v(rep.get('structure_type')) }}</p>
+<p><strong>{{ w('rep.subtype') }}{{ w.colon }}</strong> {{ w.v(rep.get('narrative_subtype') or rep.get('conceptual_subtype')) }}</p>
+<p><strong>{{ w('rep.vector_count') }}{{ w.colon }}</strong> {{ rep.get('vector_count', 0) }}
+   | <strong>{{ w('rep.dominant_direction') }}{{ w.colon }}</strong> {{ w.msg_or_code('dir', rep.get('dominant_direction')) }}</p>
 
 {% if rep.get('participants') %}
-<h2>Participants</h2>
+<h2>{{ w('rep.participants') }}</h2>
 <table>
-<tr><th>Label</th><th>Confidence</th><th>Human</th><th>Animal</th></tr>
+<tr><th>{{ w('rep.col.label') }}</th><th>{{ w('rep.col.confidence') }}</th><th>{{ w('rep.col.human') }}</th><th>{{ w('rep.col.animal') }}</th></tr>
 {% for p in rep.participants %}
 <tr><td>{{ p.get('label', '') }}</td>
-    <td>{{ "%.2f"|format(p.get('confidence', 0)) }}</td>
-    <td>{{ "Yes" if p.get('is_human') else "No" }}</td>
-    <td>{{ "Yes" if p.get('is_animal') else "No" }}</td></tr>
+    <td>{{ w.num(p.get('confidence', 0) * 1.0) }}</td>
+    <td>{{ w.yes_no(p.get('is_human')) }}</td>
+    <td>{{ w.yes_no(p.get('is_animal')) }}</td></tr>
 {% endfor %}
 </table>
 {% endif %}
 
 {% if figs.representational %}<figure><img src="{{ figs.representational }}" alt=""><figcaption>{{ captions.representational }}</figcaption></figure>{% endif %}
 {% if rep.get('interpretation') %}
-<h2>Interpretation</h2>
+<h2>{{ w('rep.interpretation') }}</h2>
 <div class="interpretation">{{ rep.interpretation }}</div>
 {% endif %}
 {% endif %}
 
-<h1>3. Interactive Analysis</h1>
+<h1>{{ w('rep.s3') }}</h1>
 {% if inter %}
-<p><strong>Vertical angle:</strong> {{ inter.get('vertical_angle', 'N/A')|replace('_', ' ') }}
-   | <strong>Horizontal angle:</strong> {{ inter.get('horizontal_angle', 'N/A') }}</p>
-<p><strong>Power relation:</strong> {{ inter.get('power_relation', 'N/A')|replace('_', ' ') }}
-   | <strong>Involvement:</strong> {{ inter.get('involvement', 'N/A') }}</p>
-<p><strong>Coding orientation:</strong> {{ inter.get('coding_orientation', 'N/A') }}
-   | <strong>{{ modality_word }} score:</strong> {{ "%.2f"|format(inter.get('modality_score', 0)) }}</p>
+<p><strong>{{ w('rep.vertical_angle') }}{{ w.colon }}</strong> {{ w.v(inter.get('vertical_angle')) }}
+   | <strong>{{ w('rep.horizontal_angle') }}{{ w.colon }}</strong> {{ w.v(inter.get('horizontal_angle')) }}</p>
+<p><strong>{{ w('rep.power_relation') }}{{ w.colon }}</strong> {{ w.v(inter.get('power_relation')) }}
+   | <strong>{{ w('rep.involvement') }}{{ w.colon }}</strong> {{ w.v(inter.get('involvement'), 'involvement:' ~ inter.get('involvement')) }}</p>
+<p><strong>{{ w('rep.coding_orientation') }}{{ w.colon }}</strong> {{ w.v(inter.get('coding_orientation')) }}
+   | <strong>{{ w('rep.modality_score', modality=w.modality()) }}{{ w.colon }}</strong> {{ w.num(inter.get('modality_score', 0) * 1.0) }}</p>
 
 {% if inter.get('faces') %}
-<h2>Face Analysis</h2>
+<h2>{{ w('rep.face_analysis') }}</h2>
 <table>
-<tr><th>ID</th><th>Gaze</th><th>Distance</th><th>Shot</th><th>Pan</th><th>Tilt</th></tr>
+<tr><th>{{ w('rep.col.id') }}</th><th>{{ w('rep.col.gaze') }}</th><th>{{ w('rep.col.distance') }}</th><th>{{ w('rep.col.shot') }}</th><th>{{ w('rep.col.pan') }}</th><th>{{ w('rep.col.tilt') }}</th></tr>
 {% for f in inter.faces %}
 <tr><td>{{ f.face_id }}</td>
-    <td>{{ f.gaze_type }}</td>
-    <td>{{ f.get('social_distance', '')|replace('_', ' ') }}</td>
-    <td>{{ f.get('shot_type', '')|replace('_', ' ') }}</td>
-    <td>{{ "%.1f"|format(f.get('pan_angle', 0)) }}&deg;</td>
-    <td>{{ "%.1f"|format(f.get('tilt_angle', 0)) }}&deg;</td></tr>
+    <td>{{ w.v(f.gaze_type) if f.gaze_type else '' }}</td>
+    <td>{{ w.v(f.get('social_distance')) if f.get('social_distance') else '' }}</td>
+    <td>{{ w.v(f.get('shot_type')) if f.get('shot_type') else '' }}</td>
+    <td>{{ w.num(f.get('pan_angle', 0) * 1.0, 1) }}&deg;</td>
+    <td>{{ w.num(f.get('tilt_angle', 0) * 1.0, 1) }}&deg;</td></tr>
 {% endfor %}
 </table>
 {% endif %}
 
 {% if inter.get('modality_profile') %}
-<h2>{{ modality_word }} Profile</h2>
+<h2>{{ w('rep.modality_profile', modality=w.modality()) }}</h2>
 <table>
-<tr><th>Marker</th><th>Value</th><th>Level</th></tr>
-{% for key, name in [('colour_saturation','Colour Saturation'),('colour_differentiation','Colour Differentiation'),('colour_modulation','Colour Modulation'),('contextualization','Contextualization'),('representation','Representation'),('depth','Depth'),('illumination','Illumination'),('brightness','Brightness')] %}
+<tr><th>{{ w('rep.col.marker') }}</th><th>{{ w('rep.col.value') }}</th><th>{{ w('rep.col.level') }}</th></tr>
+{% for key in markers %}
 {% set val = inter.modality_profile.get(key, 0) %}
-<tr><td>{{ name }}</td>
-    <td>{{ "%.2f"|format(val) }}</td>
-    <td>{{ "Low" if val < 0.33 else ("Medium" if val < 0.66 else "High") }}</td></tr>
+<tr><td>{{ w.marker(key) }}</td>
+    <td>{{ w.num(val * 1.0) }}</td>
+    <td>{{ w.level(val) }}</td></tr>
 {% endfor %}
 </table>
 {% endif %}
@@ -1431,142 +1392,146 @@ _HTML_TEMPLATE = """\
 {% if figs.interactive %}<figure><img src="{{ figs.interactive }}" alt=""><figcaption>{{ captions.interactive }}</figcaption></figure>{% endif %}
 {% if figs.interactive_diagram %}<figure><img src="{{ figs.interactive_diagram }}" alt=""><figcaption>{{ captions.interactive_diagram }}</figcaption></figure>{% endif %}
 {% if inter.get('interpretation') %}
-<h2>Interpretation</h2>
+<h2>{{ w('rep.interpretation') }}</h2>
 <div class="interpretation">{{ inter.interpretation }}</div>
 {% endif %}
 {% endif %}
 
-<h1>4. Compositional Analysis</h1>
+<h1>{{ w('rep.s4') }}</h1>
 {% if comp %}
-<p><strong>Composition type:</strong> {{ comp_type_word }}
-   | <strong>Dominant structure:</strong> {{ comp.get('dominant_structure', 'N/A')|replace('_', ' ') }}</p>
+<p><strong>{{ w('rep.composition_type') }}{{ w.colon }}</strong> {{ w.comp_type(comp.get('composition_type')) }}
+   | <strong>{{ w('rep.dominant_structure') }}{{ w.colon }}</strong> {{ w.v(comp.get('dominant_structure')) }}</p>
 
 {% if comp.get('zones') %}
-<h2>Spatial Zones</h2>
+<h2>{{ w('rep.spatial_zones') }}</h2>
 <table>
-<tr><th>Zone</th><th>Position</th><th>Semiotic Label</th><th>Saliency</th><th>Weight</th></tr>
+<tr><th>{{ w('rep.col.zone') }}</th><th>{{ w('rep.col.position') }}</th><th>{{ w('rep.col.semiotic_label') }}</th><th>{{ w('rep.col.saliency') }}</th><th>{{ w('rep.col.weight') }}</th></tr>
 {% for z in comp.zones %}
 <tr><td>{{ z.zone_id }}</td>
-    <td>{{ z.position_label }}</td>
-    <td>{{ z.semiotic_label }}</td>
-    <td>{{ "%.2f"|format(z.get('mean_saliency', 0)) }}</td>
-    <td>{{ "%.2f"|format(z.get('visual_weight', 0)) }}</td></tr>
+    <td>{{ z.position_label if w.en else w.msg_or_code('pos', z.position_label) }}</td>
+    <td>{{ w.labels(z.semiotic_label) }}</td>
+    <td>{{ w.num(z.get('mean_saliency', 0) * 1.0) }}</td>
+    <td>{{ w.num(z.get('visual_weight', 0) * 1.0) }}</td></tr>
 {% endfor %}
 </table>
 {% endif %}
 
 {% if comp.get('color_palette') %}
-<h2>Colour Palette</h2>
+<h2>{{ w('rep.colour_palette') }}</h2>
 <table>
-<tr><th>Colour</th><th>Hex</th><th>Proportion</th><th>Zone</th></tr>
+<tr><th>{{ w('rep.col.colour') }}</th><th>{{ w('rep.col.hex') }}</th><th>{{ w('rep.col.proportion') }}</th><th>{{ w('rep.col.zone') }}</th></tr>
 {% for s in comp.color_palette %}
 <tr><td><span class="swatch" style="background:{{ s.hex }};"></span></td>
     <td>{{ s.hex }}</td>
-    <td>{{ "%.1f%%"|format(s.get('proportion', 0) * 100) }}</td>
-    <td>{{ s.get('zone_association', '') }}</td></tr>
+    <td>{{ pct(s.get('proportion', 0), 1, w.lang) }}</td>
+    <td>{{ s.get('zone_association', '') if w.en else w.msg_or_code('pos', s.get('zone_association', '')) }}</td></tr>
 {% endfor %}
 </table>
 {% endif %}
 
 {% if comp.get('framing') %}
-<h2>Framing</h2>
-<p><strong>Disconnection:</strong> {{ "%.2f"|format(comp.framing.get('disconnection_score', 0)) }}
-   | <strong>Connection:</strong> {{ "%.2f"|format(comp.framing.get('connection_score', 0)) }}</p>
+<h2>{{ w('rep.framing') }}</h2>
+<p><strong>{{ w('rep.disconnection') }}{{ w.colon }}</strong> {{ w.num(comp.framing.get('disconnection_score', 0) * 1.0) }}
+   | <strong>{{ w('rep.connection') }}{{ w.colon }}</strong> {{ w.num(comp.framing.get('connection_score', 0) * 1.0) }}</p>
 {% endif %}
 
 {% if comp.get('reading_path') %}
-<h2>Reading Path</h2>
-<p><strong>Shape:</strong> {{ comp.reading_path.get('path_shape', 'N/A')|replace('_', ' ') }}
-   | <strong>Linear:</strong> {{ "Yes" if comp.reading_path.get('is_linear') else "No" }}
-   | <strong>Waypoints:</strong> {{ comp.reading_path.get('waypoints', [])|length }}</p>
+<h2>{{ w('rep.reading_path') }}</h2>
+<p><strong>{{ w('rep.shape') }}{{ w.colon }}</strong> {{ w.v(comp.reading_path.get('path_shape')) }}
+   | <strong>{{ w('rep.linear') }}{{ w.colon }}</strong> {{ w.yes_no(comp.reading_path.get('is_linear')) }}
+   | <strong>{{ w('rep.waypoints') }}{{ w.colon }}</strong> {{ comp.reading_path.get('waypoints', [])|length }}</p>
 {% endif %}
 
 {% if figs.compositional %}<figure><img src="{{ figs.compositional }}" alt=""><figcaption>{{ captions.compositional }}</figcaption></figure>{% endif %}
 {% if figs.composition_diagram %}<figure><img src="{{ figs.composition_diagram }}" alt=""><figcaption>{{ captions.composition_diagram }}</figcaption></figure>{% endif %}
 {% if comp.get('interpretation') %}
-<h2>Interpretation</h2>
+<h2>{{ w('rep.interpretation') }}</h2>
 <div class="interpretation">{{ comp.interpretation }}</div>
 {% endif %}
 {% endif %}
 
 {% if colour_rows or materiality_lines %}
-<h1>Colour and materiality</h1>
+<h1>{{ w('rep.colour_materiality') }}</h1>
 {% if figs.colour_strip %}<figure><img src="{{ figs.colour_strip }}" alt=""><figcaption>{{ captions.colour_strip }}</figcaption></figure>{% endif %}
 {% if colour_rows %}
-<h2>Distinctive features of colour (Ch. 7)</h2>
-<table><tr><th>Feature</th><th>Score</th><th>Scale</th></tr>
+<h2>{{ w('rep.colour_features') }}</h2>
+<table><tr><th>{{ w('rep.col.feature') }}</th><th>{{ w('rep.col.score') }}</th><th>{{ w('rep.col.scale') }}</th></tr>
 {% for r in colour_rows %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>{% endfor %}
 </table>
 {% endif %}
 {% if materiality_lines %}
-<h2>Materiality (Ch. 7)</h2>
+<h2>{{ w('rep.materiality_ch7') }}</h2>
 {% for line in materiality_lines %}<p>{{ line }}</p>{% endfor %}
 {% endif %}
 {% endif %}
 
 {% if verbal_comp or verbal_rel %}
-<h1>Verbal text and image</h1>
+<h1>{{ w('rep.verbal_heading') }}</h1>
 {% if figs.verbal %}<figure><img src="{{ figs.verbal }}" alt=""><figcaption>{{ captions.verbal }}</figcaption></figure>{% endif %}
 {% if verbal_comp %}
-<h2>Text in the composition (Ch. 6)</h2>
+<h2>{{ w('rep.text_in_composition') }}</h2>
 {% for line in verbal_comp %}<p>{{ line }}</p>{% endfor %}
 {% endif %}
 {% if verbal_rel %}
-<h2>Image–text relation</h2>
+<h2>{{ w('rep.image_text_relation') }}</h2>
 {% for line in verbal_rel %}<p>{{ line }}</p>{% endfor %}
-<p>{{ verbal_note }}</p>
+<p>{{ w('rep.verbal_note') }}</p>
 {% endif %}
 {% endif %}
 
 {% if review_rows %}
-<h1>Analyst review</h1>
-<p>{{ review_note }}</p>
-<table><tr><th>Label</th><th>Value</th><th>Status</th></tr>
+<h1>{{ w('rep.review') }}</h1>
+<p>{{ w('rep.review_note') }}</p>
+<table><tr><th>{{ w('rep.col.label') }}</th><th>{{ w('rep.col.value') }}</th><th>{{ w('rep.col.status') }}</th></tr>
 {% for r in review_rows %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>{% endfor %}
 </table>
 {% endif %}
 
-<h1>References</h1>
+<h1>{{ w('rep.references') }}</h1>
 <p class="ref">{{ book_reference }}</p>
 {% if verbal_rel %}<p class="ref">{{ martinec_salway }}</p>{% endif %}
 <p class="ref">Aria, M. (2026). SemioVis: Visual Social Semiotics Analysis Tool.
 <a href="https://github.com/massimoaria/SemioVis">https://github.com/massimoaria/SemioVis</a></p>
 
-<div class="footer">Report generated by SemioVis &mdash; <a href="https://github.com/massimoaria/SemioVis">https://github.com/massimoaria/SemioVis</a></div>
+<div class="footer">{{ footer_head }} &mdash; <a href="https://github.com/massimoaria/SemioVis">https://github.com/massimoaria/SemioVis</a></div>
 </body>
 </html>
 """
 
 
-def _build_html(image_id: str, results: dict, output_path: Path, figs: dict | None = None) -> Path:
+def _build_html(image_id: str, results: dict, output_path: Path, figs: dict | None = None,
+                lang: str | None = None) -> Path:
     """Build an HTML report using Jinja2."""
     from jinja2 import Environment
 
+    w = Words(lang)
     env = Environment(autoescape=True)
     template = env.from_string(_HTML_TEMPLATE)
+    comp = results.get("compositional") or {}
+    verbal_comp, verbal_rel = verbal_lines(results, w.lang)
+    caps = captions(w.lang)
 
     html_content = template.render(
+        w=w,
+        pct=pct,
+        markers=MODALITY_MARKERS,
         image_id=image_id,
-        generated_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        generated_at=w.generated(),
         thumbnail_base64=results.get("thumbnail_base64"),
         meta=results.get("image_meta") or {},
         rep=results.get("representational") or {},
         inter=results.get("interactive") or {},
-        comp=results.get("compositional") or {},
-        review_rows=review_rows(results),
+        comp=comp,
+        review_rows=review_rows(results, w.lang),
         book_reference=reference(),
-        modality_word=localise("Modality"),
-        comp_type_word=localise(str((results.get("compositional") or {}).get("composition_type", "N/A"))),
-        review_note=REVIEW_NOTE,
-        figs={k: _b64(figs, k) for k in CAPTIONS},
-        captions=CAPTIONS,
-        colour_rows=(colour_rows(results.get("compositional") or {})
-                     if (results.get("compositional") or {}).get("colour_profile") else []),
-        materiality_lines=materiality_lines(results),
-        verbal_comp=verbal_lines(results)[0],
-        verbal_rel=verbal_lines(results)[1],
-        verbal_note=VERBAL_NOTE,
+        figs={k: _b64(figs, k) for k in caps},
+        captions=caps,
+        colour_rows=colour_rows(comp, w.lang) if comp.get("colour_profile") else [],
+        materiality_lines=materiality_lines(results, w.lang),
+        verbal_comp=verbal_comp,
+        verbal_rel=verbal_rel,
         martinec_salway=MARTINEC_SALWAY,
+        footer_head=w("rep.footer").split(" — ")[0],
     )
 
     output_path.write_text(html_content, encoding="utf-8")
@@ -1577,10 +1542,32 @@ def _build_html(image_id: str, results: dict, output_path: Path, figs: dict | No
 # Public API
 # ---------------------------------------------------------------------------
 
+async def _texts_in(results: dict, lang: str) -> dict:
+    """The results with every interpretation written in `lang`.
+
+    An interpretation in another language (interpretation_language; results
+    without it predate languages and are English) is written again from the
+    same, possibly corrected, data by the engine chosen in Settings.
+    """
+    from core.interpretation import interpret_with_engine, interpretation_features
+    out = dict(results)
+    for kind in ("representational", "interactive", "compositional"):
+        section = results.get(kind)
+        if not isinstance(section, dict) or not section.get("interpretation"):
+            continue
+        if section.get("interpretation_language", "en") == lang:
+            continue
+        text, engine = await interpret_with_engine(kind, interpretation_features(kind, section), language=lang)
+        out[kind] = {**section, "interpretation": text, "interpretation_engine": engine,
+                     "interpretation_language": lang}
+    return out
+
+
 async def generate_report(
     image_id: str,
     results: dict,
     format: str = "pdf",
+    language: str | None = None,
 ) -> Path:
     """Generate an analysis report in the requested format.
 
@@ -1593,6 +1580,8 @@ async def generate_report(
             - "thumbnail_base64": optional base64-encoded image thumbnail
             - "image_meta": optional dict with width, height, format
         format: Output format — "pdf", "docx", or "html".
+        language: "en", "it", "fr" or "es"; default: the language set in Settings.
+            Interpretations in another language are written again in this one.
 
     Returns:
         Path to the generated report file in the report directory.
@@ -1600,28 +1589,19 @@ async def generate_report(
     Raises:
         ValueError: If format is not one of "pdf", "docx", "html".
     """
+    if format not in ("pdf", "docx", "html"):
+        raise ValueError(
+            f"Unsupported report format: {format!r}. "
+            f"Supported formats: pdf, docx, html."
+        )
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    lang = resolve(language)
+    results = await _texts_in(results, lang)
 
-    figs = await run_in_threadpool(_figures_for, image_id, results)
+    figs = await run_in_threadpool(_figures_for, image_id, results, lang)
 
     report_id = uuid.uuid4().hex[:12]
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-
-    match format:
-        case "pdf":
-            filename = f"semiovis_report_{timestamp}_{report_id}.pdf"
-            output_path = REPORT_DIR / filename
-            return _build_pdf(image_id, results, output_path, figs)
-        case "docx":
-            filename = f"semiovis_report_{timestamp}_{report_id}.docx"
-            output_path = REPORT_DIR / filename
-            return _build_docx(image_id, results, output_path, figs)
-        case "html":
-            filename = f"semiovis_report_{timestamp}_{report_id}.html"
-            output_path = REPORT_DIR / filename
-            return _build_html(image_id, results, output_path, figs)
-        case _:
-            raise ValueError(
-                f"Unsupported report format: {format!r}. "
-                f"Supported formats: pdf, docx, html."
-            )
+    output_path = REPORT_DIR / f"semiovis_report_{timestamp}_{report_id}.{format}"
+    builder = {"pdf": _build_pdf, "docx": _build_docx, "html": _build_html}[format]
+    return builder(image_id, results, output_path, figs, lang)

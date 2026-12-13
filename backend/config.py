@@ -3,6 +3,7 @@
 import tempfile
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 
@@ -46,6 +47,11 @@ class Settings(BaseSettings):
 
     # Edition of Reading Images followed for terms and citations: "2nd" or "3rd".
     edition: str = "3rd"
+
+    # Language of the texts written for people (interpretations, reports,
+    # messages): "en", "it", "fr" or "es". Codes in results never change.
+    # Read from SEMIOVIS_LANGUAGE, not LANGUAGE (a locale variable on many systems).
+    language: str = Field("en", validation_alias="SEMIOVIS_LANGUAGE")
 
     # Local vision-language model served by llama-server (OpenAI-compatible).
     # local_llm_url is filled in when the backend starts llama-server itself;

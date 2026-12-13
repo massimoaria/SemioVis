@@ -1,16 +1,24 @@
 """Rule-based semiotic interpretation — no LLM required.
 
 Generates structured academic text using templates derived from
-Kress & van Leeuwen's (2006) terminology.
+Kress & van Leeuwen's (2006) terminology. English templates are below;
+Italian, French and Spanish use the `interp.*` messages of core/i18n
+(core/local_interpretation_l10n.py).
 """
 
 
-def generate_local_interpretation(analysis_type: str, data: dict) -> str:
+def generate_local_interpretation(analysis_type: str, data: dict, lang: str | None = None) -> str:
     """Generate rule-based semiotic interpretation without LLM.
 
-    Templates are written in 2nd-edition terms; core.edition rewrites
+    English templates are written in 2nd-edition terms; core.edition rewrites
     citations and renamed categories for the edition chosen in Settings.
+    Other languages put the edition's terms in directly.
     """
+    from core.i18n import resolve
+    lang = resolve(lang)
+    if lang != "en":
+        from core.local_interpretation_l10n import generate
+        return generate(analysis_type, data, lang)
     from core.edition import localise
     return localise(_generate(analysis_type, data))
 

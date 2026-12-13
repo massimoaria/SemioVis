@@ -39,3 +39,27 @@ Rules:
 The language arrives with the settings (`POST /api/settings/keys`, `language`)
 and with `/api/interpret` and the report requests. Rule-based texts and report
 labels have one template per language; language models are asked to write in it.
+
+- `backend/core/i18n/__init__.py`: `tr(key, lang, **params)`, `trn(key, n, lang)`
+  (plurals `.one` / `.other`; French singular for 0 and 1), `tr_ed` (keys with an
+  `@3rd` variant), `term(code, lang, edition)`, `num`, `pct`, `date_time`.
+  `lang=None` means the language set in Settings (`settings.language`, env
+  `SEMIOVIS_LANGUAGE`; default `en`).
+- `backend/core/i18n/{en,it,fr,es}.py`: one catalog per language (`MESSAGES`):
+  report labels and fixed sentences (`rep.*`, `rf.*`, `vv.*`, `rv.*`), figure
+  labels and captions (`fig.*`, `cap.*`), production-technology cues (`cue.*`),
+  errors shown to users (`err.*`). Italian, French and Spanish also hold the
+  rule-based interpretation templates (`interp.*`); the English templates stay
+  in `core/local_interpretation.py` (their output is unchanged, byte for byte).
+- `backend/core/i18n/terms.py`: mirror of `frontend/src/i18n/terms.ts`
+  (a test fails when they differ: keep them in step).
+- `backend/core/local_interpretation_l10n.py`: the rule-based interpretation for
+  it/fr/es, same decisions as the English one.
+- Language models (`core/interpretation.py`, `core/text_relations.py`): English
+  prompts plus "write in <language>" and the term list for that language; JSON
+  keys and codes stay English.
+- Results carry `interpretation_language`; a report rewrites any interpretation
+  that is in another language (results without the field count as English).
+  Materiality cues come as phrases (`cues`, analysis language) and as codes
+  (`cue_keys`), which reports write in their own language.
+- Log messages stay in English.

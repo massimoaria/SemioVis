@@ -7,7 +7,7 @@ import { repStructureOptions, repStructure } from '../../lib/review'
 import { useBook } from '../../lib/glossary'
 import { cap, human } from '../../lib/labels'
 import { num, t, tk } from '../../i18n'
-import { bookTerm, bookTermEn } from '../../i18n/terms'
+import { bookTerm, bookTermEn, objectName } from '../../i18n/terms'
 import { enTitle } from '../../lib/review'
 import {
   ROLES, describeEdits, isProcess, kindOf, removeParticipant, removeVector, setKind, setRoles,
@@ -38,7 +38,7 @@ export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
   const parts = r.participants
     .map((p, i) => ({ p, i }))
     .sort((a, b) => Number(b.p.is_human || b.p.is_animal) - Number(a.p.is_human || a.p.is_animal) || b.p.confidence - a.p.confidence)
-  const name = (i: number | null | undefined) => (i == null ? t('inspector.rep.nobody') : r.participants[i]?.label ?? '?')
+  const name = (i: number | null | undefined) => (i == null ? t('inspector.rep.nobody') : (r.participants[i] ? objectName(r.participants[i].label) : '?'))
 
   return (
     <>
@@ -84,17 +84,17 @@ export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
             >
               <div className="flex items-center gap-2">
                 <span className="flex-1 min-w-0 truncate">
-                  {p.label}{' '}
+                  {objectName(p.label)}{' '}
                   <span className="text-fg-3">{p.added ? t('inspector.rep.addedByYou') : t('inspector.pct', { n: num(Math.round(p.confidence * 100)) })}</span>
                 </span>
                 {(p.roles ?? []).map((role) => (
                   <span key={role} title={roleTitle(role)} className="px-2 py-0.5 rounded-full bg-rep-soft text-rep-text font-semibold text-[12px]">{bookTerm(role)}</span>
                 ))}
-                <button aria-label={t('inspector.rep.edit', { name: p.label })} aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}
+                <button aria-label={t('inspector.rep.edit', { name: objectName(p.label) })} aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}
                   onFocus={() => setHover({ kind: 'participant', index: i })} className="p-1 text-fg-3 hover:text-fg">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
-                <button aria-label={t('inspector.rep.remove', { name: p.label })} className="p-1 text-fg-3 hover:text-bad"
+                <button aria-label={t('inspector.rep.remove', { name: objectName(p.label) })} className="p-1 text-fg-3 hover:text-bad"
                   onClick={() => { setOpen(null); setHover(null); void editRep(id, (e) => removeParticipant(e, i)) }}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

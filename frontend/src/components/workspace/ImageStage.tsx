@@ -7,7 +7,7 @@ import { editRep, effective } from '../../lib/runner'
 import { addParticipant, addVector, isProcess } from '../../lib/editor'
 import { EditTools } from './EditTools'
 import { num, t } from '../../i18n'
-import { bookTerm } from '../../i18n/terms'
+import { bookTerm, objectName } from '../../i18n/terms'
 import { cap } from '../../lib/labels'
 import type {
   CompositionalResult, InteractiveResult, Meta, RepresentationalResult,
@@ -276,7 +276,7 @@ export function ImageStage({ entry }: Props) {
                           opacity={strong ? 1 : 0.7}
                         />
                         {(strong || rep.participants.length <= 6) &&
-                          chip(X(x1), above(y1), roles.length ? `${p.label} · ${roles.map((r) => bookTerm(r)).join(', ')}` : p.label,
+                          chip(X(x1), above(y1), roles.length ? `${objectName(p.label)} · ${roles.map((r) => bookTerm(r)).join(', ')}` : objectName(p.label),
                             strong ? AMBER : 'rgba(20,21,24,0.85)', strong ? INK : '#F6C27E')}
                       </Group>
                     )

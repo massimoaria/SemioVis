@@ -27,6 +27,7 @@ from core.heuristics import materiality as hmat
 from core.heuristics import verbal as hv
 from core.heuristics import representational as hr
 from core.edition import current as current_edition
+from core.i18n import current as current_language, tr
 from core.image_utils import get_image_path, load_image, to_grayscale, image_to_base64
 
 router = APIRouter()
@@ -317,7 +318,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
     try:
         c = await run_in_threadpool(_compute, req, get_models(request))
     except FileNotFoundError:
-        raise HTTPException(404, f"Image not found: {req.image_id}")
+        raise HTTPException(404, tr("err.image_not_found", image_id=req.image_id))
 
     composition_type = c["composition_type"]
     centred_subtype = c["centred_subtype"]
@@ -333,6 +334,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
 
     # 11. Generate interpretation
     from core.interpretation import interpret_with_engine
+    lang = current_language()
 
     interpretation_data = {
         "composition_type": composition_type,
@@ -360,6 +362,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
     interpretation, engine = await interpret_with_engine(
         "compositional", interpretation_data, c["img_b64"],
         image_description=req.image_description,
+        language=lang,
     )
 
     # Build response
@@ -412,4 +415,5 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
         verbal_text=c["verbal_text"],
         interpretation=interpretation,
         interpretation_engine=engine,
+        interpretation_language=lang,
     )

@@ -49,7 +49,8 @@ class Materiality(BaseModel):
     technology: Literal["hand", "recording", "synthesizing"]
     confidence: Literal["low", "medium"]
     scores: dict[str, float]
-    cues: list[str]
+    cues: list[str]                  # phrases in the analysis language
+    cue_keys: list[dict] = []        # the same cues as codes: {"key": ..., "software"/"share": ...}
     measures: dict[str, float]
     exif_software: Optional[str] = None
 
@@ -119,3 +120,4 @@ class CompositionalResult(BaseModel):
     verbal_text: Optional[VerbalText] = None
     interpretation: str
     interpretation_engine: str = "rules"  # local_llm, a cloud provider, or rules
+    interpretation_language: str = "en"   # language the interpretation is written in

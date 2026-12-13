@@ -55,3 +55,4 @@ class RepresentationalResult(BaseModel):
     dominant_direction: str
     interpretation: str
     interpretation_engine: str = "rules"  # local_llm, a cloud provider, or rules
+    interpretation_language: str = "en"   # language the interpretation is written in

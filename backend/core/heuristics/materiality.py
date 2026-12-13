@@ -76,50 +76,66 @@ def pixel_cues(img_rgb: np.ndarray) -> dict:
             "colours": int(colours), "texture": round(texture, 2)}
 
 
-def classify_technology(img_rgb: np.ndarray, path: Path | None = None) -> dict:
-    """Suggest hand / recording / synthesizing with scores and readable cues."""
+def cue_text(cue: dict, lang: str | None = None) -> str:
+    """One cue ({"key": ..., params}) as a phrase in the language (default: Settings)."""
+    from core.i18n import pct, tr
+    params = {}
+    if "software" in cue:
+        params["software"] = cue["software"]
+    if "share" in cue:
+        params["pct"] = pct(cue["share"], 0, lang)
+    return tr(f"cue.{cue['key']}", lang, **params)
+
+
+def classify_technology(img_rgb: np.ndarray, path: Path | None = None, lang: str | None = None) -> dict:
+    """Suggest hand / recording / synthesizing with scores and readable cues.
+
+    `cue_keys` are the cues as codes with their parameters, so a report can
+    write them in another language; `cues` are the same phrases in `lang`.
+    """
     px = pixel_cues(img_rgb)
     ex = exif_cues(path) if path else {"camera": False, "software": None}
     s = {"hand": 0.0, "recording": 0.0, "synthesizing": 0.0}
-    cues: list[str] = []
+    cues: list[dict] = []
 
     if ex["camera"]:
         s["recording"] += 3
-        cues.append("camera data in the file (make, model or exposure)")
+        cues.append({"key": "camera"})
     if ex["software"]:
         soft = ex["software"].lower()
         if any(k in soft for k in SOFTWARE_HINTS):
             s["synthesizing"] += 1
-            cues.append(f"made or edited with {ex['software'][:40]}")
+            cues.append({"key": "software", "software": ex["software"][:40]})
 
     lines = px["texture"] > LINE_TEXTURE
     if lines and (px["flat_share"] > 0.15 or px["chromatic_share"] < 0.05):
         s["hand"] += 2
-        cues.append("dense lines on a plain ground, as in a drawing, engraving or print")
+        cues.append({"key": "lines"})
     elif px["flat_share"] > 0.35:
         s["synthesizing"] += 2
-        cues.append(f"{round(px['flat_share'] * 100)}% of the image is flat, uniform colour")
+        cues.append({"key": "flat_share", "share": px["flat_share"]})
     elif px["flat_share"] > 0.15:
         s["synthesizing"] += 1
-        cues.append("some areas of perfectly flat colour")
+        cues.append({"key": "some_flat"})
     if px["colours"] < 400 and px["chromatic_share"] > 0.05 and not lines:
         s["synthesizing"] += 1
-        cues.append("few distinct colours")
+        cues.append({"key": "few_colours"})
     if px["noise"] >= 0.6 and px["flat_share"] < 0.1:
         s["recording"] += 1
-        cues.append("fine, even grain as from a camera sensor or scanner")
+        cues.append({"key": "grain"})
 
     order = sorted(TECHNOLOGIES, key=lambda k: -s[k])
     top, second = s[order[0]], s[order[1]]
     if top == 0:
         tech, conf = "recording", "low"
-        cues.append("no clear cue; photography assumed as the most common case")
+        cues.append({"key": "no_clear"})
     else:
         tech = order[0]
         conf = "medium" if top - second >= 2 and (ex["camera"] or top >= 3) else "low"
     if tech == "recording" and not ex["camera"]:
-        cues.append("a photograph of a painting looks like a photograph in the file: confirm")
+        cues.append({"key": "painting"})
     total = sum(s.values()) or 1.0
     return {"technology": tech, "confidence": conf,
             "scores": {k: round(v / total, 3) for k, v in s.items()},
-            "cues": cues, "measures": px, "exif_software": ex["software"]}
+            "cues": [cue_text(c, lang) for c in cues], "cue_keys": cues,
+            "measures": px, "exif_software": ex["software"]}

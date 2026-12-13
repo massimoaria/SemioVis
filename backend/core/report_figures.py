@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from core.edition import localise
+from core.i18n import cap, object_name, resolve, term, tr
 
 AMBER = (240, 168, 75)    # representational
 BLUE = (108, 182, 255)    # interactive
@@ -24,7 +25,27 @@ PAPER = (255, 255, 255)
 MAX_W = 1200
 
 
+def _vera_path() -> str | None:
+    """Bitstream Vera, shipped with reportlab: it has the accented letters and
+    typographic quotes of Italian, French and Spanish, which Pillow's default lacks."""
+    try:
+        import reportlab
+    except ImportError:
+        return None
+    from pathlib import Path
+    path = Path(reportlab.__file__).parent / "fonts" / "Vera.ttf"
+    return str(path) if path.exists() else None
+
+
+_VERA = _vera_path()
+
+
 def _font(size: int) -> ImageFont.ImageFont:
+    if _VERA:
+        try:
+            return ImageFont.truetype(_VERA, size)
+        except OSError:
+            pass
     try:
         return ImageFont.load_default(size=size)
     except TypeError:  # Pillow < 10.1
@@ -78,7 +99,7 @@ def _is_process(v: dict) -> bool:
             or v.get("to_participant") is not None)
 
 
-def representational_overlay(img_rgb: np.ndarray, rep: dict) -> bytes | None:
+def representational_overlay(img_rgb: np.ndarray, rep: dict, lang: str = "en") -> bytes | None:
     if not rep or not rep.get("participants"):
         return None
     im = _base(img_rgb)
@@ -91,12 +112,12 @@ def representational_overlay(img_rgb: np.ndarray, rep: dict) -> bytes | None:
     for p in rep["participants"]:
         x1, y1, x2, y2 = p["bbox"]
         d.rectangle((x1 * W, y1 * H, x2 * W, y2 * H), outline=AMBER, width=lw)
-        roles = "+".join(p.get("roles") or [])
-        _label(d, (x1 * W + lw, max(0, y1 * H - fs - 6)), f"{p['label']}{' · ' + roles if roles else ''}", AMBER, fs)
+        roles = "+".join(term(r, lang) if lang != "en" else r for r in p.get("roles") or [])
+        _label(d, (x1 * W + lw, max(0, y1 * H - fs - 6)), f"{object_name(p['label'], lang)}{' · ' + roles if roles else ''}", AMBER, fs)
     return _jpeg(im)
 
 
-def interactive_overlay(img_rgb: np.ndarray, inter: dict) -> bytes | None:
+def interactive_overlay(img_rgb: np.ndarray, inter: dict, lang: str = "en") -> bytes | None:
     if not inter or not inter.get("faces"):
         return None
     im = _base(img_rgb)
@@ -107,11 +128,11 @@ def interactive_overlay(img_rgb: np.ndarray, inter: dict) -> bytes | None:
         x1, y1, x2, y2 = f["face_bbox"]
         demand = f.get("gaze_type") == "demand"
         d.rectangle((x1 * W, y1 * H, x2 * W, y2 * H), outline=BLUE if demand else GREY, width=lw)
-        _label(d, (x1 * W, min(H - fs - 4, y2 * H + 4)), "demand" if demand else "offer", BLUE if demand else GREY, fs)
+        _label(d, (x1 * W, min(H - fs - 4, y2 * H + 4)), term("demand" if demand else "offer", lang), BLUE if demand else GREY, fs)
     return _jpeg(im)
 
 
-def compositional_overlay(img_rgb: np.ndarray, comp: dict) -> bytes | None:
+def compositional_overlay(img_rgb: np.ndarray, comp: dict, lang: str = "en") -> bytes | None:
     if not comp or not comp.get("zones"):
         return None
     im = _base(img_rgb)
@@ -124,7 +145,10 @@ def compositional_overlay(img_rgb: np.ndarray, comp: dict) -> bytes | None:
         d.line([(0, H * k / n), (W, H * k / n)], fill=VIOLET, width=lw)
     for i, z in enumerate(comp["zones"]):
         r, c = divmod(i, n)
-        _label(d, (W * c / n + 6, H * r / n + 6), z["semiotic_label"], VIOLET, fs)
+        label = z["semiotic_label"]
+        if lang != "en":
+            label = " / ".join(term(p, lang) for p in label.split(" / "))
+        _label(d, (W * c / n + 6, H * r / n + 6), label, VIOLET, fs)
     pts = [(p["x"] * W, p["y"] * H) for p in comp.get("reading_path", {}).get("waypoints", [])]
     if len(pts) > 1:
         d.line(pts, fill=(255, 255, 255), width=lw + 2)
@@ -167,12 +191,15 @@ def _option_row(d, x, y, w, title, options, chosen, colour, fs):
         box = (x + i * cw + 3, y, x + (i + 1) * cw - 3, y + fs * 2.4)
         on = code == chosen
         d.rounded_rectangle(box, radius=6, fill=colour if on else PAPER, outline=colour if on else GREY, width=2)
+        size = fs  # longer labels (other languages) shrink to fit their box
+        while size > 9 and d.textlength(text, font=_font(size)) > box[2] - box[0] - 10:
+            size -= 1
         d.text(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), text, fill=INK if on else GREY,
-               font=_font(fs), anchor="mm")
+               font=_font(size), anchor="mm")
     return y + fs * 2.4 + 18
 
 
-def interactive_diagram(inter: dict) -> bytes | None:
+def interactive_diagram(inter: dict, lang: str = "en") -> bytes | None:
     """The interactive systems (Ch. 4) as rows of options, choices filled."""
     if not inter:
         return None
@@ -183,21 +210,23 @@ def interactive_diagram(inter: dict) -> bytes | None:
     im = Image.new("RGB", (W, 400), PAPER)
     d = ImageDraw.Draw(im)
     y = 20
-    y = _option_row(d, 30, y, W - 60, "Contact (gaze)", [("demand", "Demand"), ("offer", "Offer")], contact, BLUE, fs)
-    y = _option_row(d, 30, y, W - 60, "Social distance (main figure)",
-                    [("intimate", "Intimate"), ("personal", "Personal"), ("social", "Social"),
-                     ("public", "Public"), ("very_public", "Very public")],
+    def opts(*codes: str) -> list[tuple[str, str]]:
+        return [(c, cap(term(c, lang))) for c in codes]
+
+    y = _option_row(d, 30, y, W - 60, tr("fig.contact", lang), opts("demand", "offer"), contact, BLUE, fs)
+    y = _option_row(d, 30, y, W - 60, tr("fig.distance", lang),
+                    opts("intimate", "personal", "social", "public", "very_public"),
                     inter.get("main_social_distance"), BLUE, fs)
-    y = _option_row(d, 30, y, W - 60, "Involvement (horizontal angle)",
-                    [("frontal", "Frontal · involvement"), ("oblique", "Oblique · detachment")],
+    y = _option_row(d, 30, y, W - 60, tr("fig.involvement", lang),
+                    [(c, tr(f"fig.opt.{c}", lang)) for c in ("frontal", "oblique")],
                     inter.get("horizontal_angle"), BLUE, fs)
-    _option_row(d, 30, y, W - 60, "Power (vertical angle)",
-                [("high", "High · viewer power"), ("eye_level", "Eye level · equality"), ("low", "Low · represented power")],
+    _option_row(d, 30, y, W - 60, tr("fig.power", lang),
+                [(c, tr(f"fig.opt.{c}", lang)) for c in ("high", "eye_level", "low")],
                 inter.get("vertical_angle"), BLUE, fs)
     return _png(im)
 
 
-def composition_diagram(comp: dict) -> bytes | None:
+def composition_diagram(comp: dict, lang: str = "en") -> bytes | None:
     """Visual space (Ch. 6): Given/New, Ideal/Real, Centre/Margin, active ones filled."""
     if not comp:
         return None
@@ -223,17 +252,22 @@ def composition_diagram(comp: dict) -> bytes | None:
     d.line([(x0, ym), (x1, ym)], fill=GREY, width=2)
     r = 85
     d.ellipse((xm - r, ym - r, xm + r, ym + r), fill=VIOLET if centred else PAPER, outline=INK, width=2)
-    given, new = "Given", "New"
+    given, new, ideal, real = (term(c, lang) for c in ("Given", "New", "Ideal", "Real"))
     f = _font(fs)
-    d.text((xm, ym), "Centre", fill=INK, font=f, anchor="mm")
-    d.text(((x0 + xm) / 2, y0 + 30), f"Ideal · {given}", fill=INK, font=f, anchor="mm")
-    d.text(((xm + x1) / 2, y0 + 30), f"Ideal · {new}", fill=INK, font=f, anchor="mm")
-    d.text(((x0 + xm) / 2, y1 - 30), f"Real · {given}", fill=INK, font=f, anchor="mm")
-    d.text(((xm + x1) / 2, y1 - 30), f"Real · {new}", fill=INK, font=f, anchor="mm")
-    d.text((x0 + 12, ym - 30), "Margin", fill=GREY, font=f)
-    word = localise("polarized") if not centred else "centred"
-    detail = (sub or "centre_margin").replace("_", "-") if centred else " + ".join(a.replace("_", "-") for a in axes) or "-"
-    d.text((W / 2, H - 30), f"This image: {word}, {detail}", fill=INK, font=_font(fs + 2), anchor="mm")
+    d.text((xm, ym), term("Centre", lang), fill=INK, font=f, anchor="mm")
+    d.text(((x0 + xm) / 2, y0 + 30), f"{ideal} · {given}", fill=INK, font=f, anchor="mm")
+    d.text(((xm + x1) / 2, y0 + 30), f"{ideal} · {new}", fill=INK, font=f, anchor="mm")
+    d.text(((x0 + xm) / 2, y1 - 30), f"{real} · {given}", fill=INK, font=f, anchor="mm")
+    d.text(((xm + x1) / 2, y1 - 30), f"{real} · {new}", fill=INK, font=f, anchor="mm")
+    d.text((x0 + 12, ym - 30), term("Margin", lang), fill=GREY, font=f)
+    if lang == "en":
+        word = localise("polarized") if not centred else "centred"
+        detail = (sub or "centre_margin").replace("_", "-") if centred else " + ".join(a.replace("_", "-") for a in axes) or "-"
+    else:
+        word = term("centred" if centred else "polarized", lang)
+        detail = term(sub or "centre_margin", lang) if centred else " + ".join(term(a, lang) for a in axes) or "-"
+    d.text((W / 2, H - 30), tr("fig.this_image", lang, word=word, detail=detail),
+           fill=INK, font=_font(fs + 2), anchor="mm")
     return _png(im)
 
 
@@ -253,31 +287,29 @@ def colour_strip(comp: dict) -> bytes | None:
     return _png(im)
 
 
-def build_figures(img_rgb: np.ndarray | None, results: dict) -> dict[str, bytes]:
-    """All figures available for these results, by key."""
+def build_figures(img_rgb: np.ndarray | None, results: dict, lang: str | None = None) -> dict[str, bytes]:
+    """All figures available for these results, by key, labelled in `lang` (default: Settings)."""
+    lang = resolve(lang)
     rep = results.get("representational") or {}
     inter = results.get("interactive") or {}
     comp = results.get("compositional") or {}
     out: dict[str, bytes | None] = {
-        "interactive_diagram": interactive_diagram(inter),
-        "composition_diagram": composition_diagram(comp),
+        "interactive_diagram": interactive_diagram(inter, lang),
+        "composition_diagram": composition_diagram(comp, lang),
         "colour_strip": colour_strip(comp),
     }
     if img_rgb is not None:
-        out["representational"] = representational_overlay(img_rgb, rep)
-        out["interactive"] = interactive_overlay(img_rgb, inter)
-        out["compositional"] = compositional_overlay(img_rgb, comp)
+        out["representational"] = representational_overlay(img_rgb, rep, lang)
+        out["interactive"] = interactive_overlay(img_rgb, inter, lang)
+        out["compositional"] = compositional_overlay(img_rgb, comp, lang)
         out["verbal"] = verbal_overlay(img_rgb, comp)
     return {k: v for k, v in out.items() if v}
 
 
-CAPTIONS = {
-    "representational": "Participants with their roles, and process vectors.",
-    "interactive": "Faces: demand (blue) and offer (grey).",
-    "compositional": "Semiotic grid with zone labels and the predicted reading path, numbered from the most salient point.",
-    "interactive_diagram": "Interactive meanings: the options of each system, with this image's choice filled (drawn by SemioVis after Ch. 4).",
-    "composition_diagram": "Dimensions of visual space, with this image's structure filled (drawn by SemioVis after Ch. 6).",
-    "colour_strip": "Dominant colours in proportion.",
-    "verbal": "Blocks of verbal text found by OCR, numbered in reading order.",
-}
+FIGURE_KEYS = ("representational", "interactive", "compositional", "interactive_diagram",
+               "composition_diagram", "colour_strip", "verbal")
 
+
+def captions(lang: str | None = None) -> dict[str, str]:
+    """Caption of each figure in the language (default: Settings)."""
+    return {k: tr(f"cap.{k}", lang) for k in FIGURE_KEYS}

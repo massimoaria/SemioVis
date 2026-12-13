@@ -265,7 +265,7 @@ export const workspace = defineMessages({
     'workspace.layer.vanishing': 'Punto de fuga',
     'workspace.layer.grid': 'Cuadrícula semiótica',
     'workspace.layer.frames': 'Líneas de marco',
-    'workspace.layer.saliency': 'Mapa de saliencia',
+    'workspace.layer.saliency': 'Mapa de prominencia',
     'workspace.layer.text': 'Texto verbal',
     'workspace.heatOpacity': 'Opacidad del mapa',
     'workspace.analysisSettings': 'Ajustes de análisis',
