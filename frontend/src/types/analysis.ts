@@ -220,6 +220,8 @@ export type InterpretationEngine =
 export type Edition = '2nd' | '3rd'
 
 export interface AppSettings {
+  /** Interface language; also the language of interpretations and reports. */
+  language: 'en' | 'it' | 'fr' | 'es'
   interpretationLLM: InterpretationEngine
   edition: Edition
   saliencyMethod: 'spectral' | 'itti' | 'learned'

@@ -1,26 +1,20 @@
 /** Readable names of the analysis settings and their values, shared by Settings, Layers and messages. */
 import type { AppSettings } from '../types/analysis'
+import { t, tk } from '../i18n'
+import { bookTerm } from '../i18n/terms'
 
-export const SETTING_NAME: Record<string, string> = {
-  edition: 'edition', saliencyMethod: 'saliency', gridSize: 'grid',
-  codingOrientation: 'coding orientation', readingDirection: 'reading direction',
-}
+export const saliencyLabel = (v: AppSettings['saliencyMethod']) => t(`setting.saliency.${v}` as const)
+/** Coding orientations are the book's terms (ch. 5). */
+export const orientationLabel = (v: AppSettings['codingOrientation']) => bookTerm(v)
+export const readingLabel = (v: AppSettings['readingDirection']) => t(`setting.reading.${v}` as const)
+export const gridLabel = (v: AppSettings['gridSize']) => (v === '3x3' ? '3 × 3' : '2 × 2')
+export const editionLabel = (v: AppSettings['edition']) => t(`setting.edition.${v}` as const)
 
-export const SALIENCY_LABEL: Record<AppSettings['saliencyMethod'], string> = {
-  spectral: 'Spectral residual', itti: 'Itti–Koch', learned: 'Learned (UNISAL)',
-}
-export const ORIENTATION_LABEL: Record<AppSettings['codingOrientation'], string> = {
-  naturalistic: 'Naturalistic', sensory: 'Sensory', technological: 'Technological', abstract: 'Abstract',
-}
-export const READING_LABEL: Record<AppSettings['readingDirection'], string> = { ltr: 'Left → right', rtl: 'Right → left' }
-export const GRID_LABEL: Record<AppSettings['gridSize'], string> = { '3x3': '3 × 3', '2x2': '2 × 2' }
-export const EDITION_LABEL: Record<AppSettings['edition'], string> = { '3rd': '3rd edition', '2nd': '2nd edition' }
-
-const VALUES: Record<string, Record<string, string>> = {
-  edition: EDITION_LABEL, saliencyMethod: SALIENCY_LABEL, gridSize: GRID_LABEL,
-  codingOrientation: ORIENTATION_LABEL, readingDirection: READING_LABEL,
+const VALUE: Record<string, (v: never) => string> = {
+  edition: editionLabel, saliencyMethod: saliencyLabel, gridSize: gridLabel,
+  codingOrientation: orientationLabel, readingDirection: readingLabel,
 }
 
 /** "saliency: Itti–Koch" */
 export const settingText = (key: string, value: unknown) =>
-  `${SETTING_NAME[key] ?? key}: ${VALUES[key]?.[String(value)] ?? String(value)}`
+  `${tk(`setting.${key}`, key)}: ${VALUE[key] ? VALUE[key](value as never) : String(value)}`

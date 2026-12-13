@@ -5,6 +5,8 @@
  */
 import { DEF, NOTE_3RD, PAGES } from './glossaryData'
 import { human } from './labels'
+import { useStore } from '../store/analysisStore'
+import type { Lang } from '../i18n/core'
 
 const GROUPS: [string, string, (k: string) => boolean][] = [
   ['Representational structures', 'glossary-representational', (k) => /^(narrative|conceptual):/.test(k)],
@@ -27,7 +29,9 @@ function title(key: string): string {
   return kind && kind !== 'colour' ? `${word} (${kind})` : word
 }
 
-export function glossaryMarkdown(): string {
+export function glossaryMarkdown(lang: Lang = 'en'): string {
+  // Terms come out in the language set in the store (this runs outside the app).
+  useStore.setState((s) => ({ settings: { ...s.settings, language: lang } }))
   const out = [
     '# Glossary {#glossary}',
     '',

@@ -1,7 +1,7 @@
 import { useStore, LAYERS, useCurrent } from '../../store/analysisStore'
 import { META_HEX } from '../../lib/labels'
 import { HelpButton } from '../help/HelpButton'
-import { GRID_LABEL, ORIENTATION_LABEL, READING_LABEL, SALIENCY_LABEL } from '../../lib/settingsLabels'
+import { gridLabel, orientationLabel, readingLabel, saliencyLabel } from '../../lib/settingsLabels'
 
 
 export function LayersPanel() {
@@ -40,10 +40,10 @@ export function LayersPanel() {
 
       <div className="border-t border-ink-600 pt-4 flex flex-col gap-2 text-fg-3">
         <div className="eyebrow">Analysis settings</div>
-        <Row k="Reading" v={READING_LABEL[settings.readingDirection]} />
-        <Row k="Coding" v={ORIENTATION_LABEL[settings.codingOrientation]} />
-        <Row k="Grid" v={GRID_LABEL[settings.gridSize]} />
-        <Row k="Saliency" v={SALIENCY_LABEL[settings.saliencyMethod]} />
+        <Row k="Reading" v={readingLabel(settings.readingDirection)} />
+        <Row k="Coding" v={orientationLabel(settings.codingOrientation)} />
+        <Row k="Grid" v={gridLabel(settings.gridSize)} />
+        <Row k="Saliency" v={saliencyLabel(settings.saliencyMethod)} />
         <button onClick={() => openSettings(true)} className="self-start text-fg-2 hover:text-fg underline underline-offset-2 mt-1">
           Change…
         </button>

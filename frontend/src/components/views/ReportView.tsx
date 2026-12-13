@@ -3,7 +3,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { apiClient } from '../../api/client'
 import { useCurrent } from '../../store/analysisStore'
 import { effective, errorText } from '../../lib/runner'
-import { METAS, META_LABEL } from '../../lib/labels'
+import { METAS, metaLabel } from '../../lib/labels'
 import { describeEdits } from '../../lib/editor'
 import type { Meta } from '../../types/analysis'
 import { HelpButton } from '../help/HelpButton'
@@ -90,7 +90,7 @@ export function ReportView() {
           <h2 className="m-0 text-[13px] font-semibold">Included</h2>
           {METAS.map((m: Meta) => (
             <div key={m} className="flex justify-between">
-              <span>{META_LABEL[m]}</span>
+              <span>{metaLabel(m)}</span>
               <span className={entry.runs[m].result ? 'text-ok' : 'text-fg-3'}>{entry.runs[m].result ? 'ready' : 'not analysed'}</span>
             </div>
           ))}

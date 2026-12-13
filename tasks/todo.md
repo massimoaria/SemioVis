@@ -321,6 +321,47 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 
 **Risultati.** Tutte e 13 fatte. Il punto 6 era un errore della documentazione, non del codice: la 2ª ed. definisce gli Events a p. 64. Il punto 10: la memoria era in GB decimali (un Mac da 48 GB risultava "51,5 GB"), ora in GiB. Trovato e corretto in più: i messaggi dell'apertura progetto (impostazioni adottate, immagini saltate) sparivano subito perché la vista passava ad Analyse; ora li mostra la filmstrip finché non si chiudono. Rifatta la schermata della scheda Interpretation. Verifiche: pytest 184, eval 58/72 = 81%, ruff, tsc, vitest 62, build, PDF; prova nel browser (progetto aperto due volte, cambio di edizione, Analyse all, nota del motore, Layers).
 
+### F10 — Interfaccia in italiano, francese e spagnolo — richiesta il 13/12/2026
+
+**Decisioni del proprietario (13/12/2026):** termini tradotti con l'originale inglese nel glossario e nel suggerimento; si traducono interfaccia, testo a regole, report **e manuale**; le tre lingue escono come definitive (niente "beta": le revisioni madrelingua le cura il proprietario prima della release).
+
+**Obiettivo.** L'app si usa in inglese, italiano, francese o spagnolo. La lingua si sceglie in Settings; alla prima apertura si usa la lingua del sistema se è una delle quattro, altrimenti l'inglese.
+
+**Cosa resta in inglese (scelta tecnica, non negoziabile):** i codici nei dati — CSV, JSON, file di progetto, override (`rep.*` …). Così corpus e affidabilità restano confrontabili tra analisti che usano lingue diverse; un progetto salvato in italiano si apre in francese. Cambiano solo le etichette visibili.
+
+**Infrastruttura (frontend, senza nuove dipendenze).**
+- [ ] `src/i18n/`: un catalogo per lingua (`en.ts` fonte, `it.ts`, `fr.ts`, `es.ts`), tipizzato sull'inglese: una chiave mancante è un errore di `tsc`.
+- [ ] `t(key, params)` con segnaposto e plurali (`Intl.PluralRules`); numeri e date con `Intl` nella lingua scelta (κ = 0,72 in italiano).
+- [ ] `settings.language` nello store e in Settings; cambia lingua senza riavviare.
+- [ ] Sostituire ogni testo fisso dei componenti (circa 40 componenti, 700–900 stringhe) con `t()`.
+- [ ] Etichette dei codici (`label(code, edition, lang)`): una tabella per lingua ed edizione, che sostituisce le mappe attuali (review.ts, settingsLabels.ts, glossary.ts).
+- [ ] Glossario: definizioni nelle quattro lingue; i numeri di pagina restano quelli del libro (edizione inglese).
+
+**Backend.**
+- [ ] `language` nelle impostazioni inviate al backend e nel `settingsKey` (come l'edizione): cambiare lingua segna i risultati come da aggiornare.
+- [ ] Interpretazione a regole (`local_interpretation.py`): modelli di frase per lingua, non traduzione parola per parola (accordi e ordine delle parole).
+- [ ] Interpretazione con modelli linguistici (locale e cloud): il prompt chiede la lingua scelta.
+- [ ] Report PDF, DOCX e HTML: titoli, didascalie, tabelle e figure di riferimento nella lingua scelta.
+- [ ] Messaggi d'errore del backend mostrati all'utente.
+
+**Terminologia di Kress & van Leeuwen (il punto delicato).**
+- [ ] Un lessico per lingua (`docs/i18n/terminology.md`): ogni termine con la resa proposta e la fonte, se esiste una traduzione accademica in uso. Dove non c'è una resa consolidata lo dico, non la invento come se lo fosse.
+- [ ] Nell'interfaccia il termine tradotto, con l'originale inglese nel glossario e nel suggerimento al passaggio del mouse (es. *Ideale–Reale* → "Ideal–Real").
+- [ ] Revisione: l'italiano lo rivedi tu; francese e spagnolo hanno bisogno di un revisore madrelingua del settore prima della release.
+
+**Manuale (deciso: si traduce).**
+- [ ] `docs/manual/<lang>/` con gli stessi file e gli stessi ancoraggi (`{#id}`) dell'inglese, così i pulsanti ? funzionano in ogni lingua; un test verifica che ogni lingua abbia tutte le sezioni.
+- [ ] Il glossario generato (`19-glossary.md`) esce in ogni lingua dal glossario tradotto.
+- [ ] Schermate con l'interfaccia nella lingua del manuale (22 per lingua), con lo stesso progetto di esempio.
+- [ ] Un PDF per lingua (`SemioVis_Manual_<versione>_<lang>.pdf`), allegati alla release.
+
+**Controlli.**
+- [ ] Test: stesse chiavi e stessi segnaposto in tutte le lingue; nessun testo inglese rimasto nei componenti (controllo sui testi JSX).
+- [ ] Test backend: interpretazione a regole e report in ciascuna lingua, nessuna frase vuota.
+- [ ] Verifica nel browser in tutte e quattro le lingue: testi lunghi (italiano, francese e spagnolo sono il 15–30% più lunghi) nelle larghezze fisse dell'inspector e dei pulsanti.
+
+**Ordine.** 1) infrastruttura + lessico + italiano su tutta l'interfaccia; 2) backend in italiano (testo a regole, report); 3) francese e spagnolo; 4) manuale nelle tre lingue con schermate e PDF. Esce in una 2.3.0.
+
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
 - Colori fissi: ambra = rappresentazionale, azzurro = interattiva, viola = compositiva (livelli, chip, report)

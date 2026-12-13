@@ -11,6 +11,8 @@
 import { useStore } from '../store/analysisStore'
 import type { Edition } from '../types/analysis'
 import { DEF, NOTE_3RD, PAGES } from './glossaryData'
+import { bookTerm, bookTermEn, hasTerm } from '../i18n/terms'
+import { cap } from './labels'
 
 /** Page reference for a concept, e.g. "pp. 64–66", or "" when unknown. */
 export const pageOf = (key: string, ed: Edition) => PAGES[ed][key] ?? ''
@@ -27,14 +29,21 @@ export function gloss(key: string, ed: Edition): string | undefined {
   return p ? `${d.slice(0, -1)} (${p}).` : d
 }
 
-const RENAMES_3RD: Record<string, string> = {
-  Modality: 'Validity', modality: 'validity',
-  Polarized: 'Oppositional', polarized: 'oppositional',
-  verbal: 'speech', Verbal: 'Speech',
+/**
+ * A term in the current language and the edition's wording:
+ * term('Modality', '3rd') = 'Validity' (English), 'Validità' (Italian).
+ * A capitalised word that is not itself a term (e.g. 'Modality') is looked up
+ * in lower case and capitalised back.
+ */
+export function term(word: string, ed: Edition): string {
+  if (hasTerm(word)) return bookTerm(word, ed)
+  const low = word.toLowerCase()
+  const out = bookTerm(low, ed)
+  return word[0] !== low[0] ? cap(out) : out
 }
 
-/** A term in the edition's wording: term('Modality', '3rd') = 'Validity'. */
-export const term = (word: string, ed: Edition) => (ed === '3rd' ? RENAMES_3RD[word] ?? word : word)
+/** The English original of term(). */
+export const termEn = (word: string, ed: Edition) => (hasTerm(word) ? bookTermEn(word, ed) : bookTermEn(word.toLowerCase(), ed))
 
 /** Edition-aware helpers for components. */
 export function useBook() {

@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react'
 import type { BackendStartError } from '../../api/client'
 import { Logo } from './Logo'
+import { t } from '../../i18n'
 
 export function StartupScreen({ elapsed, error }: { elapsed: number; error: BackendStartError | null }) {
   return (
@@ -8,16 +9,16 @@ export function StartupScreen({ elapsed, error }: { elapsed: number; error: Back
       <Logo size={44} />
       {error ? (
         <>
-          <h1 className="font-serif text-[24px] font-semibold text-bad m-0">SemioVis could not start</h1>
+          <h1 className="font-serif text-[24px] font-semibold text-bad m-0">{t('shell.startFailed')}</h1>
           <p className="text-fg-2 max-w-md m-0">{error.message}</p>
-          {error.logDir && <p className="text-fg-3 text-[12px] select-all m-0">Log folder: {error.logDir}</p>}
+          {error.logDir && <p className="text-fg-3 text-[12px] select-all m-0">{t('shell.logFolder', { dir: error.logDir })}</p>}
         </>
       ) : (
         <>
-          <h1 className="font-serif text-[24px] font-semibold m-0">Starting SemioVis</h1>
+          <h1 className="font-serif text-[24px] font-semibold m-0">{t('shell.starting')}</h1>
           <p className="text-fg-3 max-w-sm m-0 flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin" />
-            {elapsed < 20 ? 'Loading the analysis engine…' : 'The first launch takes longer while the engine initialises…'}
+            {elapsed < 20 ? t('shell.loading') : t('shell.loadingLong')}
           </p>
         </>
       )}

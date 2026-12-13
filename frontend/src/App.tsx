@@ -72,12 +72,15 @@ function useBackend() {
 export default function App() {
   const { ready, elapsed, error } = useBackend()
   const view = useStore((s) => s.view)
+  const lang = useStore((s) => s.settings.language)
   useHelpKey()
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   if (!ready) return <StartupScreen elapsed={isTauri ? elapsed : 0} error={error} />
 
   return (
-    <div className="h-full flex flex-col">
+    // Keyed on the language: a change re-renders every text at once.
+    <div key={lang} className="h-full flex flex-col">
       <Header />
       <div className="flex flex-1 min-h-0">
         <Rail />

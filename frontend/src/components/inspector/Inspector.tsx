@@ -1,7 +1,7 @@
 import { AlertTriangle, Loader2, RefreshCw, X } from 'lucide-react'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { cancelMeta, isStale, runMeta } from '../../lib/runner'
-import { META_CHAPTER, META_LABEL, metaOf } from '../../lib/labels'
+import { metaChapter, metaLabel, metaOf } from '../../lib/labels'
 import type { Meta } from '../../types/analysis'
 import { RepresentationalInspector } from './RepresentationalInspector'
 import { InteractiveInspector } from './InteractiveInspector'
@@ -24,8 +24,8 @@ export function Inspector({ entry }: { entry: ImageEntry }) {
   return (
     <aside aria-label="Inspector" className="w-[380px] shrink-0 border-l border-ink-600 bg-ink-850 p-5 flex flex-col gap-4 overflow-y-auto">
       <div className="flex items-center justify-between -my-1">
-        <div className={`eyebrow ${EYEBROW[tab]}`}>{META_LABEL[tab]} · {META_CHAPTER[tab]}</div>
-        <HelpButton topic={TAB_TOPIC[tab]} label={META_LABEL[tab]} />
+        <div className={`eyebrow ${EYEBROW[tab]}`}>{metaLabel(tab)} · {metaChapter(tab)}</div>
+        <HelpButton topic={TAB_TOPIC[tab]} label={metaLabel(tab)} />
       </div>
       <RunGate entry={entry} meta={meta}>
         {tab === 'representational' && <RepresentationalInspector entry={entry} />}
@@ -59,7 +59,7 @@ function RunGate({ entry, meta, children }: { entry: ImageEntry; meta: Meta; chi
       <div className="card flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-fg-2">
           <Loader2 className="w-4 h-4 animate-spin" />
-          {run.state === 'running' ? `Analysing ${META_LABEL[meta].toLowerCase()} meaning…` : 'Waiting…'}
+          {run.state === 'running' ? `Analysing ${metaLabel(meta).toLowerCase()} meaning…` : 'Waiting…'}
         </div>
         {run.state === 'running' && (
           <button className="btn min-h-[30px] px-2.5" onClick={() => cancelMeta(id, meta)}><X className="w-4 h-4" /> Cancel</button>

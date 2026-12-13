@@ -42,11 +42,11 @@ The categories SemioVis uses, with a one-line definition and the pages of *Readi
 
 **Very public.** Several figures, small in their setting: the most impersonal distance. 2nd ed. pp. 124–129; 3rd ed. pp. 123–129.
 
-**High.** Seen from above: the viewer has power over the participant. 2nd ed. p. 140; 3rd ed. pp. 138–140.
+**High angle.** Seen from above: the viewer has power over the participant. 2nd ed. p. 140; 3rd ed. pp. 138–140.
 
 **Eye level.** Seen at eye level: viewer and participant are equals. 2nd ed. p. 140; 3rd ed. pp. 138–140.
 
-**Low.** Seen from below: the participant has power over the viewer. 2nd ed. p. 140; 3rd ed. pp. 138–140.
+**Low angle.** Seen from below: the participant has power over the viewer. 2nd ed. p. 140; 3rd ed. pp. 138–140.
 
 **Frontal.** Seen from the front: the viewer is involved, “part of our world”. 2nd ed. p. 136; 3rd ed. pp. 133–138.
 

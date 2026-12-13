@@ -5,6 +5,7 @@ import type {
 } from '../types/analysis'
 import type { Confirmed, Overrides } from '../lib/review'
 import type { RepEdits } from '../lib/editor'
+import { isLang, systemLang } from '../i18n/core'
 
 export type RunState = 'idle' | 'running' | 'done' | 'error'
 
@@ -71,6 +72,7 @@ export function settingsKey(meta: Meta, s: AppSettings): string {
 const idleRun = <T,>(): MetaRun<T> => ({ state: 'idle', result: null, error: null, key: null })
 
 export const defaultSettings: AppSettings = {
+  language: systemLang(),
   interpretationLLM: 'auto',
   edition: '3rd',
   saliencyMethod: 'spectral',
@@ -95,6 +97,7 @@ export function loadSettings(): AppSettings {
       // Older versions stored engines that no longer exist ("local" = rules).
       if (!ENGINES.includes(s.interpretationLLM)) s.interpretationLLM = p.interpretationLLM === 'local' ? 'rules' : 'auto'
       if (s.edition !== '2nd' && s.edition !== '3rd') s.edition = '3rd'
+      if (!isLang(s.language)) s.language = systemLang()
       return s
     }
   } catch {

@@ -1,53 +1,27 @@
 import type { Meta, InspectorTab } from '../types/analysis'
+import { bookTerm } from '../i18n/terms'
+import { t } from '../i18n'
 
-/** "non_transactional" -> "non-transactional", "eye_level" -> "eye level". */
+/** A code in words, in the current language: "non_transactional" -> "non-transactional" / "non transazionale". */
 export function human(v: string | null | undefined): string {
   if (!v) return '—'
-  const special: Record<string, string> = {
-    non_transactional: 'non-transactional',
-    centre_margin: 'centre–margin',
-    given_new: 'Given–New',
-    ideal_real: 'Ideal–Real',
-    very_public: 'very public',
-    medium_close: 'medium close',
-    medium_long: 'medium long',
-    extreme_close_up: 'extreme close-up',
-    close_up: 'close-up',
-    very_long: 'very long',
-    eye_level: 'eye level',
-    viewer_power: 'viewer power',
-    subject_power: 'subject power',
-    linear_lr: 'left → right',
-    linear_rl: 'right → left',
-    linear_tb: 'top → bottom',
-    z_pattern: 'Z pattern',
-  }
-  return special[v] ?? v.replace(/_/g, ' ')
+  return bookTerm(v)
 }
 
 export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
-export const META_LABEL: Record<InspectorTab, string> = {
-  representational: 'Representational',
-  interactive: 'Interactive',
-  compositional: 'Compositional',
-  colour: 'Colour',
-  materiality: 'Materiality',
-  text: 'Text',
-}
+/** Tab name: Representational, Interactive … in the current language. */
+export const metaLabel = (tab: InspectorTab) => cap(bookTerm(`meta:${tab}`))
 
 /** The analysis run that feeds a tab: colour, materiality and verbal text come with the compositional one. */
 export const metaOf = (tab: InspectorTab): Meta =>
   tab === 'colour' || tab === 'materiality' || tab === 'text' ? 'compositional' : tab
 
-export const META_CHAPTER: Record<InspectorTab, string> = {
-  representational: 'Ch. 2–3',
-  interactive: 'Ch. 4–5',
-  compositional: 'Ch. 6',
-  colour: 'Ch. 5–7',
-  materiality: 'Ch. 7',
-  text: 'Ch. 6',
+const CHAPTERS: Record<InspectorTab, string> = {
+  representational: '2–3', interactive: '4–5', compositional: '6', colour: '5–7', materiality: '7', text: '6',
 }
+/** "Ch. 2–3" / "Cap. 2–3" */
+export const metaChapter = (tab: InspectorTab) => t('common.chapter', { n: CHAPTERS[tab] })
 
 /** Tailwind colour token per metafunction (see tailwind.config.ts). */
 export const META_TONE: Record<InspectorTab, 'rep' | 'int' | 'comp' | 'fg'> = {

@@ -7,17 +7,11 @@ import { isTauri } from '../../api/client'
 import type { AppSettings, InterpretationEngine } from '../../types/analysis'
 import { cite, term } from '../../lib/glossary'
 import { HelpButton } from '../help/HelpButton'
-import { GRID_LABEL, ORIENTATION_LABEL, SALIENCY_LABEL } from '../../lib/settingsLabels'
+import { gridLabel, orientationLabel, saliencyLabel } from '../../lib/settingsLabels'
+import { t } from '../../i18n'
+import { LANGS, LANG_NAME } from '../../i18n/core'
 
-const ENGINES: { value: InterpretationEngine; label: string }[] = [
-  { value: 'auto', label: 'Best available (local model, then cloud, then rules)' },
-  { value: 'local_llm', label: 'Local model only' },
-  { value: 'rules', label: 'Rules only (fast, no model)' },
-  { value: 'anthropic', label: 'Anthropic Claude (cloud, key needed)' },
-  { value: 'gemini', label: 'Google Gemini (cloud, key needed)' },
-  { value: 'openai', label: 'OpenAI (cloud, key needed)' },
-  { value: 'mistral', label: 'Mistral (cloud, key needed)' },
-]
+const ENGINES: InterpretationEngine[] = ['auto', 'local_llm', 'rules', 'anthropic', 'gemini', 'openai', 'mistral']
 
 const KEYS: { k: keyof AppSettings['apiKeys']; label: string; url: string }[] = [
   { k: 'anthropic', label: 'Anthropic', url: 'https://platform.claude.com/settings/keys' },
@@ -47,14 +41,14 @@ export function SettingsDialog() {
     try {
       await saveKeys(local.apiKeys)
     } catch {
-      setError('The API keys could not be stored in the system keychain.')
+      setError(t('settings.keychainError'))
       return
     }
     try {
       await pushSettings()
       setOpen(false)
     } catch {
-      setError('Saved here, but the analysis engine did not receive the change. It will be sent again at the next start.')
+      setError(t('settings.pushError'))
     }
   }
   const set = <K extends keyof AppSettings>(k: K, v: AppSettings[K]) => setLocal({ ...local, [k]: v })
@@ -65,46 +59,50 @@ export function SettingsDialog() {
       className="bg-ink-850 text-fg border border-ink-500 rounded-2xl p-0 w-full max-w-xl backdrop:bg-black/60"
     >
       <div className="flex items-center justify-between px-5 py-4 border-b border-ink-600">
-        <div className="flex items-center gap-2"><h2 id="settings-title" className="m-0 font-serif text-[20px] font-semibold">Settings</h2><HelpButton topic="settings" label="Settings" /></div>
-        <button aria-label="Close" onClick={() => setOpen(false)} className="text-fg-3 hover:text-fg"><X className="w-5 h-5" /></button>
+        <div className="flex items-center gap-2"><h2 id="settings-title" className="m-0 font-serif text-[20px] font-semibold">{t('settings.title')}</h2><HelpButton topic="settings" label={t('settings.title')} /></div>
+        <button aria-label={t('common.close')} onClick={() => setOpen(false)} className="text-fg-3 hover:text-fg"><X className="w-5 h-5" /></button>
       </div>
       <div className="p-5 flex flex-col gap-6 max-h-[70vh] overflow-y-auto">
         <section className="flex flex-col gap-3">
-          <h3 className="eyebrow m-0">Analysis</h3>
+          <h3 className="eyebrow m-0">{t('settings.analysis')}</h3>
           <div className="grid grid-cols-2 gap-3">
-            <Select label="Edition of Reading Images" hint="Terms and page references" value={local.edition}
+            <Select id="language" label={t('settings.language')} hint={t('settings.languageHint')} value={local.language}
+              onChange={(v) => set('language', v as AppSettings['language'])}
+              options={LANGS.map((l) => [l, LANG_NAME[l]])} />
+            <Select id="edition" label={t('settings.edition')} hint={t('settings.editionHint')} value={local.edition}
               onChange={(v) => set('edition', v as AppSettings['edition'])}
-              options={[['3rd', '3rd edition (2021): validity, oppositional'], ['2nd', '2nd edition (2006): modality, polarized']]} />
-            <Select label="Reading direction" hint={`Swaps Given and New${cite('polarized:given_new', local.edition)}`} value={local.readingDirection}
+              options={[
+                ['3rd', t('settings.edition.3rd', { a: term('modality', '3rd'), b: term('polarized', '3rd') })],
+                ['2nd', t('settings.edition.2nd', { a: term('modality', '2nd'), b: term('polarized', '2nd') })],
+              ]} />
+            <Select id="reading" label={t('settings.reading')} value={local.readingDirection}
+              hint={t('settings.readingHint', { given: term('Given', local.edition), new: term('New', local.edition), cite: cite('polarized:given_new', local.edition) })}
               onChange={(v) => set('readingDirection', v as AppSettings['readingDirection'])}
-              options={[['ltr', 'Left → right'], ['rtl', 'Right → left (Arabic, Hebrew)']]} />
-            <Select label="Coding orientation" hint={`The standard ${term('modality', local.edition)} is judged by`} value={local.codingOrientation}
+              options={[['ltr', t('setting.reading.ltr')], ['rtl', t('settings.reading.rtlLong')]]} />
+            <Select id="orientation" label={t('settings.orientation')} hint={t('settings.orientationHint', { modality: term('modality', local.edition) })} value={local.codingOrientation}
               onChange={(v) => set('codingOrientation', v as AppSettings['codingOrientation'])}
-              options={Object.entries(ORIENTATION_LABEL)} />
-            <Select label="Grid" value={local.gridSize} onChange={(v) => set('gridSize', v as AppSettings['gridSize'])}
-              options={Object.entries(GRID_LABEL)} />
-            <Select label="Saliency" value={local.saliencyMethod}
+              options={(['naturalistic', 'sensory', 'technological', 'abstract'] as const).map((o) => [o, orientationLabel(o)])} />
+            <Select id="grid" label={t('settings.grid')} value={local.gridSize} onChange={(v) => set('gridSize', v as AppSettings['gridSize'])}
+              options={(['3x3', '2x2'] as const).map((g) => [g, gridLabel(g)])} />
+            <Select id="saliency" label={t('settings.saliency')} value={local.saliencyMethod}
               onChange={(v) => set('saliencyMethod', v as AppSettings['saliencyMethod'])}
-              options={Object.entries({ ...SALIENCY_LABEL, learned: 'Learned (UNISAL eye-tracking, optional model)' })} />
+              options={[['spectral', saliencyLabel('spectral')], ['itti', saliencyLabel('itti')], ['learned', t('settings.saliency.learnedLong')]]} />
           </div>
-          <p className="m-0 text-fg-3 text-[12px]">Changing these updates the open image; other images are updated when you open them.</p>
+          <p className="m-0 text-fg-3 text-[12px]">{t('settings.updatesNote')}</p>
         </section>
 
         <section className="flex flex-col gap-3">
-          <h3 className="eyebrow m-0">Interpretation</h3>
-          <Select label="Engine" value={local.interpretationLLM}
+          <h3 className="eyebrow m-0">{t('settings.interpretation')}</h3>
+          <Select id="engine" label={t('settings.engine')} value={local.interpretationLLM}
             onChange={(v) => set('interpretationLLM', v as InterpretationEngine)}
-            options={ENGINES.map((e) => [e.value, e.label])} />
-          <p className="m-0 text-fg-3 text-[12px]">
-            Cloud engines send the extracted features and the image to the provider. Keys are kept on this
-            computer{isTauri ? ', in the system keychain,' : ''} and sent only to the analysis engine running here.
-          </p>
+            options={ENGINES.map((e) => [e, t(`settings.engine.${e}` as const)])} />
+          <p className="m-0 text-fg-3 text-[12px]">{t(isTauri ? 'settings.cloudNoteDesktop' : 'settings.cloudNote')}</p>
           <div className="grid grid-cols-2 gap-3">
             {KEYS.map(({ k, label, url }) => (
               <div key={k} className="flex flex-col gap-1">
                 <div className="flex justify-between">
                   <label htmlFor={`key-${k}`} className="text-fg-2">{label}</label>
-                  <a href={url} target="_blank" rel="noreferrer" className="text-[12px] text-fg-3 hover:text-fg underline">get a key</a>
+                  <a href={url} target="_blank" rel="noreferrer" className="text-[12px] text-fg-3 hover:text-fg underline">{t('settings.getKey')}</a>
                 </div>
                 <input id={`key-${k}`} type="password" autoComplete="off" className="field" value={local.apiKeys[k]}
                   onChange={(e) => setLocal({ ...local, apiKeys: { ...local.apiKeys, [k]: e.target.value } })} />
@@ -115,17 +113,17 @@ export function SettingsDialog() {
         {error && <p role="alert" className="m-0 text-bad">{error}</p>}
       </div>
       <div className="flex justify-end gap-2 px-5 py-4 border-t border-ink-600">
-        <button className="btn" onClick={() => setOpen(false)}>Cancel</button>
-        <button className="btn-primary" onClick={save}>Save</button>
+        <button className="btn" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
+        <button className="btn-primary" onClick={save}>{t('common.save')}</button>
       </div>
     </dialog>
   )
 }
 
-function Select({ label, hint, value, onChange, options }: {
-  label: string; hint?: string; value: string; onChange: (v: string) => void; options: string[][]
+function Select({ id: name, label, hint, value, onChange, options }: {
+  id: string; label: string; hint?: string; value: string; onChange: (v: string) => void; options: string[][]
 }) {
-  const id = `sel-${label.replace(/\W/g, '')}`
+  const id = `sel-${name}`
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-fg-2">{label}</label>
