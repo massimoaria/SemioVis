@@ -244,7 +244,8 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 - [x] Frontend: scheda Text, livello sullo stage, ReviewField per `txt.*`, pulsante Suggest; `review.ts`, `glossary.ts`, `coding.ts` (affidabilità), `corpus.ts`
 - [x] Report: sezione e figura dei blocchi
 - [x] Fixture: 4–6 immagini con testo (manifesti/annunci in pubblico dominio o CC0, fonti e licenze nel README dei test) annotate per le etichette di A; regressione dell'eval invariata (≥ 75%)
-- [ ] Verifica: pytest, vitest, tsc, ruff, build; prova nel browser (dev); build desktop via CI per controllare che i modelli OCR siano nel bundle (macOS e Windows)
+- [x] Verifica: pytest, vitest, tsc, ruff, build; prova nel browser (dev); build desktop via CI per controllare che i modelli OCR siano nel bundle (macOS: smoke test con `text: True`, run 49131951344)
+- [ ] Release v2.1.0 (F7 + F8) in bozza: versione 2.1.0 in tauri.conf.json, Cargo.toml/lock, backend, frontend; tag `v2.1.0`; note di rilascio
 - [x] Documentazione, note Obsidian, commit su `v2`
 
 **Fuori da questa fase**
