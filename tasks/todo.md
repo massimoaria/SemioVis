@@ -347,13 +347,13 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 **Terminologia di Kress & van Leeuwen (il punto delicato).**
 - [x] Un lessico per lingua (`docs/i18n/terminology.md`): ogni termine con la resa proposta e la fonte, se esiste una traduzione accademica in uso. Dove non c'è una resa consolidata lo dico, non la invento come se lo fosse.
 - [x] Nell'interfaccia il termine tradotto, con l'originale inglese nel glossario e nel suggerimento al passaggio del mouse (es. *Ideale–Reale* → "Ideal–Real").
-- [ ] Revisione: l'italiano lo rivedi tu; francese e spagnolo hanno bisogno di un revisore madrelingua del settore prima della release.
+- [ ] Revisione (proprietario): l'italiano lo rivedi tu; francese e spagnolo hanno bisogno di un revisore madrelingua del settore prima della release.
 
 **Manuale (deciso: si traduce).**
 - [x] `docs/manual/<lang>/` con gli stessi file e gli stessi ancoraggi (`{#id}`) dell'inglese, così i pulsanti ? funzionano in ogni lingua; un test verifica che ogni lingua abbia tutte le sezioni.
 - [x] Il glossario generato (`19-glossary.md`) esce in ogni lingua dal glossario tradotto.
-- [ ] Schermate con l'interfaccia nella lingua del manuale (22 per lingua), con lo stesso progetto di esempio.
-- [ ] Un PDF per lingua (`SemioVis_Manual_<versione>_<lang>.pdf`), allegati alla release.
+- [x] Schermate con l'interfaccia nella lingua del manuale (22 per lingua), con lo stesso progetto di esempio.
+- [x] Un PDF per lingua (`SemioVis_Manual_<versione>_<lang>.pdf`), allegati alla release.
 
 **Controlli.**
 - [x] Test: stesse chiavi e stessi segnaposto in tutte le lingue; nessun testo inglese rimasto nei componenti (controllo sui testi JSX).
@@ -362,14 +362,14 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 
 **Ordine.** 1) infrastruttura + lessico + italiano su tutta l'interfaccia; 2) backend in italiano (testo a regole, report); 3) francese e spagnolo; 4) manuale nelle tre lingue con schermate e PDF. Esce in una 2.3.0.
 
-**Risultati (fin qui, ramo `i18n`).** Commit 0919bb4, 8772933, c3eddc5, f804da2, 85399ff.
-- Interfaccia: 6 cataloghi (≈700 chiavi per lingua), 132 termini del libro + 80 classi COCO; il cambio di lingua riscrive le interpretazioni senza rianalizzare.
-- Backend: testo a regole, report (PDF/DOCX/HTML) e figure in quattro lingue; inglese identico byte per byte (1.760 testi confrontati); figure dei report con un font che ha gli accenti (Bitstream Vera, incluso in reportlab).
-- Manuale: 18 capitoli × 3 lingue (≈35.000 parole per lingua), stessi id delle sezioni (test), glossario generato per lingua; `build_pdf.sh <lang>`.
-- Spagnolo uniformato al "tú"; suffisso dei vettori disegnati senza accordo di genere ("disegnato da te").
-- Controlli: pytest 220, vitest 73, eval 81%, ruff, tsc, build.
-- Da fare: schermate tradotte (in corso), tre PDF, verifica larghezze nel browser, revisioni madrelingua (proprietario), 2.3.0 su richiesta.
-- Decisioni aperte: lessico italiano (Reagente, Meta, incorniciatura, aumento); "Sguardo"/"Mirada" come nome dello strumento e del campo; nomi delle varianti Qwen solo in inglese (backend).
+**Risultati (ramo `i18n`, 13/12/2026).** Commit da 0919bb4 a cee5e08.
+- Interfaccia: 6 cataloghi, ≈700 chiavi per lingua; il cambio di lingua riscrive le interpretazioni senza rianalizzare.
+- **Termini metodologici in inglese in tutte le lingue** (decisione del proprietario dopo la prima versione tradotta): `bookTerm()`/`term()` restituiscono l'inglese; tradotti solo direzioni di lettura e nomi degli oggetti. I prompt chiedono ai modelli di tenere i termini in inglese.
+- Backend: testo a regole, report e figure in quattro lingue; inglese identico byte per byte (914 testi); font delle figure con gli accenti.
+- Manuale: 18 capitoli × 3 lingue, stessi id (test), glossario generato, 22 schermate per lingua (256 colori, ≈4,6 MB per lingua), PDF da 85–86 pagine (`build_pdf.sh <lang>`).
+- Controlli: pytest 226, vitest 73, eval 81%, ruff, tsc, build; verifica nel browser in italiano e spagnolo.
+- Da decidere: plurali dei termini inglesi ("9 participants" o "9 participant"); titoli misti nei report ("Analisi representational"); "Linee di cornice" e "Azione" restano tradotti.
+- Prima della release: revisioni madrelingua, merge in `v2`, versione 2.3.0 (su richiesta).
 
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
