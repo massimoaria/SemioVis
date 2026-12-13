@@ -92,7 +92,8 @@ cannot notice anything the labels miss.
 Local and cloud models receive the same request: the measured features of
 the metafunction as structured data, the text you wrote in **Context for the
 interpreter** (see [Context](#context)), a note on which edition's terms to
-use, and instructions to write about 150 to 200 words of academic English,
+use, and instructions to write about 150 to 200 words of academic prose in the
+interface language (see [Language](#language)),
 treating the features as cues that may be wrong. The analysis request also
 includes the image.
 

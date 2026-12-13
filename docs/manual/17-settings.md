@@ -2,7 +2,8 @@
 
 Open the Settings dialog with the **Settings** icon at the bottom of the
 rail, or with **Change…** under **Analysis settings** in the Layers panel.
-The dialog has two groups, **Analysis** and **Interpretation**. Changes take
+The dialog has two groups, **Analysis** and **Interpretation**; the
+first also holds the interface **Language**. Changes take
 effect when you click **Save**; **Cancel** or the cross closes the dialog
 without saving.
 
@@ -33,6 +34,18 @@ images are updated when you open them.*
 
 Project files record these five settings, and opening a project adopts them
 (see [Opening a project](#open-project)).
+
+### Language {#language}
+
+**Language**, at the top of the group, sets the language of the interface,
+the interpretation texts and the reports: English, Italiano, Français or
+Español. On first launch SemioVis follows the system language. It is not one
+of the five settings above: it does not change any label, so results are not
+analysed again. Interpretation texts written in another language are
+rewritten in the new one when you open their image. Book terms appear
+translated, with the English original in the glossary and in the tooltips;
+CSV and JSON exports and project files keep the English codes, so files from
+analysts working in different languages can be compared.
 
 ### Edition {#edition}
 
