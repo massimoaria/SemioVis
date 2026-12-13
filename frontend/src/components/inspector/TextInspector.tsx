@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useStore, type ImageEntry } from '../../store/analysisStore'
 import { useBook } from '../../lib/glossary'
 import {
-  TXT_BARTHES, TXT_FRAMING, TXT_GIVEN_NEW, TXT_IDEAL_REAL, TXT_LOGIC, TXT_SALIENCE, TXT_STATUS, type Option,
+  TXT_BARTHES, TXT_FRAMING, txtGivenNew, TXT_IDEAL_REAL, TXT_LOGIC, TXT_SALIENCE, TXT_STATUS, type Option,
 } from '../../lib/review'
 import { errorText, suggestRelations, textEngines, type RelationSuggestion } from '../../lib/runner'
 import type { CompositionalResult } from '../../types/analysis'
@@ -25,6 +25,8 @@ export function TextInspector({ entry }: { entry: ImageEntry }) {
   const comp = entry.runs.compositional.result as CompositionalResult
   const v = comp.verbal_text
   const book = useBook()
+  // Direction the result was computed with (third part of the run key).
+  const rtl = entry.runs.compositional.key?.split('|')[2] === 'rtl'
 
   if (!v) return <div className="card text-fg-2">Run the analysis again to look for verbal text in this image.</div>
   if (!v.available) {
@@ -72,7 +74,7 @@ export function TextInspector({ entry }: { entry: ImageEntry }) {
           auto={v.ideal_real ?? 'none'} options={TXT_IDEAL_REAL} />
         <ReviewField entry={entry} field="txt.given_new"
           label={`Given–New${book.ed === '2nd' ? book.cite('verbal_given_new') : ' (2nd ed. p. 183)'}`}
-          auto={v.given_new ?? 'none'} options={TXT_GIVEN_NEW} />
+          auto={v.given_new ?? 'none'} options={txtGivenNew(rtl)} />
         <ReviewField entry={entry} field="txt.framing" label={`Framing between text and picture${book.cite('verbal_framing')}`}
           auto={v.framing ?? 'separated'} options={TXT_FRAMING} />
         <ReviewField entry={entry} field="txt.salience" label={`Most salient element${book.cite('verbal_salience')}`}

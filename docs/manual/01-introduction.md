@@ -57,7 +57,6 @@ The differences that matter in practice:
 | modality | validity |
 | polarized composition | oppositional composition |
 | verbal process | speech process |
-| (no event process) | event process: a vector reaches a Goal but no Actor is shown (3rd ed. p. 60) |
 | circular is a type of centred composition (2nd ed. p. 209) | circular is only a shape of the reading path (3rd ed. p. 215) |
 
 Results computed under one edition are marked as outdated when you switch to

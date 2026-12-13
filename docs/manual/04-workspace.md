@@ -118,10 +118,11 @@ The **Analysis settings** block in the Layers panel shows the settings that
 the current results depend on:
 
 - **Reading**: *Left → right* or *Right → left*;
-- **Coding**: the coding orientation (naturalistic, sensory, technological,
-  abstract);
+- **Coding**: the coding orientation (Naturalistic, Sensory, Technological,
+  Abstract);
 - **Grid**: 3 × 3 or 2 × 2;
-- **Saliency**: the saliency method (spectral, itti or learned).
+- **Saliency**: the saliency method (Spectral residual, Itti–Koch or
+  Learned (UNISAL)).
 
 **Change…** opens the Settings dialog. The edition of the book is not listed
 here; it is in the same dialog. What each setting does is described in

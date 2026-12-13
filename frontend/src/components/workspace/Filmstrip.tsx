@@ -15,6 +15,8 @@ export function Filmstrip() {
   const input = useRef<HTMLInputElement>(null)
   const folder = useRef<HTMLInputElement>(null)
   const { upload, busy, errors, clearErrors } = useUpload()
+  const notes = useStore((s) => s.projectNotes)
+  const setNotes = useStore((s) => s.setProjectNotes)
 
   return (
     <div aria-label="Images in this session" className="flex gap-2.5 overflow-x-auto pb-1 shrink-0">
@@ -61,6 +63,12 @@ export function Filmstrip() {
         <FolderPlus className="w-5 h-5" />
       </button>
       <FolderInput ref={folder} onFiles={(f) => upload(f, true)} />
+      {notes.length > 0 && (
+        <div role="status" className="shrink-0 self-center max-w-sm text-[12px] text-fg-2 flex items-start gap-1.5">
+          <span>{notes.join(' · ')}</span>
+          <button aria-label="Dismiss" onClick={() => setNotes([])} className="text-fg-3 hover:text-fg"><X className="w-3.5 h-3.5" /></button>
+        </div>
+      )}
       {errors.length > 0 && (
         <div role="alert" className="shrink-0 self-center max-w-xs text-[12px] text-bad flex items-start gap-1.5">
           <span>{errors.join(' · ')}</span>

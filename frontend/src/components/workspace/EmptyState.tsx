@@ -43,7 +43,7 @@ export function EmptyState({ dragging }: { dragging: boolean }) {
             <FolderOpen className="w-4 h-4" /> A whole folder
           </button>
           <ProjectButtons save={false} />
-          <span className="text-fg-3">JPEG, PNG, WebP or TIFF · analysed on this computer, nothing is sent online</span>
+          <span className="text-fg-3">JPEG, PNG, WebP, TIFF or BMP · analysed on this computer, nothing is sent online</span>
         </div>
         {errors.length > 0 && <div role="alert" className="text-bad">{errors.join(' · ')}</div>}
         <FolderInput ref={folder} onFiles={(f) => upload(f, true)} />

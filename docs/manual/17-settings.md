@@ -16,9 +16,7 @@ separately, in the system credential store (see [API keys](#api-keys)).
 These five settings change the results. Each result remembers the settings
 it was computed with. When you save a change:
 
-- the image on screen is analysed again, except after a change of edition,
-  which marks its results as outdated (*Settings changed since this
-  analysis.*, with an **Update** button in the Inspector);
+- the image on screen is analysed again;
 - the other images are brought up to date when you open them.
 
 Your confirmations and changes are kept and applied to the new results.
@@ -49,8 +47,7 @@ The edition changes:
   *validity* for modality, *oppositional* for polarized, *speech* for the
   verbal process;
 - the page references given next to labels and in reports;
-- a few rules: the 3rd edition has the *event* process (a Goal with no
-  Actor; 3rd ed. p. 60), and no longer counts *circular* as a type of
+- one rule: the 3rd edition no longer counts *circular* as a type of
   composition, only as a shape of the reading path (3rd ed. p. 215). The
   colour feature *luminosity* is discussed in the 3rd edition only.
 
@@ -104,8 +101,9 @@ salience, information value by zone and the reading path.
   and orientation.
 - **Learned (UNISAL eye-tracking)**: a neural network trained on
   eye-tracking data. It is an optional model: when it is not included in
-  your installation, SemioVis uses spectral residual instead. **Models**
-  shows whether *Learned saliency (optional)* is loaded.
+  your installation, SemioVis uses spectral residual instead and the
+  **Compositional** tab says so. **Models** shows whether *Learned saliency
+  (optional)* is loaded.
 
 ## Interpretation {#settings-interpretation}
 

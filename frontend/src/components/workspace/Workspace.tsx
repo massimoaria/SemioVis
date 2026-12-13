@@ -17,7 +17,7 @@ export function Workspace() {
   useEffect(() => {
     if (entry) runMissing(entry.meta.image_id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entry?.meta.image_id, settings.codingOrientation, settings.saliencyMethod, settings.gridSize, settings.readingDirection])
+  }, [entry?.meta.image_id, settings.edition, settings.codingOrientation, settings.saliencyMethod, settings.gridSize, settings.readingDirection])
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault()

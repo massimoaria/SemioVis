@@ -7,6 +7,7 @@ import { isTauri } from '../../api/client'
 import type { AppSettings, InterpretationEngine } from '../../types/analysis'
 import { cite, term } from '../../lib/glossary'
 import { HelpButton } from '../help/HelpButton'
+import { GRID_LABEL, ORIENTATION_LABEL, SALIENCY_LABEL } from '../../lib/settingsLabels'
 
 const ENGINES: { value: InterpretationEngine; label: string }[] = [
   { value: 'auto', label: 'Best available (local model, then cloud, then rules)' },
@@ -79,12 +80,12 @@ export function SettingsDialog() {
               options={[['ltr', 'Left → right'], ['rtl', 'Right → left (Arabic, Hebrew)']]} />
             <Select label="Coding orientation" hint={`The standard ${term('modality', local.edition)} is judged by`} value={local.codingOrientation}
               onChange={(v) => set('codingOrientation', v as AppSettings['codingOrientation'])}
-              options={[['naturalistic', 'Naturalistic'], ['sensory', 'Sensory'], ['technological', 'Technological'], ['abstract', 'Abstract']]} />
+              options={Object.entries(ORIENTATION_LABEL)} />
             <Select label="Grid" value={local.gridSize} onChange={(v) => set('gridSize', v as AppSettings['gridSize'])}
-              options={[['3x3', '3 × 3'], ['2x2', '2 × 2']]} />
+              options={Object.entries(GRID_LABEL)} />
             <Select label="Saliency" value={local.saliencyMethod}
               onChange={(v) => set('saliencyMethod', v as AppSettings['saliencyMethod'])}
-              options={[['spectral', 'Spectral residual'], ['itti', 'Itti–Koch'], ['learned', 'Learned (UNISAL eye-tracking)']]} />
+              options={Object.entries({ ...SALIENCY_LABEL, learned: 'Learned (UNISAL eye-tracking, optional model)' })} />
           </div>
           <p className="m-0 text-fg-3 text-[12px]">Changing these updates the open image; other images are updated when you open them.</p>
         </section>

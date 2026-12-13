@@ -30,7 +30,8 @@ export interface ImageEntry {
   /** Participants and vectors as edited by the analyst (null: automatic). */
   repEdits: RepEdits | null
   /** Interpretation rewritten after the analyst's changes, per metafunction. */
-  revised: Partial<Record<Meta, { state: 'running' | 'done' | 'error'; text: string }>>
+  /** Interpretation rewritten after the analyst's changes; engine: the one that wrote it. */
+  revised: Partial<Record<Meta, { state: 'running' | 'done' | 'error'; text: string; engine?: string }>>
 }
 
 export type View = 'analyse' | 'corpus' | 'reliability' | 'report' | 'models' | 'guide'
@@ -106,6 +107,8 @@ interface Store {
   images: Record<string, ImageEntry>
   order: string[]
   currentId: string | null
+  /** Messages from opening a project, shown in the filmstrip until dismissed. */
+  projectNotes: string[]
   tab: InspectorTab
   view: View
   settingsOpen: boolean
@@ -121,6 +124,7 @@ interface Store {
   restore: (id: string, saved: Pick<ImageEntry, 'runs' | 'overrides' | 'confirmed' | 'repEdits' | 'revised'>) => void
   setDescription: (id: string, text: string) => void
   select: (id: string) => void
+  setProjectNotes: (notes: string[]) => void
   setRun: <M extends Meta>(id: string, meta: M, patch: Partial<ImageEntry['runs'][M]>) => void
   setOverride: (id: string, field: string, value: string | null) => void
   confirm: (id: string, field: string) => void
@@ -140,6 +144,7 @@ export const useStore = create<Store>((set) => ({
   images: {},
   order: [],
   currentId: null,
+  projectNotes: [],
   tab: 'representational',
   view: 'analyse',
   settingsOpen: false,
@@ -186,6 +191,7 @@ export const useStore = create<Store>((set) => ({
     }),
 
   select: (id) => set({ currentId: id, hover: null, tool: 'look' }),
+  setProjectNotes: (projectNotes) => set({ projectNotes }),
 
   setRun: (id, meta, patch) =>
     set((s) => {

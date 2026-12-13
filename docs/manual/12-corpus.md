@@ -19,7 +19,7 @@ There are three ways to add images:
   message, for example *3 other files in the folder skipped*.
 - Drag files onto the **Analyse** view.
 
-Accepted formats are JPEG, PNG, WebP and TIFF (BMP is also read). The format
+Accepted formats are JPEG, PNG, WebP, TIFF and BMP. The format
 is recognised from the content of the file, not from its extension. A file
 is refused if it is larger than 50 MB or 100 megapixels; the reason is shown
 next to the filmstrip.
@@ -39,7 +39,7 @@ How the analyses start depends on how you added the images:
 ## The corpus table {#corpus-table}
 
 Open **Corpus** in the rail. The heading counts the images in the session
-and how many are not fully analysed. The labels in the table include your
+and how many are not analysed or out of date. The labels in the table include your
 changes.
 
 ![The Corpus view with eight images, two of them ticked and compared side by side.](img/12-corpus.png)
@@ -79,13 +79,9 @@ the number of rows it will write, for example **Export CSV (7)**.
 
 **Analyse all** runs, two images at a time, every analysis that has not run
 yet, has failed, or was computed with settings that have since changed. The
-button is available while at least one image of the session is not fully
-analysed.
-
-> **Note.** When every image has all three results, **Analyse all** is
-> greyed out even if some results are outdated after a change of settings.
-> Outdated results are updated when you open the image: click its row, or
-> its thumbnail in the filmstrip.
+button is available while at least one image of the session has such an
+analysis. Opening an image (its row, or its thumbnail in the filmstrip) also
+brings its outdated results up to date.
 
 ## Comparing two images {#compare}
 
@@ -128,7 +124,7 @@ image, in **Analyse**, saves the image on screen with its visible overlays
   records the edition.
 - Labels include your review: a changed label is exported with your value.
 - An empty cell means the value is not available, for example because an
-  analysis has not run or no face was found.
+  analysis has not run. **Contact** is *offer* when no face was found.
 - Most scores and all coordinates are rounded to three decimals; the colour
   features are written unrounded. Coordinates are normalised to the range
   0–1, from the top left corner.

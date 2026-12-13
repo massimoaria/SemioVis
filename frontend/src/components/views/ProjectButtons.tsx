@@ -30,9 +30,10 @@ export function ProjectButtons({ save = true }: { save?: boolean }) {
 
   const doOpen = async (file: File | undefined) => {
     if (!file) return
-    setBusy('open'); setNotes([])
+    setBusy('open'); setNotes([]); useStore.getState().setProjectNotes([])
     try {
-      setNotes(await openProject(parseProject(await file.text())))
+      // Shown by the filmstrip: this view is left for Analyse.
+      useStore.getState().setProjectNotes(await openProject(parseProject(await file.text())))
       setView('analyse')
     } catch (e) {
       setNotes([e instanceof Error ? e.message : errorText(e)])

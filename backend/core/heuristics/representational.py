@@ -185,7 +185,7 @@ def classify(vectors: list[dict], participants: list[dict]) -> dict:
     Actor to Goal (p.63-64); reactional if an eyeline links a Reacter to a
     Phenomenon (p.67); non-transactional if participants emit action vectors
     that reach nothing (p.63); an event if an action vector reaches a Goal
-    but comes from no participant (3rd ed.). Otherwise conceptual (Ch. 3).
+    but comes from no participant (2nd ed. p. 64; 3rd ed. p. 60). Otherwise conceptual (Ch. 3).
     """
     roles: list[set[str]] = [set() for _ in participants]
     linked = [v for v in vectors if v.get("to_participant") is not None]

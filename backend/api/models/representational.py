@@ -54,3 +54,4 @@ class RepresentationalResult(BaseModel):
     vector_count: int
     dominant_direction: str
     interpretation: str
+    interpretation_engine: str = "rules"  # local_llm, a cloud provider, or rules

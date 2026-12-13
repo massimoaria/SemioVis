@@ -10,7 +10,7 @@ photograph: more of the analysis will have something to show.
 1. Start SemioVis. When the engine is ready, the **Analyse** view shows
    **Read an image**, with a short description of the three metafunctions.
 2. Click **Choose images** and select one file, or drag the file onto the
-   window. JPEG, PNG, WebP and TIFF files are accepted.
+   window. JPEG, PNG, WebP, TIFF and BMP files are accepted.
 3. The image appears in the centre, with the **Layers** panel on the left
    and the **Inspector** on the right. Its file name is shown in the header.
 

@@ -18,7 +18,7 @@ The categories SemioVis uses, with a one-line definition and the pages of *Readi
 
 **Conversion (narrative).** A participant is Goal of one action and Actor of the next, a relay. 2nd ed. pp. 68–70; 3rd ed. pp. 64–65.
 
-**Event (narrative).** A vector reaches a Goal but no Actor is shown: something happens, nobody is seen doing it. 2nd ed. —; 3rd ed. p. 60.
+**Event (narrative).** A vector reaches a Goal but no Actor is shown: something happens, nobody is seen doing it. 2nd ed. p. 64; 3rd ed. p. 60.
 
 **Classificational (conceptual).** Participants shown as members of one class, often evenly spaced and alike. 2nd ed. p. 79; 3rd ed. pp. 76–80.
 

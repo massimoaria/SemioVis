@@ -54,3 +54,4 @@ class InteractiveResult(BaseModel):
     main_shot_type: Optional[str] = None
     main_social_distance: Optional[str] = None
     interpretation: str
+    interpretation_engine: str = "rules"  # local_llm, a cloud provider, or rules

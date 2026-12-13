@@ -302,6 +302,25 @@ Sguardo per volto (`int.face.<id>.gaze`): unità secondaria immagine×volto, con
 - `docs/user-guide.md` ora rimanda al manuale; README e CLAUDE.md aggiornati.
 - Incongruenze emerse scrivendo il manuale (da proporre come correzioni): Analyse all disattivato con soli risultati non aggiornati; la nota del motore nomina il motore configurato anche quando si è ripiegato sulle regole; UNISAL mancante ripiega in silenzio; il pannello Layers mostra codici grezzi della salienza; aprire due volte lo stesso progetto duplica le immagini; Event narrative offerto anche nella 2ª ed.; le etichette Given–New in RTL mantengono "(left)/(right)"; Reliability conta contact come mancante senza volti mentre il CSV dice offer; "spiral" mai assegnato; il 4B consigliato da 15 GB (l'etichetta dice 16); la sezione 5 del report non viene mai riempita; cambiare edizione non aggiorna da sola l'immagine aperta; BMP accettato dal backend ma non elencato nell'interfaccia.
 
+### F9b — Correzioni emerse dal manuale (per la 2.2.0) — approvate il 13/12/2026
+
+- [x] 1. **Analyse all** conta anche i risultati non aggiornati (non solo quelli mancanti)
+- [x] 2. **Motore dell'interpretazione**: il backend restituisce `interpretation_engine` (motore che ha davvero scritto il testo, anche per `/api/interpret`); la scheda Interpretation lo dichiara e dice quando il motore scelto non ha risposto
+- [x] 3. **Salienza appresa** mancante: il backend restituisce il metodo usato (`saliency_method`); la scheda Compositional avvisa se differisce da quello scelto
+- [x] 4. Nomi leggibili: salienza e orientamento nel pannello Layers, impostazioni nel messaggio di apertura progetto
+- [x] 5. Aprire un progetto salta le immagini già nella sessione (stesso contenuto, SHA-256) e lo dice
+- [x] 6. **Event** esiste in entrambe le edizioni (2ª ed. p. 64, 3ª ed. p. 60): glossario, docstring, theory.md, manuale, CLAUDE.md
+- [x] 7. Given–New tra testo e immagine: etichette secondo la direzione di lettura (UI); senza "sinistra/destra" fisse in report e testo a regole
+- [x] 8. Affidabilità: contatto senza volti = offer (come nel CSV)
+- [x] 9. Percorso "spiral": dichiarato come solo dell'analista nell'opzione
+- [x] 10. Memoria in GiB (come la indica il produttore); 4B consigliato da 16 GB (soglia 15 per la memoria riservata), etichetta coerente
+- [x] 11. Report: tolta la sezione 5 "Integrated Semiotic Interpretation", mai riempita
+- [x] 12. Cambiare edizione aggiorna subito l'immagine aperta
+- [x] 13. BMP elencato tra i formati nell'interfaccia
+- [x] Manuale aggiornato dove cambia il comportamento; test; pytest, eval, ruff, tsc, vitest, build; prova nel browser; commit su `v2`
+
+**Risultati.** Tutte e 13 fatte. Il punto 6 era un errore della documentazione, non del codice: la 2ª ed. definisce gli Events a p. 64. Il punto 10: la memoria era in GB decimali (un Mac da 48 GB risultava "51,5 GB"), ora in GiB. Trovato e corretto in più: i messaggi dell'apertura progetto (impostazioni adottate, immagini saltate) sparivano subito perché la vista passava ad Analyse; ora li mostra la filmstrip finché non si chiudono. Rifatta la schermata della scheda Interpretation. Verifiche: pytest 184, eval 58/72 = 81%, ruff, tsc, vitest 62, build, PDF; prova nel browser (progetto aperto due volte, cambio di edizione, Analyse all, nota del motore, Layers).
+
 ## Interfaccia "Darkroom" (mockup: https://claude.ai/artifact/QWiczzjMKSxihFatj22ygf)
 - Workspace a 3 colonne: livelli | immagine con overlay a piena risoluzione + filmstrip corpus | ispettore per metafunzione
 - Colori fissi: ambra = rappresentazionale, azzurro = interattiva, viola = compositiva (livelli, chip, report)

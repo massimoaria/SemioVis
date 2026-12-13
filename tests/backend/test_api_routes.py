@@ -216,6 +216,16 @@ class TestCompositional:
         assert data["centred_subtype"] == expected
         assert data["dominant_structure"] == expected
 
+    def test_saliency_method_used_is_reported(self, uploaded_image):
+        """Without the learned model the spectral residual is used, and the result says so."""
+        data = client.post("/api/analyse/compositional",
+                           json={"image_id": uploaded_image, "saliency_method": "itti"}).json()
+        assert data["saliency_method"] == "itti"
+        data = client.post("/api/analyse/compositional",
+                           json={"image_id": uploaded_image, "saliency_method": "learned"}).json()
+        has_unisal = getattr(getattr(app.state, "local_models", None), "_saliency", None) is not None
+        assert data["saliency_method"] == ("learned" if has_unisal else "spectral")
+
     def test_compositional_2x2_grid(self, uploaded_image):
         resp = client.post(
             "/api/analyse/compositional",
@@ -423,7 +433,6 @@ class TestReportEscaping:
             "interpretation": "A < B & C <script>alert(1)</script>",
             "participants": [{"label": "<b>x</b> & y", "confidence": 0.5}],
         },
-        "full_interpretation": "Tom & Jerry <i>unclosed",
     }
 
     def test_pdf_survives_markup_characters(self, uploaded_image):
@@ -452,6 +461,7 @@ def test_interpret_uses_corrected_data():
     })
     assert r.status_code == 200
     assert "analytical" in r.json()["interpretation"].lower()
+    assert r.json()["engine"] == "rules"
 
 
 def test_settings_sets_interpretation_engine(monkeypatch):

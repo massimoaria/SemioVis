@@ -88,7 +88,8 @@ function codesOf(e: Reviewable): Codes {
   const rel = (k: string) => e.overrides[k] || null
   return {
     'rep.structure': rep ? repStructure(rep) : null,
-    'int.contact': int ? contactOf(int.faces) : null,
+    // No face looks at the viewer: an offer (2nd ed. p. 119; 3rd ed. p. 118), as in the corpus CSV.
+    'int.contact': int ? (contactOf(int.faces) ?? 'offer') : null,
     'int.distance': int?.main_social_distance ?? null,
     'int.vertical': int?.vertical_angle ?? null,
     'int.horizontal': int?.horizontal_angle ?? null,

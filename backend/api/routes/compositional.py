@@ -200,13 +200,17 @@ def _compute(req: "CompositionalRequest", models) -> dict:
     n_rows, n_cols = _parse_grid_size(req.grid_size)
 
     # 1. Compute saliency map
+    # The learned model is optional: without it the spectral residual is used,
+    # and the method actually used is returned so the interface can say so.
     saliency_map = None
+    saliency_used = req.saliency_method
     if req.saliency_method == "learned" and models is not None:
         saliency_map = models.predict_saliency(img_rgb)
     if saliency_map is None and req.saliency_method == "itti":
         saliency_map = vision.compute_saliency_itti(img_rgb)
     if saliency_map is None:
         saliency_map = vision.compute_saliency_spectral(img_rgb)
+        saliency_used = "spectral"
 
     # 2. Compute spatial zones
     raw_zones = vision.compute_spatial_zones(saliency_map, img_rgb, n_cols, n_rows)
@@ -283,6 +287,7 @@ def _compute(req: "CompositionalRequest", models) -> dict:
         "reading_path_data": reading_path_data,
         "dominant": dominant,
         "saliency_list": saliency_list,
+        "saliency_method": saliency_used,
         "colour_profile": hcol.colour_profile(img_rgb),
         "materiality": hmat.classify_technology(img_rgb, _original_path(req.image_id)),
         "verbal_text": hv.analyse_verbal(
@@ -327,7 +332,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
     saliency_list = c["saliency_list"]
 
     # 11. Generate interpretation
-    from core.interpretation import generate_interpretation
+    from core.interpretation import interpret_with_engine
 
     interpretation_data = {
         "composition_type": composition_type,
@@ -352,7 +357,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
         ],
     }
 
-    interpretation = await generate_interpretation(
+    interpretation, engine = await interpret_with_engine(
         "compositional", interpretation_data, c["img_b64"],
         image_description=req.image_description,
     )
@@ -397,6 +402,7 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
         triptych_orientation=triptych_orientation,
         zones=zones_out,
         saliency_map=saliency_list,
+        saliency_method=c["saliency_method"],
         color_palette=palette_out,
         framing=FramingAnalysis(**framing_data),
         reading_path=ReadingPath(**reading_path_data),
@@ -405,4 +411,5 @@ async def analyse_compositional(req: CompositionalRequest, request: Request):
         materiality=c["materiality"],
         verbal_text=c["verbal_text"],
         interpretation=interpretation,
+        interpretation_engine=engine,
     )

@@ -47,11 +47,13 @@ whole session.
 When the project was saved with different analysis settings, SemioVis adopts
 the project's settings so that its results stay current, and says so in a
 short message, for example *Analysis settings taken from the project:
-edition, gridSize*. These become your settings for the rest of the session
+edition: 2nd edition, grid: 2 × 2*. These become your settings for the rest of the session
 and beyond: check them in **Settings** before analysing new images.
 
 > **Note.** Opening a project adds to the session; it does not replace it.
-> Opening the same project twice adds its images twice. To work on a project
+> An image that is already in the session (the same file) is not added
+> again: it stays as it is, with your current review, and the message lists
+> it under *Already in this session, not added again*. To work on a project
 > alone, open it right after starting SemioVis, or remove the other images
 > from the filmstrip first.
 

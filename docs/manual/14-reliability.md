@@ -88,8 +88,11 @@ Values are the stored codes (for example *narrative:transactional*), the
 same in both editions, so coders who used different editions can still be
 compared on the same categories.
 
-Some fields are missing for some images: contact needs at least one detected
-face; the four text-and-picture labels need text in the image.
+Some fields are missing for some images: the four text-and-picture labels
+need text in the image. An image where no face was found is coded *offer*,
+as in the corpus CSV: no one looks at the viewer (2nd ed. p. 119; 3rd ed.
+p. 118). Since there is no gaze to review, that contact counts only when
+**Also count labels the analyst did not review** is ticked.
 
 **Reviewed labels only.** By default an analyst's label counts only if they
 confirmed or changed it: a field left untouched is not a judgement, and

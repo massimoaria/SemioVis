@@ -69,7 +69,7 @@ winning:
 | Bidirectional | Two participants linked by vectors in both directions | 2nd ed. p. 66; 3rd ed. pp. 61–62 |
 | Transactional | An action vector from an Actor reaches a Goal | 2nd ed. pp. 64–66; 3rd ed. pp. 60–61 |
 | Reactional | An eyeline from a Reacter reaches a Phenomenon | 2nd ed. p. 67; 3rd ed. pp. 62–63 |
-| Event | An action vector reaches a Goal but comes from no participant | 3rd ed. p. 60 |
+| Event | An action vector reaches a Goal but comes from no participant | 2nd ed. p. 64; 3rd ed. p. 60 |
 | Non-transactional | Participants emit arms or eyelines that reach nobody | 2nd ed. p. 63; 3rd ed. p. 59 |
 
 **Conceptual structures** are used when no process vector exists, checked in
@@ -168,8 +168,5 @@ Roles you set by hand are kept when the structure is recomputed.
 - **Group portraits.** Five or more people of similar size are taken as
   classificational even when they interact. Look at the vectors before
   confirming.
-- **Event in the 2nd edition.** The rules can assign *event* whichever edition
-  is selected; it is a 3rd-edition category (3rd ed. p. 60). If you work with
-  the 2nd edition, change it to the label you prefer.
 - **Balloons and captions.** Speech and thought balloons are not recognised.
   Set the mental or verbal/speech process yourself.

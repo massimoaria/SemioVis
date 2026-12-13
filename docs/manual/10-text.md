@@ -66,11 +66,8 @@ With the 3rd edition selected, the label still appears, with the reference
 *(2nd ed. p. 183)*.
 
 With **Reading direction** set to right to left, the Given–New label is
-mirrored: Given is on the right.
-
-> **Note.** With right-to-left reading the option labels still say "(left)"
-> and "(right)" as for left-to-right reading. Read *Picture Given, text New*
-> as "the picture is Given", whichever side that is.
+mirrored: Given is on the right, and the options say so, for example
+**Picture Given (right), text New (left)**.
 
 ## The image–text relation {#text-relation}
 

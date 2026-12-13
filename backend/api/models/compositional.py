@@ -106,6 +106,8 @@ class CompositionalResult(BaseModel):
     triptych_orientation: Optional[Literal["horizontal", "vertical"]] = None
     zones: list[SpatialZone]
     saliency_map: list[list[float]]
+    # Method actually used: "spectral" when the learned model is not installed.
+    saliency_method: Literal["spectral", "itti", "learned"] = "spectral"
     color_palette: list[ColorSwatch]
     framing: FramingAnalysis
     reading_path: ReadingPath
@@ -116,3 +118,4 @@ class CompositionalResult(BaseModel):
     materiality: Optional[Materiality] = None
     verbal_text: Optional[VerbalText] = None
     interpretation: str
+    interpretation_engine: str = "rules"  # local_llm, a cloud provider, or rules

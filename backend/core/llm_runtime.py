@@ -79,7 +79,7 @@ VARIANTS: dict[str, Variant] = {
 
 
 def total_ram_gb() -> float:
-    """Physical memory in GB (0 if unknown)."""
+    """Physical memory in GB as makers state it, i.e. GiB (0 if unknown)."""
     try:
         if sys.platform == "win32":
             class MemStatus(ctypes.Structure):
@@ -94,14 +94,17 @@ def total_ram_gb() -> float:
             st = MemStatus()
             st.dwLength = ctypes.sizeof(MemStatus)
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))  # type: ignore[attr-defined]
-            return st.ullTotalPhys / 1e9
-        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+            return st.ullTotalPhys / 2**30
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
     except (OSError, ValueError, AttributeError):
         return 0.0
 
 
 def recommended_variant() -> str:
-    return "qwen3.5-4b" if total_ram_gb() >= 15 else "qwen3.5-2b"
+    """The 4B model on a 16 GB computer or larger (implementation choice). One GB of
+    slack: Windows reports a little less than the installed memory (hardware reserve)."""
+    need = VARIANTS["qwen3.5-4b"].min_ram_gb - 1
+    return "qwen3.5-4b" if total_ram_gb() >= need else "qwen3.5-2b"
 
 
 def _sha256(path: Path) -> str:

@@ -64,3 +64,12 @@ def test_fetch_rejects_bad_checksum(rt, monkeypatch):
         rt._fetch(f, {"done": 0, "cancel": False}, base=0)
     assert not (rt.dir / "m.gguf").exists()
     assert not (rt.dir / "m.gguf.part").exists()
+
+
+@pytest.mark.parametrize("ram,variant", [(8.0, "qwen3.5-2b"), (15.7, "qwen3.5-4b"),
+                                         (16.0, "qwen3.5-4b"), (14.0, "qwen3.5-2b")])
+def test_recommended_variant_follows_the_label(monkeypatch, ram, variant):
+    """The 4B label says 16 GB: a 16 GB computer gets it, even if it reports a little less."""
+    from core import llm_runtime
+    monkeypatch.setattr(llm_runtime, "total_ram_gb", lambda: ram)
+    assert llm_runtime.recommended_variant() == variant

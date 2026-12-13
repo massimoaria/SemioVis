@@ -47,6 +47,8 @@ export interface RepresentationalResult {
   vector_count: number
   dominant_direction: string
   interpretation: string
+  /** Engine that wrote the interpretation: local_llm, a cloud provider or rules (absent in old projects). */
+  interpretation_engine?: string
 }
 
 // --- Interactive ---
@@ -86,6 +88,8 @@ export interface InteractiveResult {
   main_shot_type?: string | null
   main_social_distance?: string | null
   interpretation: string
+  /** Engine that wrote the interpretation: local_llm, a cloud provider or rules (absent in old projects). */
+  interpretation_engine?: string
 }
 
 // --- Compositional ---
@@ -193,6 +197,8 @@ export interface CompositionalResult {
   triptych_orientation?: string | null
   zones: SpatialZone[]
   saliency_map: number[][]
+  /** Saliency method actually used: spectral when the learned model is missing (absent in old projects). */
+  saliency_method?: 'spectral' | 'itti' | 'learned'
   color_palette: ColorSwatch[]
   framing: FramingAnalysis
   reading_path: ReadingPath
@@ -201,6 +207,8 @@ export interface CompositionalResult {
   materiality?: Materiality | null
   verbal_text?: VerbalText | null
   interpretation: string
+  /** Engine that wrote the interpretation: local_llm, a cloud provider or rules (absent in old projects). */
+  interpretation_engine?: string
 }
 
 // --- Settings ---

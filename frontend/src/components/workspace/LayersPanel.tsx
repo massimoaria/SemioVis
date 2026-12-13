@@ -1,8 +1,8 @@
 import { useStore, LAYERS, useCurrent } from '../../store/analysisStore'
 import { META_HEX } from '../../lib/labels'
 import { HelpButton } from '../help/HelpButton'
+import { GRID_LABEL, ORIENTATION_LABEL, READING_LABEL, SALIENCY_LABEL } from '../../lib/settingsLabels'
 
-const READING = { ltr: 'Left → right', rtl: 'Right → left' }
 
 export function LayersPanel() {
   const layers = useStore((s) => s.layers)
@@ -40,10 +40,10 @@ export function LayersPanel() {
 
       <div className="border-t border-ink-600 pt-4 flex flex-col gap-2 text-fg-3">
         <div className="eyebrow">Analysis settings</div>
-        <Row k="Reading" v={READING[settings.readingDirection]} />
-        <Row k="Coding" v={settings.codingOrientation} />
-        <Row k="Grid" v={settings.gridSize.replace('x', ' × ')} />
-        <Row k="Saliency" v={settings.saliencyMethod} />
+        <Row k="Reading" v={READING_LABEL[settings.readingDirection]} />
+        <Row k="Coding" v={ORIENTATION_LABEL[settings.codingOrientation]} />
+        <Row k="Grid" v={GRID_LABEL[settings.gridSize]} />
+        <Row k="Saliency" v={SALIENCY_LABEL[settings.saliencyMethod]} />
         <button onClick={() => openSettings(true)} className="self-start text-fg-2 hover:text-fg underline underline-offset-2 mt-1">
           Change…
         </button>
@@ -68,7 +68,7 @@ function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-2">
       <span>{k}</span>
-      <span className="text-fg capitalize">{v}</span>
+      <span className="text-fg">{v}</span>
     </div>
   )
 }

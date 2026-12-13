@@ -474,8 +474,8 @@ def materiality_lines(results: dict) -> list[str]:
 _VERBAL_VALUES = {
     "image_ideal_text_real": "the picture is Ideal (top), the text Real (bottom)",
     "text_ideal_image_real": "the text is Ideal (top), the picture Real (bottom)",
-    "image_given_text_new": "the picture is Given (left), the text New (right)",
-    "text_given_image_new": "the text is Given (left), the picture New (right)",
+    "image_given_text_new": "the picture is Given, the text New",
+    "text_given_image_new": "the text is Given, the picture New",
     "segregated": "segregated, a line divides them",
     "separated": "separated by empty space",
     "integrated": "integrated, the text set over the picture",
@@ -1004,15 +1004,6 @@ def _build_pdf(image_id: str, results: dict, output_path: Path, figs: dict | Non
                 story.append(Paragraph(html.escape(line), styles["body"]))
             story.append(Paragraph(html.escape(VERBAL_NOTE), styles["body"]))
 
-    # ------------------------------------------------------------------
-    # 6. Full Interpretation
-    # ------------------------------------------------------------------
-    full_interp = results.get("full_interpretation") or results.get("interpretation")
-    if full_interp:
-        story.append(Paragraph("5. Integrated Semiotic Interpretation", styles["heading1"]))
-        story.append(_section_separator())
-        story.append(Paragraph(full_interp, styles["interpretation"]))
-
     rows = review_rows(results)
     if rows:
         story.append(Paragraph("Analyst review", styles["heading1"]))
@@ -1281,14 +1272,6 @@ def _build_docx(image_id: str, results: dict, output_path: Path, figs: dict | No
                 doc.add_paragraph(line)
             doc.add_paragraph(VERBAL_NOTE)
 
-    # ------------------------------------------------------------------
-    # 6. Full Interpretation
-    # ------------------------------------------------------------------
-    full_interp = results.get("full_interpretation") or results.get("interpretation")
-    if full_interp:
-        doc.add_heading("5. Integrated Semiotic Interpretation", level=1)
-        doc.add_paragraph(full_interp)
-
     rows = review_rows(results)
     if rows:
         doc.add_heading("Analyst review", level=1)
@@ -1535,11 +1518,6 @@ _HTML_TEMPLATE = """\
 {% endif %}
 {% endif %}
 
-{% if full_interpretation %}
-<h1>5. Integrated Semiotic Interpretation</h1>
-<div class="interpretation">{{ full_interpretation }}</div>
-{% endif %}
-
 {% if review_rows %}
 <h1>Analyst review</h1>
 <p>{{ review_note }}</p>
@@ -1575,9 +1553,6 @@ def _build_html(image_id: str, results: dict, output_path: Path, figs: dict | No
         rep=results.get("representational") or {},
         inter=results.get("interactive") or {},
         comp=results.get("compositional") or {},
-        full_interpretation=(
-            results.get("full_interpretation") or results.get("interpretation") or ""
-        ),
         review_rows=review_rows(results),
         book_reference=reference(),
         modality_word=localise("Modality"),
@@ -1617,7 +1592,6 @@ async def generate_report(
             - "compositional": dict matching CompositionalResult fields
             - "thumbnail_base64": optional base64-encoded image thumbnail
             - "image_meta": optional dict with width, height, format
-            - "full_interpretation": optional integrated interpretation text
         format: Output format — "pdf", "docx", or "html".
 
     Returns:

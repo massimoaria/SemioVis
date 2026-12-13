@@ -18,9 +18,14 @@ own rules and vision models; the text only describes them.
   the text from your corrected labels.
 - *Rewritten after your changes.* appears when the text follows your review;
   *Could not rewrite the text after your changes.* when the rewrite failed.
-- A line saying which engine writes the text, for example *Written on this
-  computer by the local model · nothing sent online.* or *Written from rules
-  on this computer · nothing sent online.*
+- A line naming the engine that wrote this text, for example *Written on
+  this computer by the local model · nothing sent online.* or *Written by
+  Google Gemini (cloud): the extracted features and the image were sent to
+  the provider.* When a language model was chosen but none answered, the
+  line says the text was written from rules and why, for example *Written
+  from rules on this computer: Anthropic Claude, the chosen engine, did not
+  answer.* Texts from projects saved with SemioVis 2.1 or earlier do not
+  record the engine: for them the line describes the setting.
 
 When you change a label with **Change…**, the text of that metafunction is
 rewritten automatically (see [Confirming and changing a
@@ -65,7 +70,7 @@ In **Settings**, under **Interpretation**, the **Engine** menu offers:
   needed)**: one provider only.
 
 With a single engine chosen, the rule-based text is still the fallback if
-that engine cannot answer. Choose **Rules only** when you need texts that
+that engine cannot answer; the card then says so. Choose **Rules only** when you need texts that
 are identical every time, or when the image must not be processed by any
 language model.
 
@@ -160,7 +165,8 @@ much memory the computer has. Two variants are offered:
 | **Qwen3.5 2B (faster, for 8 GB RAM)** | 1.9 GB | Faster, for computers with less memory |
 
 The variant suited to your computer is marked *recommended here*: the 4B
-model from about 16 GB of memory, the 2B model below. Both are released by
+model on computers with 16 GB of memory or more, the 2B model below. The
+memory shown is the installed memory, as the computer's maker states it. Both are released by
 the Qwen team under the Apache-2.0 licence.
 
 To install one:

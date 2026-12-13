@@ -23,14 +23,14 @@ class InterpretRequest(BaseModel):
 
 @router.post("/interpret")
 async def interpret(req: InterpretRequest) -> dict:
-    from core.interpretation import generate_interpretation
+    from core.interpretation import interpret_with_engine
     # Large arrays carry no meaning for the text and would only fill the prompt.
     data = {k: v for k, v in req.data.items() if k not in ("saliency_map", "interpretation")}
     if req.analysis_type == "representational":
         data = _representational_features(data)
-    text = await generate_interpretation(req.analysis_type, data,
-                                         image_description=req.image_description)
-    return {"interpretation": text}
+    text, engine = await interpret_with_engine(req.analysis_type, data,
+                                               image_description=req.image_description)
+    return {"interpretation": text, "engine": engine}
 
 
 def _representational_features(data: dict) -> dict:

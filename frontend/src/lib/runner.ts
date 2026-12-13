@@ -153,7 +153,7 @@ export async function revise(id: string, meta: Meta): Promise<void> {
     const { data: out } = await apiClient.post('/interpret', {
       analysis_type: meta, data, image_description: e.meta.description ?? '',
     })
-    if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'done', text: out.interpretation })
+    if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'done', text: out.interpretation, engine: out.engine })
   } catch {
     if (reviseSeq.get(key) === seq) useStore.getState().setRevised(id, meta, { state: 'error', text: '' })
   }

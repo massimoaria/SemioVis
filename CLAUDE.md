@@ -92,8 +92,9 @@ tests/                    backend pytest, annotated_eval.py + fixtures/annotated
   `POST /api/interpret`, except textless fields (`mat.*`).
 - The edition (`settings.edition`, default `3rd`) is part of every
   `settingsKey`: changing it marks results stale. 3rd-edition terms:
-  validity (modality), oppositional (polarized), speech (verbal), event
-  process; circular is not a composition type in the 3rd edition.
+  validity (modality), oppositional (polarized), speech (verbal); circular
+  is not a composition type in the 3rd edition. The event process (a Goal
+  without an Actor) is in both editions (2nd ed. p. 64, 3rd ed. p. 60).
 - Colour and materiality are computed in the compositional route;
   `metaOf(tab)` maps those tabs to `compositional`.
 - The desktop UI sends `X-SemioVis-Token` on every request.

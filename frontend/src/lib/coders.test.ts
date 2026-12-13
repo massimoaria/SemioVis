@@ -116,5 +116,8 @@ describe('project as coder', () => {
     const bytes = await (await fetch(data)).arrayBuffer()
     expect(c.images[0].key).toBe(await sha256(bytes))
     expect(c.images[0].key).toMatch(/^[0-9a-f]{64}$/)
+    // No face looks at the viewer: offer, as in the corpus CSV; nothing to review.
+    expect(c.images[0].coding.coded['int.contact']).toBe('offer')
+    expect(c.images[0].coding.reviewed['int.contact']).toBe(false)
   })
 })

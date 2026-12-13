@@ -75,7 +75,20 @@ async def generate_interpretation(
     preferred_llm: str | None = None,
     image_description: str = "",
 ) -> str:
-    """Return an interpretation from the best available engine.
+    """Return an interpretation from the best available engine (text only)."""
+    text, _ = await interpret_with_engine(analysis_type, data, img_base64,
+                                          preferred_llm, image_description)
+    return text
+
+
+async def interpret_with_engine(
+    analysis_type: str,
+    data: dict,
+    img_base64: str | None = None,
+    preferred_llm: str | None = None,
+    image_description: str = "",
+) -> tuple[str, str]:
+    """An interpretation and the engine that wrote it ("rules" when no model answered).
 
     preferred_llm: "auto", "local_llm", a cloud provider name, or "rules".
     Defaults to settings.interpretation_llm.
@@ -98,10 +111,10 @@ async def generate_interpretation(
     for engine in engine_order(preferred):
         text = await _try_engine(engine, prompt, img_base64)
         if text:
-            return text
+            return text, engine
 
     from core.local_interpretation import generate_local_interpretation
-    return generate_local_interpretation(analysis_type, data)
+    return generate_local_interpretation(analysis_type, data), "rules"
 
 
 def engine_order(preferred: str | None = None) -> list[str]:

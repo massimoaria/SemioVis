@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyComp, isTextless } from './review'
+import { applyComp, isTextless, txtGivenNew } from './review'
 import { codeImage } from './coding'
 import type { CompositionalResult, VerbalText } from '../types/analysis'
 
@@ -53,5 +53,12 @@ describe('verbal text review', () => {
     expect(c.reviewed['txt.barthes']).toBe(true)
     const none = codeImage({ runs: { compositional: { result: comp(null) } }, overrides: {}, confirmed: {}, repEdits: null })
     expect(none.coded['txt.ideal_real']).toBeNull()
+  })
+})
+
+describe('text Given–New options', () => {
+  it('put Given on the side reading starts from', () => {
+    expect(txtGivenNew(false)[0].label).toBe('Picture Given (left), text New (right)')
+    expect(txtGivenNew(true)[0].label).toBe('Picture Given (right), text New (left)')
   })
 })

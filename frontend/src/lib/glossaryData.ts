@@ -61,6 +61,7 @@ export const PAGES: Record<Edition, Record<string, string>> = {
     'narrative:non_transactional': 'p. 63',
     'narrative:bidirectional': 'p. 66',
     'narrative:reactional': 'p. 67',
+    'narrative:event': 'p. 64',
     'narrative:mental': 'p. 68',
     'narrative:verbal': 'p. 68',
     'narrative:conversion': 'pp. 68–70',

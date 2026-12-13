@@ -47,9 +47,11 @@ Choose the method under **Saliency** in [Settings](#settings):
 - **Learned (UNISAL eye-tracking)**: a neural network trained on eye-tracking
   data. It is optional; the **Models** view shows whether it is loaded.
 
-> **Note.** If you choose the learned method and UNISAL is not available, the
-> analysis falls back to spectral residual without a warning. Check the
-> **Learned saliency (optional)** line in **Models** before relying on it.
+> **Note.** If you choose the learned method and UNISAL is not installed,
+> the analysis uses spectral residual and the card **Information value by
+> zone** says so: *The learned saliency model is not installed: the spectral
+> residual was used.* The **Learned saliency (optional)** line in **Models**
+> shows whether it is loaded.
 
 For each zone SemioVis also computes a *visual weight* that adds edge
 density, tonal contrast and sharpness to the mean salience, and records the
@@ -122,8 +124,8 @@ SemioVis names its shape:
 - **circular**: the path ends close to where it started;
 - **irregular**: none of the above.
 
-The menu under **Change…** also offers **spiral**, which SemioVis never
-assigns: it is there for the analyst. The proportions used to call a path
+The menu under **Change…** also offers **Spiral (set by you; not
+detected)**: SemioVis never assigns it, it is there for the analyst. The proportions used to call a path
 linear or circular are SemioVis's choices.
 
 ## Framing {#compositional-framing}

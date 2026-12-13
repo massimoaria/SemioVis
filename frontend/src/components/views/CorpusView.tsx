@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Download, Loader2, Play } from 'lucide-react'
 import { useStore } from '../../store/analysisStore'
-import { analyseAll } from '../../lib/runner'
+import { analyseAll, isStale } from '../../lib/runner'
 import {
   COLUMNS, PARTICIPANT_COLUMNS, ZONE_COLUMNS, corpusJson, participantRows, rowOf, toCsv, zoneRows, type Row,
 } from '../../lib/corpus'
@@ -43,7 +43,8 @@ export function CorpusView() {
   const entries = order.map((id) => images[id]).filter(Boolean)
   const rows = entries.map((e) => ({ e, row: rowOf(e) }))
   const shown = rows.filter(({ row }) => Object.entries(filters).every(([c, v]) => !v || String(row[c] ?? '') === v))
-  const pending = entries.filter((e) => METAS.some((m) => e.runs[m].state !== 'done')).length
+  // Images with a missing, failed or outdated result (settings changed since).
+  const pending = entries.filter((e) => METAS.some((m) => e.runs[m].state !== 'done' || isStale(e, m))).length
   const running = entries.some((e) => METAS.some((m) => e.runs[m].state === 'running'))
 
   const values = (col: string) =>
@@ -82,7 +83,7 @@ export function CorpusView() {
             <div className="flex items-center gap-2"><h1 className="m-0 font-serif text-[34px] font-semibold">Corpus</h1><HelpButton topic="corpus" label="Corpus" /></div>
             <p className="m-0 mt-1 text-fg-2">
               {entries.length} image{entries.length > 1 ? 's' : ''} in this session
-              {pending > 0 && ` · ${pending} not fully analysed`}. Labels include your changes.
+              {pending > 0 && ` · ${pending} not analysed or out of date`}. Labels include your changes.
             </p>
           </div>
           <div className="flex gap-2">

@@ -106,7 +106,7 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
     dom_dir = _dominant_direction(vectors)
 
     # 6. Generate interpretation
-    from core.interpretation import generate_interpretation
+    from core.interpretation import interpret_with_engine
 
     # Vectors that realise a process: arms, eyelines, lines joining participants
     process = [v for v in vectors if v.source != "line" or v.to_participant is not None]
@@ -127,7 +127,7 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
         ],
         "faces_detected": len(faces),
     }
-    interpretation = await generate_interpretation(
+    interpretation, engine = await interpret_with_engine(
         "representational", interp_data, c["img_b64"],
         image_description=req.image_description,
     )
@@ -141,6 +141,7 @@ async def analyse_representational(req: RepresentationalRequest, request: Reques
         vector_count=len(vectors),
         dominant_direction=dom_dir,
         interpretation=interpretation,
+        interpretation_engine=engine,
     )
 
 

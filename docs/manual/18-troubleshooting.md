@@ -95,11 +95,6 @@ filmstrip or the Corpus table: outdated results of an image are updated when
 you open it. Your confirmations and changes are kept. See [Analysis
 settings](#settings-analysis).
 
-### Analyse all is greyed out but some results are outdated
-
-**Analyse all** is available only while some image lacks a result. Outdated
-results are updated when you open each image. See [Analyse all](#analyse-all).
-
 ### A participant, a face or a vector was missed
 
 Detection is automatic and can miss small, partly hidden or unusual
@@ -130,8 +125,9 @@ label (otherwise it only rewrites the text).
 ### I chose Learned saliency but nothing changed
 
 The learned saliency model (UNISAL) is optional. When it is not part of your
-installation, SemioVis uses spectral residual instead. **Models** lists
-*Learned saliency (optional)* with a grey dot when it is not loaded.
+installation, SemioVis uses spectral residual instead, and the
+**Compositional** tab says so under **Information value by zone**. **Models**
+lists *Learned saliency (optional)* with a grey dot when it is not loaded.
 
 ## Verbal text {#trouble-text}
 
@@ -181,11 +177,10 @@ back to rules so that there is always a text. Check:
 Then click **Regenerate**. A failed call to a cloud provider is recorded in
 `backend.log`.
 
-### The note under the text names an engine that did not write it
+### The note says the chosen engine did not answer
 
-The note reflects the engine chosen in Settings, not the one that answered.
-When the chosen engine fails, the text comes from rules even though the note
-names that engine.
+The text was written from rules because the language model you chose did not
+answer. Check the points above, then click **Regenerate**.
 
 ### The text was not rewritten after I changed a label
 
@@ -209,12 +204,12 @@ The session is not kept when you quit. Only project files keep images,
 results and review: save one with **Save project** in the Corpus view before
 closing. See [Projects and second coders](#projects).
 
-### After opening a project, my images appear twice
+### Opening a project did not bring back my review of an image
 
-Opening a project adds its images to the session. Opening the same project
-twice, or opening it into a session that already has the same images, adds
-them again. Remove the duplicates from the filmstrip, or restart SemioVis
-and open the project once.
+An image that is already in the session is not added again, so the session's
+version is kept, with its current review. The message under **Open project**
+lists such images. To get the project's version, remove the image from the
+filmstrip and open the project again.
 
 ### My settings changed after opening a project
 

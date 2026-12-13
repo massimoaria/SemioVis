@@ -14,6 +14,9 @@ export function CompositionalInspector({ entry }: { entry: ImageEntry }) {
   const n = r.zones.length === 4 ? 2 : 3
   const maxV = Math.max(...r.zones.map((z) => z.information_value_score), 1e-6)
   const f = r.framing
+  // The run key starts with the saliency method asked for; the result says which one ran.
+  const asked = entry.runs.compositional.key?.split('|')[0]
+  const fellBack = asked === 'learned' && auto.saliency_method && auto.saliency_method !== 'learned'
 
   return (
     <>
@@ -41,6 +44,11 @@ export function CompositionalInspector({ entry }: { entry: ImageEntry }) {
           })}
         </div>
         <p className="m-0 text-fg-3 text-[12px]">Salience of each zone, weighted by size, contrast, sharpness, foreground and people{book.cite('salience')}.</p>
+        {fellBack && (
+          <p className="m-0 text-fg-2 text-[12px]">
+            The learned saliency model is not installed: the spectral residual was used. See Models.
+          </p>
+        )}
       </section>
 
       <section className="card flex flex-col gap-3">

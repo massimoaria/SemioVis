@@ -119,8 +119,9 @@ export const compStructureOptions = (ed: Edition): Option[] => [
   opt('polarized:given_new+ideal_real', `${term('Polarized', ed)} · Given–New and Ideal–Real`),
 ]
 
+/** Reading-path shapes; the rules never assign "spiral", which the analyst can set. */
 export const PATH_OPTIONS = ['linear_lr', 'linear_rl', 'linear_tb', 'z_pattern', 'circular', 'spiral', 'irregular']
-  .map((p) => opt(p, human(p)))
+  .map((p) => opt(p, p === 'spiral' ? 'Spiral (set by you; not detected)' : human(p)))
 
 export function compStructure(r: CompositionalResult): string {
   if (r.composition_type === 'centred') return `centred:${r.centred_subtype ?? 'centre_margin'}`
@@ -192,11 +193,15 @@ export const TXT_IDEAL_REAL = [
   opt('text_ideal_image_real', 'Text Ideal (top), picture Real (bottom)'),
   opt('none', 'Neither above the other'),
 ]
-export const TXT_GIVEN_NEW = [
-  opt('image_given_text_new', 'Picture Given (left), text New (right)'),
-  opt('text_given_image_new', 'Text Given (left), picture New (right)'),
-  opt('none', 'Neither beside the other'),
-]
+/** Given comes first in the reading direction: on the left, or on the right for right-to-left scripts. */
+export function txtGivenNew(rtl: boolean) {
+  const [first, then] = rtl ? ['right', 'left'] : ['left', 'right']
+  return [
+    opt('image_given_text_new', `Picture Given (${first}), text New (${then})`),
+    opt('text_given_image_new', `Text Given (${first}), picture New (${then})`),
+    opt('none', 'Neither beside the other'),
+  ]
+}
 export const TXT_FRAMING = [
   opt('segregated', 'Segregated: a line divides them'),
   opt('separated', 'Separated: empty space between them'),

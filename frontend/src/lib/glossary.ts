@@ -5,8 +5,8 @@
  * 3rd ed. against its index and body text).
  *
  * The 3rd edition renames modality "validity", the polarized composition
- * "oppositional" and the verbal process a "speech" process, adds the "event"
- * (a Goal without an Actor) and drops circular as a type of composition.
+ * "oppositional" and the verbal process a "speech" process, and drops circular
+ * as a type of composition. Both define the "event" (a Goal without an Actor).
  */
 import { useStore } from '../store/analysisStore'
 import type { Edition } from '../types/analysis'

@@ -183,7 +183,7 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
     modality_profile, vp_out = c["modality_profile"], c["vp_out"]
 
     # 7. Generate interpretation
-    from core.interpretation import generate_interpretation
+    from core.interpretation import interpret_with_engine
 
     interp_data = {
         "faces": [
@@ -204,7 +204,7 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
         "modality_profile": modality_cues,
         "vanishing_point": vp_out,
     }
-    interpretation = await generate_interpretation(
+    interpretation, engine = await interpret_with_engine(
         "interactive", interp_data, c["img_b64"],
         image_description=req.image_description,
     )
@@ -222,4 +222,5 @@ async def analyse_interactive(req: InteractiveRequest, request: Request):
         main_shot_type=c["main_shot"],
         main_social_distance=hi.social_distance(c["main_shot"]) if c["main_shot"] else None,
         interpretation=interpretation,
+        interpretation_engine=engine,
     )

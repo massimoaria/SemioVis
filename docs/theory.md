@@ -9,8 +9,8 @@ applies. Page numbers are given for both editions the app supports:
 
 The edition is chosen in Settings (3rd by default). It changes terms
 (modality → *validity*, polarized → *oppositional*, verbal → *speech*), page
-references in the interface, texts and reports, and two rules (the *event*
-process and the place of circular composition, see below).
+references in the interface, texts and reports, and one rule (the place of
+circular composition, see below).
 
 **What the program does and does not do.** The book describes choices a
 designer makes and a reader recognises. SemioVis measures visual evidence
@@ -73,7 +73,7 @@ Checked in this order; the first that applies wins.
 | Bidirectional | Two participants linked by vectors in both directions | p. 66 | pp. 61–62 |
 | Transactional | An action vector (arm, line) links an Actor to a Goal | pp. 64–66 | pp. 60–61 |
 | Reactional | An eyeline links a Reacter to a Phenomenon | p. 67 | pp. 62–63 |
-| Event *(3rd ed.)* | An action vector reaches a Goal but comes from no participant | — | p. 60 |
+| Event | An action vector reaches a Goal but comes from no participant | p. 64 | p. 60 |
 | Non-transactional | Participants emit vectors that reach nobody | p. 63 | p. 59 |
 | Mental, verbal / speech, conversion | Not detected automatically (thought and speech balloons, chains of processes); the analyst can set them | p. 68; pp. 68–70 | pp. 63–65 |
 

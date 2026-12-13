@@ -221,9 +221,11 @@ def _verbal_sentences(v: dict | None) -> list[str]:
                    "picture gives the Real.")
     gn = v.get("given_new")
     if gn == "image_given_text_new":
-        out.append("The picture is on the left and the text on the right: the picture is Given, the text New.")
+        out.append("The picture comes first in the reading direction and the text after it: "
+                   "the picture is Given, the text New.")
     elif gn == "text_given_image_new":
-        out.append("The text is on the left and the picture on the right: the text is Given, the picture New.")
+        out.append("The text comes first in the reading direction and the picture after it: "
+                   "the text is Given, the picture New.")
     fr = v.get("framing")
     if fr:
         out.append({

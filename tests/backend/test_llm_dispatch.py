@@ -49,6 +49,19 @@ def test_auto_without_engines_falls_back_to_rules():
     assert "transactional" in text.lower()
 
 
+def test_engine_used_is_reported(monkeypatch):
+    """The engine named is the one that wrote the text: rules when the chosen one fails."""
+    _, engine = _run(interpretation.interpret_with_engine("representational", DATA,
+                                                          preferred_llm="anthropic"))
+    assert engine == "rules"
+    _mock_http(monkeypatch, lambda r: httpx.Response(
+        200, json={"choices": [{"message": {"content": "LOCAL TEXT"}}]}))
+    monkeypatch.setattr(settings, "local_llm_url", "http://127.0.0.1:9999/")
+    text, engine = _run(interpretation.interpret_with_engine("representational", DATA,
+                                                             preferred_llm="auto"))
+    assert (text, engine) == ("LOCAL TEXT", "local_llm")
+
+
 def test_local_llm_request_shape(monkeypatch):
     seen = {}
 
@@ -94,3 +107,4 @@ def test_gemini_key_goes_in_header_not_url(monkeypatch):
     assert text == "G"
     assert seen["key"] == "SECRET"
     assert "SECRET" not in seen["url"]
+

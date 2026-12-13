@@ -10,6 +10,8 @@ import type { AppSettings, ImageMeta, Meta } from '../types/analysis'
 import { METAS } from './labels'
 import { errorText, pushSettings } from './runner'
 import { ANALYSIS_SETTINGS, PROJECT_VERSION, type Project, type SavedImage } from './projectFile'
+import { settingText } from './settingsLabels'
+import { hashUrl } from './coders'
 
 export { parseProject, PROJECT_VERSION, type Project } from './projectFile'
 
@@ -50,7 +52,8 @@ export async function buildProject(): Promise<Project> {
 
 /**
  * Open a project: adopt its analysis settings (so its results are current),
- * upload each image again and put its reading back. Returns the problems met.
+ * upload each image again and put its reading back. Images already in the
+ * session (same bytes) are not added twice. Returns the problems met.
  */
 export async function openProject(p: Project): Promise<string[]> {
   const errors: string[] = []
@@ -61,8 +64,13 @@ export async function openProject(p: Project): Promise<string[]> {
     await pushSettings().catch(() => undefined)
   }
   let first: string | null = null
+  const inSession = new Set(await Promise.all(Object.values(useStore.getState().images).map((e) => hashUrl(e.url))))
+  const skipped: string[] = []
   for (const img of p.images) {
     try {
+      const h = await hashUrl(img.file.data)
+      if (h && inSession.has(h)) { skipped.push(img.file.name); continue }
+      if (h) inSession.add(h)
       const blob = await (await fetch(img.file.data)).blob()
       const file = new File([blob], img.file.name, { type: img.file.type })
       const form = new FormData()
@@ -89,6 +97,9 @@ export async function openProject(p: Project): Promise<string[]> {
     }
   }
   if (first) useStore.getState().select(first)
-  if (changed.length) errors.unshift(`Analysis settings taken from the project: ${changed.join(', ')}`)
+  if (skipped.length) {
+    errors.unshift(`Already in this session, not added again (kept as they are): ${skipped.join(', ')}`)
+  }
+  if (changed.length) errors.unshift(`Analysis settings taken from the project: ${changed.map((k) => settingText(k, p.settings[k])).join(', ')}`)
   return errors
 }
