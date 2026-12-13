@@ -133,11 +133,12 @@ export function RepresentationalInspector({ entry }: { entry: ImageEntry }) {
 }
 
 function ParticipantEditor({ id, index, p }: { id: string; index: number; p: Participant }) {
-  const [label, setLabel] = useState(p.label)
+  // The name as the list shows it (detector classes in the interface language); saved only if changed.
+  const [label, setLabel] = useState(objectName(p.label))
   const roles = p.roles ?? []
   const commitLabel = () => {
     const v = label.trim()
-    if (v && v !== p.label) void editRep(id, (e) => updateParticipant(e, index, { label: v }))
+    if (v && v !== p.label && v !== objectName(p.label)) void editRep(id, (e) => updateParticipant(e, index, { label: v }))
   }
   const toggle = (role: string) => {
     const next = roles.includes(role) ? roles.filter((x) => x !== role) : [...roles, role]

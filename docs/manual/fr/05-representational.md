@@ -29,7 +29,7 @@ De haut en bas :
   sur l’image.
 - **Vectors** : les *process vectors*, chacun qualifié d’*Action*,
   d’*Eyeline* ou de *Ligne entre participants*, suivi de *(tracé par vous)*
-  si vous l’avez dessiné, et les deux participants qu’il relie (*personne*
+  si vous l’avez dessiné, et les deux participants qu’il relie (*aucun*
   lorsqu’une extrémité est libre). Sous la liste : **Autres lignes
   diagonales** (des lignes qui ne relient personne et ne jouent aucun rôle
   dans la classification) et **Direction dominante**.

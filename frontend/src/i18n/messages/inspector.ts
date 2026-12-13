@@ -536,7 +536,7 @@ export const inspector = defineMessages({
     'inspector.rep.remove': 'Supprimer {name}',
     'inspector.rep.noVector': 'Aucun {vector} ne relie les {participants} : signe d’une image {conceptual}{cite}.',
     'inspector.rep.yours': ' (tracé par vous)',
-    'inspector.rep.nobody': 'personne',
+    'inspector.rep.nobody': 'aucun',
     'inspector.rep.removeVector': 'Supprimer ce {vector}',
     'inspector.rep.otherLines': 'Autres lignes diagonales',
     'inspector.rep.direction': 'Direction dominante',
