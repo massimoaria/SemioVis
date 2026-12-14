@@ -434,7 +434,10 @@ _(da compilare a fine lavori)_
 - [x] Sito https://massimoaria.github.io/semiovis-site/ (repo `semiovis-site`): sezione Autore, firma nell'hero, link a massimoaria.com; i download leggono la 2.3.0.
 - Aperte: revisione dei madrelingua; plurali dei termini inglesi; titoli misti nei report; "Linee di cornice"/"Azione" ancora tradotti; "Statut"/"Estatus".
 
-### Rimozione dei modelli locali (14/12/2026, richiesta dell'utente; uscirà con la prossima versione)
+### Rimozione dei modelli locali (14/12/2026, uscita con la v2.3.1)
 - [x] `LlmRuntime.remove()` e `POST /api/llm/remove`: elimina pesi, proiettore e file parziali; se era il modello in uso ferma llama-server e passa all'altra variante installata, altrimenti azzera la scelta; rifiutata durante un download (409).
 - [x] Vista Modelli: pulsante Rimuovi con conferma nella riga (spazio liberato); stringhe in en/it/fr/es; manuale 16-interpretation in quattro lingue.
 - [x] Verifica: 4 test nuovi (pytest 230), vitest 73, tsc, build, ruff; prova nel browser con file finti (4B rimosso, 2B passa in uso).
+
+### v2.3.1 pubblicata (14/12/2026)
+- [x] Rimozione dei modelli locali, scheda del set di validazione, README (xattr); Cargo.toml riallineato (era rimasto a 2.2.0). Tag su `617761c`; CI run 49253281378 verde; Latest con DMG, EXE e quattro PDF.

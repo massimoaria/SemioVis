@@ -14,3 +14,8 @@
 ## 2026-12-13 — Verify a deployed site by content, not by status code
 - GitHub Pages served 14 images with HTTP 200 and an empty body after a first build errored alongside a second one. I had checked only status codes and the owner found the broken pictures.
 - Rule: after publishing, compare each live file's hash with the repo (`curl | shasum` against `git ls-files`). If bodies are empty, request a new build (`gh api -X POST repos/<o>/<r>/pages/builds`).
+
+## 2026-12-14 — Version bump: no GNU-only sed, check every file
+- `sed -i '' '0,/re/s//…/'` is GNU syntax: BSD sed on macOS fails ("first RE may not be empty") and leaves a temp file. Cargo.toml stayed at 2.2.0 through the 2.3.0 release without anyone noticing.
+- Rule: bump versions with a short Python script that asserts each replacement, then check `git show --stat` lists all six files (package.json, package-lock.json, main.py, tauri.conf.json, Cargo.toml, Cargo.lock) before pushing.
+- Before pushing `main`, `git fetch` first: the owner may merge v2 through GitHub pull requests. Merge `origin/main` into `v2`, never force-push.
