@@ -38,9 +38,19 @@ From the [Releases](../../releases) page:
 | macOS, Apple Silicon (macOS 14+) | `SemioVis_<version>_aarch64.dmg` |
 | Windows x64 | `SemioVis_<version>_x64-setup.exe` |
 
-The app is not code-signed yet. On macOS, double-click **Install
-SemioVis.command** in the DMG (or run `xattr -cr /Applications/SemioVis.app`);
-on Windows, choose **More info → Run anyway** if SmartScreen warns.
+The app is not code-signed yet, so the first launch needs one extra step.
+
+**macOS.** Drag SemioVis to Applications, then double-click **Install
+SemioVis.command** in the DMG. Or open Terminal and run:
+
+```bash
+xattr -cr /Applications/SemioVis.app
+```
+
+This removes the quarantine flag that macOS puts on downloaded apps; then open
+SemioVis as usual.
+
+**Windows.** If SmartScreen warns, choose **More info → Run anyway**.
 
 How to use it: the **[SemioVis manual](docs/manual/01-introduction.md)** ([Italiano](docs/manual/it/01-introduction.md), [Français](docs/manual/fr/01-introduction.md), [Español](docs/manual/es/01-introduction.md)), also in the app (Guide view, **?** buttons, F1) and as a PDF in each language on every release.
 
