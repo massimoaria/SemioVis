@@ -183,6 +183,12 @@ From then on the model starts in the background each time SemioVis starts.
 The files are downloaded from Hugging Face, only when you click
 **Download**.
 
+To free disk space, click **Remove** next to an installed variant and confirm:
+its files are deleted from the computer. If it was the model in use, the
+other variant becomes the one in use if it is installed; otherwise the texts
+come from a cloud engine or from the rules. You can download it again at any
+time.
+
 If the view says *The model runner is not part of this build*, this copy of
 SemioVis cannot run a local model: the texts come from rules or a cloud
 engine.

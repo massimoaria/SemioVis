@@ -194,6 +194,12 @@ A partir de entonces, el modelo se inicia en segundo plano cada vez que se
 inicia SemioVis. Los archivos se descargan de Hugging Face, solo cuando
 haces clic en **Descargar**.
 
+Para liberar espacio en el disco, haz clic en **Eliminar** junto a una
+variante instalada y confirma: sus archivos se borran del ordenador. Si era
+el modelo en uso, pasa a estar en uso la otra variante, si está instalada; si
+no, los textos proceden de un motor en la nube o de las reglas. Puedes
+descargarla de nuevo en cualquier momento.
+
 Si la vista dice *El ejecutor del modelo no forma parte de esta
 compilación*, esta copia de SemioVis no puede ejecutar un modelo local: los
 textos proceden de las reglas o de un motor en la nube.

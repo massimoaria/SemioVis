@@ -1,8 +1,8 @@
-"""Local language model: status, first-run download, restart."""
+"""Local language model: status, first-run download, removal."""
 
 from typing import Literal
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/llm", tags=["local-llm"])
@@ -31,4 +31,14 @@ async def llm_download(req: DownloadRequest, request: Request) -> dict:
 @router.post("/cancel")
 async def llm_cancel(request: Request) -> dict:
     _rt(request).cancel_download()
+    return _rt(request).status()
+
+
+@router.post("/remove")
+async def llm_remove(req: DownloadRequest, request: Request) -> dict:
+    """Delete a downloaded model from disk."""
+    try:
+        _rt(request).remove(req.variant)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e)) from e
     return _rt(request).status()

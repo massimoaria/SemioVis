@@ -73,3 +73,47 @@ def test_recommended_variant_follows_the_label(monkeypatch, ram, variant):
     from core import llm_runtime
     monkeypatch.setattr(llm_runtime, "total_ram_gb", lambda: ram)
     assert llm_runtime.recommended_variant() == variant
+
+
+def _install(rt, vid):
+    v = llm_runtime.VARIANTS[vid]
+    rt.dir.mkdir(parents=True, exist_ok=True)
+    for f in (v.model, v.mmproj):
+        with (rt.dir / f.name).open("wb") as out:
+            out.truncate(f.size)  # sparse file of the expected size
+
+
+def test_remove_deletes_the_files_and_the_choice(rt):
+    _install(rt, "qwen3.5-2b")
+    (rt.dir / "Qwen3.5-2B-Q4_K_M.gguf.part").write_bytes(b"x")
+    rt._choice_file.write_text('{"variant": "qwen3.5-2b"}')
+    rt.remove("qwen3.5-2b")
+    assert not any(v["installed"] for v in rt.status()["variants"])
+    assert rt.selected() is None
+    assert not list(rt.dir.glob("*.gguf*"))
+
+
+def test_remove_the_model_in_use_switches_to_the_other(rt):
+    _install(rt, "qwen3.5-2b")
+    _install(rt, "qwen3.5-4b")
+    rt._choice_file.write_text('{"variant": "qwen3.5-4b"}')
+    rt.remove("qwen3.5-4b")
+    assert rt.selected() == "qwen3.5-2b"
+    installed = {v["id"]: v["installed"] for v in rt.status()["variants"]}
+    assert installed == {"qwen3.5-4b": False, "qwen3.5-2b": True}
+
+
+def test_remove_another_model_keeps_the_choice(rt):
+    _install(rt, "qwen3.5-2b")
+    _install(rt, "qwen3.5-4b")
+    rt._choice_file.write_text('{"variant": "qwen3.5-4b"}')
+    rt.remove("qwen3.5-2b")
+    assert rt.selected() == "qwen3.5-4b"
+
+
+def test_remove_refused_while_downloading(rt):
+    rt.state = "downloading"
+    with pytest.raises(RuntimeError):
+        rt.remove("qwen3.5-2b")
+    with pytest.raises(ValueError):
+        LlmRuntime().remove("nope")
