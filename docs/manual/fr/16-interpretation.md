@@ -200,6 +200,12 @@ Dès lors, le modèle démarre en arrière-plan à chaque lancement de SemioVis.
 Les fichiers sont téléchargés depuis Hugging Face, uniquement lorsque vous
 cliquez sur **Télécharger**.
 
+Pour libérer de l’espace disque, cliquez sur **Supprimer** à côté d’une
+variante installée et confirmez : ses fichiers sont effacés de l’ordinateur.
+Si c’était le modèle en service, l’autre variante passe en service si elle
+est installée ; sinon, les textes viennent d’un moteur cloud ou des règles.
+Vous pouvez la télécharger de nouveau à tout moment.
+
 Si la vue indique *L’exécuteur de modèle ne fait pas partie de cette
 version*, cette copie de SemioVis ne peut pas exécuter de modèle local : les
 textes proviennent des règles ou d’un moteur cloud.

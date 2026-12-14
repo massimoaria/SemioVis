@@ -227,6 +227,36 @@ class LlmRuntime:
             raise ValueError(f"{f.name}: checksum mismatch")
         part.replace(dest)
 
+    # ----- removal -----
+
+    def remove(self, variant_id: str) -> None:
+        """Delete a downloaded model (weights, projector, partial files) to free disk space.
+
+        If it is the model in use, llama-server is stopped first and another installed
+        model, if any, becomes the one in use; otherwise no local model is selected.
+        """
+        if variant_id not in VARIANTS:
+            raise ValueError(f"Unknown model {variant_id!r}")
+        if self.state == "downloading":
+            raise RuntimeError("A model is downloading; cancel it before removing a model.")
+        v = VARIANTS[variant_id]
+        in_use = self.selected() == variant_id
+        if in_use:
+            self.stop()
+        for f in (v.model, v.mmproj):
+            for path in (self.dir / f.name, self.dir / (f.name + ".part")):
+                path.unlink(missing_ok=True)
+        if self.state == "error":
+            self.state, self.error = "idle", ""
+        if in_use:
+            other = next((o for o in VARIANTS.values() if o.id != variant_id and self._installed(o)), None)
+            if other:
+                self._choice_file.write_text(json.dumps({"variant": other.id}))
+                self.start()
+            else:
+                self._choice_file.unlink(missing_ok=True)
+        logger.info("Removed local model %s", variant_id)
+
     # ----- llama-server -----
 
     def start(self) -> None:

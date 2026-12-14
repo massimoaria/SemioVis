@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Download, Loader2, X } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Download, Loader2, Trash2, X } from 'lucide-react'
 import { apiClient } from '../../api/client'
 import { errorText } from '../../lib/runner'
 import { HelpButton } from '../help/HelpButton'
@@ -48,6 +49,7 @@ export function ModelsView() {
     mutationFn: async (a: { path: string; body?: object }) => (await apiClient.post<LlmStatus>(a.path, a.body)).data,
     onSuccess: (d) => qc.setQueryData(['llm-status'], d),
   })
+  const [asking, setAsking] = useState<string | null>(null)
   const s = llm.data
   const dl = s?.download
 
@@ -94,7 +96,14 @@ export function ModelsView() {
                       )}
                     </div>
                     {v.installed ? (
-                      <span className="flex items-center gap-1 text-ok"><Check className="w-4 h-4" /> {t('models.installed')}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center gap-1 text-ok"><Check className="w-4 h-4" /> {t('models.installed')}</span>
+                        {asking !== v.id && (
+                          <button className="btn" disabled={s.state === 'downloading' || post.isPending} onClick={() => setAsking(v.id)}>
+                            <Trash2 className="w-4 h-4" /> {t('models.remove')}
+                          </button>
+                        )}
+                      </div>
                     ) : active ? (
                       <button className="btn" onClick={() => post.mutate({ path: '/llm/cancel' })}><X className="w-4 h-4" /> {t('common.cancel')}</button>
                     ) : (
@@ -102,6 +111,16 @@ export function ModelsView() {
                         onClick={() => post.mutate({ path: '/llm/download', body: { variant: v.id } })}>
                         <Download className="w-4 h-4" /> {t('models.download')}
                       </button>
+                    )}
+                    {asking === v.id && v.installed && (
+                      <div role="alert" className="basis-full flex flex-wrap items-center gap-3 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2">
+                        <span className="flex-1 min-w-[220px]">{t('models.removeAsk', { size: gb(v.size) })}</span>
+                        <button className="btn" onClick={() => setAsking(null)}>{t('common.cancel')}</button>
+                        <button className="btn border-bad/60 text-bad" disabled={post.isPending}
+                          onClick={() => post.mutate({ path: '/llm/remove', body: { variant: v.id } }, { onSettled: () => setAsking(null) })}>
+                          <Trash2 className="w-4 h-4" /> {t('models.remove')}
+                        </button>
+                      </div>
                     )}
                   </div>
                 )
