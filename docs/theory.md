@@ -344,4 +344,6 @@ of 24 public-domain or CC0 images (Wikimedia Commons, sources and licences in
 `tests/fixtures/annotated/annotations.json`), labelled with every acceptable
 value per field. Current result: 58 of 72 fields (81%); the four verbal-text
 fields, scored on six posters, get 11 of 12. The set has a single coder; a second, independent
-coding is needed before these numbers can be cited.
+coding is needed before these numbers can be cited. The images, their sources and authors, the reference labels
+and the app's labels, image by image: [validation-set.md](validation-set.md)
+(regenerate with `python tests/validation_sheet.py`).
